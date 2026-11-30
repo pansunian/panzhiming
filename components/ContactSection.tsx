@@ -37,7 +37,7 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
 
   return (
     <svg viewBox="0 0 162 126" role="img" aria-label={`先见志明留言邮戳，西宁东收费站，${date}`}
-      className="block w-24 shrink-0 -rotate-3 text-[#405e6b] sm:w-[104px]">
+      className="block w-24 shrink-0 -rotate-3 text-[#596b6e] sm:w-[104px]">
       <defs>
         <clipPath id="contact-stamp-scenery"><circle cx="98" cy="62" r="54" /></clipPath>
         <mask id="contact-stamp-wordmark" x="52" y="54" width="92" height="26" maskUnits="userSpaceOnUse">
@@ -45,27 +45,46 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
         </mask>
         <path id="contact-stamp-date" d="M 47 92 Q 98 121 149 92" />
         <path id="contact-stamp-wave" d="M 2 53 C 14 53 16 45 27 45 C 32 45 35 47 39 48" />
+        <linearGradient id="contact-stamp-pressure" gradientUnits="userSpaceOnUse" x1="49" y1="17" x2="146" y2="101">
+          <stop stopColor="currentColor" stopOpacity=".58" />
+          <stop offset=".36" stopColor="currentColor" stopOpacity=".95" />
+          <stop offset=".76" stopColor="currentColor" stopOpacity=".67" />
+          <stop offset="1" stopColor="currentColor" stopOpacity=".86" />
+        </linearGradient>
+        <filter id="contact-stamp-ink" filterUnits="userSpaceOnUse" x="0" y="0" width="162" height="126"
+          colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".46 .55" numOctaves="2" seed="8" result="grain" />
+          <feDisplacementMap in="SourceGraphic" in2="grain" scale=".75" xChannelSelector="R" yChannelSelector="G" result="roughInk" />
+          <feColorMatrix in="grain" type="matrix" result="coverage" values="
+            0 0 0 0 0
+            0 0 0 0 0
+            0 0 0 0 0
+            3.2 0 0 0 -.61" />
+          <feComposite in="roughInk" in2="coverage" operator="in" />
+        </filter>
       </defs>
-      <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity=".76">
-        <use href="#contact-stamp-wave" />
-        <use href="#contact-stamp-wave" transform="translate(0 7)" />
-        <use href="#contact-stamp-wave" transform="translate(0 14)" />
-      </g>
-      <circle cx="98" cy="62" r="58" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <g clipPath="url(#contact-stamp-scenery)" fill="currentColor">
-        {/* Xining East: the cable stays, low canopy and open toll lanes from the first album photo. */}
-        <path d="M 110 43 L 112 20 L 113 17 L 115 20 L 117 43 Z M 61 44 L 62 33 L 63.5 33 L 65 44 Z" />
-        <path d="M 113 22 L 70 43 M 113 26 L 80 43 M 113 30 L 91 43
-                 M 114 22 L 151 40 M 114 26 L 142 41 M 114 30 L 133 42
-                 M 63 35 L 44 44 M 63 35 L 81 43"
-          fill="none" stroke="currentColor" strokeWidth="1.1" />
-        <path d="M 40 44 L 155 39 L 155 44 L 40 49 Z
-                 M 51 47 H 54 V 54 H 51 Z M 68 46 H 71 V 53 H 68 Z
-                 M 86 45 H 89 V 52 H 86 Z M 105 44 H 108 V 51 H 105 Z
-                 M 126 43 H 129 V 50 H 126 Z M 146 42 H 149 V 49 H 146 Z" />
-        <path fillRule="evenodd" d="M 73 48 H 80 V 53 H 73 Z M 74 49 V 50.5 H 78.5 V 49 Z
-                                   M 111 46.5 H 119 V 51 H 111 Z M 112 47.5 V 49 H 117.5 V 47.5 Z" />
-        <path d="M 42 54 L 153 49" fill="none" stroke="currentColor" strokeWidth="1.1" />
+      <g filter="url(#contact-stamp-ink)">
+        <g fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round">
+          <use href="#contact-stamp-wave" opacity=".66" />
+          <use href="#contact-stamp-wave" transform="translate(0 7)" opacity=".8" />
+          <use href="#contact-stamp-wave" transform="translate(0 14)" opacity=".6" />
+        </g>
+        <circle cx="98" cy="62" r="58" fill="none" stroke="url(#contact-stamp-pressure)" strokeWidth="2.25" />
+        <g clipPath="url(#contact-stamp-scenery)" fill="currentColor">
+          {/* Xining East: the cable stays, low canopy and open toll lanes from the first album photo. */}
+          <path d="M 110 43 L 112 20 L 113 17 L 115 20 L 117 43 Z M 61 44 L 62 33 L 63.5 33 L 65 44 Z" />
+          <path d="M 113 22 L 70 43 M 113 26 L 80 43 M 113 30 L 91 43
+                   M 114 22 L 151 40 M 114 26 L 142 41 M 114 30 L 133 42
+                   M 63 35 L 44 44 M 63 35 L 81 43"
+            fill="none" stroke="currentColor" strokeWidth="1.1" />
+          <path d="M 40 44 L 155 39 L 155 44 L 40 49 Z
+                   M 51 47 H 54 V 54 H 51 Z M 68 46 H 71 V 53 H 68 Z
+                   M 86 45 H 89 V 52 H 86 Z M 105 44 H 108 V 51 H 105 Z
+                   M 126 43 H 129 V 50 H 126 Z M 146 42 H 149 V 49 H 146 Z" />
+          <path fillRule="evenodd" d="M 73 48 H 80 V 53 H 73 Z M 74 49 V 50.5 H 78.5 V 49 Z
+                                     M 111 46.5 H 119 V 51 H 111 Z M 112 47.5 V 49 H 117.5 V 47.5 Z" />
+          <path d="M 42 54 L 153 49" fill="none" stroke="currentColor" strokeWidth="1.1" />
+        </g>
       </g>
       <rect x="52" y="54" width="92" height="26" fill="currentColor" mask="url(#contact-stamp-wordmark)" />
       <text textAnchor="middle" fill="currentColor" fontFamily="ui-monospace, monospace"
