@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { NavLink, Thought } from '../types';
 import { BarcodeHorizontal } from './TicketUI';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Store } from 'lucide-react';
 import { InlineTicketNav } from './NavBar';
 
 interface Props {
@@ -41,7 +41,8 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
       <div className="w-full">
           <div className="bg-paper px-6 py-8">
               <div className="text-center border-b border-dashed border-stone-300 pb-6 mb-6">
-                  <h3 className="font-serif font-medium text-lg mb-1 tracking-[0.08em]">思维商店</h3>
+                  <h3 className="sr-only">思维商店</h3>
+                  <Store size={24} strokeWidth={1.5} className="mx-auto block text-stone-600" aria-hidden="true" />
                   <div className="flex justify-between text-[9px] font-mono text-stone-400 mt-2 uppercase">
                       <span>Store No. 2049</span>
                       <span>{new Date().toDateString()}</span>
