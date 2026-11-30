@@ -65,9 +65,9 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
       </defs>
       <g filter="url(#contact-stamp-ink)">
         <g fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round">
-          <use href="#contact-stamp-wave" opacity=".66" />
+          <use href="#contact-stamp-wave" transform="translate(0 -4)" opacity=".66" />
           <use href="#contact-stamp-wave" transform="translate(0 7)" opacity=".8" />
-          <use href="#contact-stamp-wave" transform="translate(0 14)" opacity=".6" />
+          <use href="#contact-stamp-wave" transform="translate(0 18)" opacity=".6" />
         </g>
         <circle cx="98" cy="62" r="58" fill="none" stroke="url(#contact-stamp-pressure)" strokeWidth="2.25" />
         <g clipPath="url(#contact-stamp-scenery)" fill="currentColor">
