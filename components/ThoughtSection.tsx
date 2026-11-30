@@ -29,7 +29,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
       )}
       <div className="flex items-end justify-between px-2 py-6 w-full border-b border-dashed border-stone-200 relative">
          <div className="flex items-end gap-3">
-            <h2 className="font-serif text-[1.35rem] font-medium leading-tight text-ink">灵感账单</h2>
+            <h2 className="font-serif text-[1.35rem] font-medium leading-tight text-ink">灵感商店</h2>
             <span className="font-mono text-xs text-stone-500 mb-1">/ THOUGHTS</span>
          </div>
          {showViewAll && (
@@ -41,9 +41,8 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
       <div className="w-full">
           <div className="bg-paper px-6 py-8">
               <div className="text-center border-b border-dashed border-stone-300 pb-6 mb-6">
-                  <h3 className="sr-only">思维商店</h3>
                   <svg width="60" height="46" viewBox="0 0 60 46" fill="none" stroke="currentColor" strokeWidth="1.6"
-                       strokeLinecap="round" strokeLinejoin="round" className="mx-auto block text-stone-700" aria-hidden="true">
+                       strokeLinecap="round" strokeLinejoin="round" className="mx-auto block text-stone-500" aria-hidden="true">
                       {/* Shopfront, display window and entrance */}
                       <path d="M7.5 20.5V42h45V20.5M4.5 42h51" />
                       <rect x="12" y="25.5" width="19.5" height="10.5" rx=".7" />
