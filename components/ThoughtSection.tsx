@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { NavLink, Thought } from '../types';
 import { BarcodeHorizontal } from './TicketUI';
-import { ArrowRight, Store } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { InlineTicketNav } from './NavBar';
 
 interface Props {
@@ -42,7 +42,19 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
           <div className="bg-paper px-6 py-8">
               <div className="text-center border-b border-dashed border-stone-300 pb-6 mb-6">
                   <h3 className="sr-only">思维商店</h3>
-                  <Store size={24} strokeWidth={1.5} className="mx-auto block text-stone-600" aria-hidden="true" />
+                  <svg width="60" height="46" viewBox="0 0 60 46" fill="none" stroke="currentColor" strokeWidth="1.6"
+                       strokeLinecap="round" strokeLinejoin="round" className="mx-auto block text-stone-700" aria-hidden="true">
+                      {/* Shopfront, display window and entrance */}
+                      <path d="M7.5 20.5V42h45V20.5M4.5 42h51" />
+                      <rect x="12" y="25.5" width="19.5" height="10.5" rx=".7" />
+                      <path d="M11 36.5h22M36.5 41.5v-16h11v16" />
+                      <path d="m16 31.5 3-3m.5 5 4.5-4.5" strokeWidth="1.1" opacity=".55" />
+                      <circle cx="44.8" cy="34" r="1" fill="currentColor" stroke="none" />
+                      {/* The alternating canvas panels end in five scallops. */}
+                      <path d="M3 16 8 6h44l5 10v1.5a5.4 4 0 0 1-10.8 0 5.4 4 0 0 1-10.8 0 5.4 4 0 0 1-10.8 0 5.4 4 0 0 1-10.8 0 5.4 4 0 0 1-10.8 0Z" />
+                      <path fill="currentColor" stroke="none" d="M8 6h8.8l-3 10v1.5a5.4 4 0 0 1-10.8 0V16Zm17.6 0h8.8l1 10v1.5a5.4 4 0 0 1-10.8 0V16Zm17.6 0H52l5 10v1.5a5.4 4 0 0 1-10.8 0V16Z" />
+                      <path d="M3 16h54M9 3.5h42" strokeWidth="1.3" />
+                  </svg>
                   <div className="flex justify-between text-[9px] font-mono text-stone-400 mt-2 uppercase">
                       <span>Store No. 2049</span>
                       <span>{new Date().toDateString()}</span>
