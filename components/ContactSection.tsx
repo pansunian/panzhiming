@@ -40,10 +40,10 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
       className="block w-24 shrink-0 -rotate-3 text-[#596b6e] sm:w-[104px]">
       <defs>
         <clipPath id="contact-stamp-scenery"><circle cx="98" cy="62" r="54" /></clipPath>
-        <mask id="contact-stamp-wordmark" x="52" y="54" width="92" height="26" maskUnits="userSpaceOnUse">
-          <image href="/logo-xianjian-white.webp" x="52" y="54" width="92" height="26" />
+        <mask id="contact-stamp-wordmark" x="52" y="58" width="92" height="26" maskUnits="userSpaceOnUse">
+          <image href="/logo-xianjian-white.webp" x="52" y="58" width="92" height="26" />
         </mask>
-        <path id="contact-stamp-date" d="M 47 92 Q 98 121 149 92" />
+        <path id="contact-stamp-date" d="M 48 62 A 50 50 0 0 0 148 62" />
         <path id="contact-stamp-wave" d="M 2 53 C 14 53 16 45 27 45 C 32 45 35 47 39 48" />
         <linearGradient id="contact-stamp-pressure" gradientUnits="userSpaceOnUse" x1="49" y1="17" x2="146" y2="101">
           <stop stopColor="currentColor" stopOpacity=".58" />
@@ -86,9 +86,9 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
           <path d="M 42 54 L 153 49" fill="none" stroke="currentColor" strokeWidth="1.1" />
         </g>
       </g>
-      <rect x="52" y="54" width="92" height="26" fill="currentColor" mask="url(#contact-stamp-wordmark)" />
+      <rect x="52" y="58" width="92" height="26" fill="currentColor" mask="url(#contact-stamp-wordmark)" />
       <text textAnchor="middle" fill="currentColor" fontFamily="ui-monospace, monospace"
-        fontSize="15.5" fontWeight="500" letterSpacing=".3">
+        fontSize="14.5" fontWeight="500" letterSpacing=".3">
         <textPath href="#contact-stamp-date" startOffset="50%">{date}</textPath>
       </text>
     </svg>
