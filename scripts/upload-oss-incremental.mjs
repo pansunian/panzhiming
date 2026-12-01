@@ -4,7 +4,9 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const rootDir = process.cwd();
-const distDir = path.join(rootDir, 'dist');
+const singleArticle = Boolean(process.env.ARTICLE_SLUG);
+const distDir = singleArticle ? process.env.ARTICLE_OUTPUT_DIR : path.join(rootDir, 'dist');
+if (!distDir) throw new Error('ARTICLE_OUTPUT_DIR is required for single-article upload.');
 const ossutilPath = path.join(rootDir, 'ossutil64');
 const bucket = process.env.ALIYUN_OSS_BUCKET;
 const manifestKey = '.deploy-manifest.json';
@@ -123,6 +125,7 @@ if (fs.existsSync(indexPath) && fs.existsSync(routeManifestPath)) {
 }
 
 const previousManifest = loadPreviousManifest();
+if (singleArticle && !previousManifest) throw new Error('Single-article upload requires the existing deployment manifest.');
 const previousEntries = previousManifest?.entries || {};
 const bootstrapFromRemote = !previousManifest;
 
@@ -138,7 +141,11 @@ console.log(
 const sortedKeys = Object.keys(entries).sort();
 const pageKeys = sortedKeys.filter(key => entries[key].kind === 'route' || key.endsWith('.html'));
 const pages = new Set(pageKeys);
-const uploadOrder = [...sortedKeys.filter(key => !pages.has(key)), ...pageKeys];
+const indexKeys = singleArticle ? ['data/portfolio.json', 'data/build.json'] : [];
+const uploadOrder = [...sortedKeys.filter(key => !pages.has(key) && !indexKeys.includes(key)), ...pageKeys, ...indexKeys];
+if (singleArticle) {
+  uploadOrder.sort((a, b) => Number(!a.startsWith('notion-assets/')) - Number(!b.startsWith('notion-assets/')));
+}
 for (const key of uploadOrder) {
   const current = entries[key];
   const previous = previousEntries[key];
@@ -183,7 +190,7 @@ const currentManifest = {
   version: 1,
   generatedAt: new Date().toISOString(),
   commit: process.env.GITHUB_SHA || null,
-  entries,
+  entries: singleArticle ? { ...previousEntries, ...entries } : entries,
 };
 
 fs.writeFileSync(currentManifestPath, `${JSON.stringify(currentManifest, null, 2)}\n`);

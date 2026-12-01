@@ -3,6 +3,10 @@ name: Update Website Content
 on:
   workflow_dispatch:
     inputs:
+      article_slug:
+        description: '可选：只更新这篇已发布文章（填写现有网址中 /blog/ 后的部分）'
+        type: string
+        required: false
       update_mode:
         description: '更新模式：smart 只处理新增/修改内容；full 完整重建'
         type: choice
@@ -33,6 +37,7 @@ jobs:
       ALIYUN_OSS_BUCKET: ${{ vars.ALIYUN_OSS_BUCKET || 'panzhiming-notion' }}
       ALIYUN_OSS_ENDPOINT: ${{ vars.ALIYUN_OSS_ENDPOINT || 'oss-cn-shanghai.aliyuncs.com' }}
       STATIC_BASE_URL: ${{ vars.STATIC_BASE_URL || 'https://panzhiming.com' }}
+      ARTICLE_SLUG: ${{ github.event.inputs.article_slug }}
       UPDATE_MODE: ${{ github.event.inputs.update_mode || 'full' }}
 
     steps:
@@ -70,7 +75,15 @@ jobs:
           npm install --no-save @rollup/rollup-linux-x64-gnu@4.60.4
 
       - name: Build static site from Notion
+        if: env.ARTICLE_SLUG == ''
         run: npm run build
+
+      - name: Sync selected article from Notion
+        if: env.ARTICLE_SLUG != ''
+        run: |
+          export ARTICLE_OUTPUT_DIR="$(mktemp -d)"
+          echo "ARTICLE_OUTPUT_DIR=$ARTICLE_OUTPUT_DIR" >> "$GITHUB_ENV"
+          npm run sync:notion
 
       - name: Install ossutil
         shell: bash

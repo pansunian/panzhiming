@@ -5,7 +5,9 @@ const { Client } = require('@notionhq/client');
 const { parseRichText } = require('../api/lib/notion-rich-text');
 
 const rootDir = path.resolve(__dirname, '..');
-const publicDir = path.join(rootDir, 'public');
+const articleSlug = process.env.ARTICLE_SLUG || '';
+const publicDir = articleSlug ? process.env.ARTICLE_OUTPUT_DIR : path.join(rootDir, 'public');
+if (!publicDir) throw new Error('ARTICLE_OUTPUT_DIR is required for single-article sync.');
 const dataDir = path.join(publicDir, 'data');
 const pagesDir = path.join(dataDir, 'pages');
 const pageImagesDir = path.join(dataDir, 'page-images');
@@ -45,7 +47,7 @@ const writeJson = async (filePath, data) => {
 };
 
 const fetchPreviousJson = async (relativePath) => {
-  if (updateMode !== 'smart') return null;
+  if (!articleSlug && updateMode !== 'smart') return null;
 
   try {
     const url = `${staticBaseUrl}/${relativePath.replace(/^\/+/, '')}?t=${Date.now()}`;
@@ -673,6 +675,21 @@ const syncDetails = async (items) => {
   }
 };
 
+const buildPost = async (page) => ({
+  id: page.id,
+  slug: getPropValue(page.properties.Slug),
+  title: getPropValue(page.properties.Title || page.properties.Name),
+  excerpt: getPropValue(page.properties.Excerpt),
+  date: page.properties.Date?.date?.start || '',
+  lastEditedTime: page.last_edited_time || '',
+  readTime: page.properties.ReadTime?.select?.name || '5 MIN',
+  category: page.properties.Category?.select?.name || 'Blog',
+  tags: page.properties.Tags?.multi_select?.map((t) => t.name) || [],
+  relatedPostIds: getRelationIds(page.properties, ['Related Posts', 'RelatedPosts', 'Related', '相关文章', '相关档案', '相关内容']),
+  imageUrl: await downloadAsset(getImageUrl(page, 'Cover', true), `blog-${page.id}-cover`),
+  featured: page.properties.Featured?.checkbox || false
+});
+
 const shouldSyncDetail = (item, previousById) => {
   if (updateMode !== 'smart') return true;
   const previous = previousById.get(item.id);
@@ -684,6 +701,25 @@ const main = async () => {
   await ensureDirs();
   console.log(`[sync-notion-static] Mode: ${updateMode}`);
   const previousPortfolio = await fetchPreviousJson('data/portfolio.json');
+  if (articleSlug) {
+    const published = previousPortfolio?.posts?.find((post) => post.slug === articleSlug);
+    if (!published) throw new Error('Single-article sync requires an existing published article.');
+    const page = await notion.pages.retrieve({ page_id: published.id });
+    const blogDatabaseId = process.env.NOTION_BLOG_DB_ID.replace(/-/g, '');
+    if (page.parent?.database_id?.replace(/-/g, '') !== blogDatabaseId || page.archived || page.in_trash) {
+      throw new Error('The selected page is no longer an active article in the blog database.');
+    }
+    const post = { ...await buildPost(page), slug: published.slug };
+    await syncDetails([post]);
+    await writeJson(path.join(dataDir, 'portfolio.json'), {
+      ...previousPortfolio,
+      posts: previousPortfolio.posts.map((item) => item.id === post.id ? post : item),
+      about: previousPortfolio.about?.id === post.id ? post : previousPortfolio.about,
+      updatedAt: buildVersion
+    });
+    await writeJson(path.join(dataDir, 'build.json'), { version: buildVersion, updatedAt: buildVersion });
+    return;
+  }
   const previousItems = [
     ...(previousPortfolio?.gallery || []),
     ...(previousPortfolio?.posts || [])
@@ -712,20 +748,7 @@ const main = async () => {
       tags: page.properties.Tags?.multi_select?.map((t) => t.name) || [],
       featured: page.properties.Featured?.checkbox || false
     })),
-    queryDatabase(process.env.NOTION_BLOG_DB_ID, async (page) => ({
-      id: page.id,
-      slug: getPropValue(page.properties.Slug),
-      title: getPropValue(page.properties.Title || page.properties.Name),
-      excerpt: getPropValue(page.properties.Excerpt),
-      date: page.properties.Date?.date?.start || '',
-      lastEditedTime: page.last_edited_time || '',
-      readTime: page.properties.ReadTime?.select?.name || '5 MIN',
-      category: page.properties.Category?.select?.name || 'Blog',
-      tags: page.properties.Tags?.multi_select?.map((t) => t.name) || [],
-      relatedPostIds: getRelationIds(page.properties, ['Related Posts', 'RelatedPosts', 'Related', '相关文章', '相关档案', '相关内容']),
-      imageUrl: await downloadAsset(getImageUrl(page, 'Cover', true), `blog-${page.id}-cover`),
-      featured: page.properties.Featured?.checkbox || false
-    }))
+    queryDatabase(process.env.NOTION_BLOG_DB_ID, buildPost)
   ]);
 
   const galleryWithSlugs = assignSlugs(gallery);
