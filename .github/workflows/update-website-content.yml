@@ -7,6 +7,10 @@ on:
         description: '可选：只更新这篇已发布文章（填写现有网址中 /blog/ 后的部分）'
         type: string
         required: false
+      enable_directory_indexes:
+        description: '首次发布带斜杠的分享链接时，启用 OSS 子目录首页'
+        type: boolean
+        default: false
       update_mode:
         description: '更新模式：smart 只处理新增/修改内容；full 完整重建'
         type: choice
@@ -107,6 +111,15 @@ jobs:
 
       - name: Upload dist to Aliyun OSS
         run: node scripts/upload-oss-incremental.mjs
+
+      - name: Enable per-directory website indexes
+        if: inputs.enable_directory_indexes && env.ARTICLE_SLUG == ''
+        run: |
+          ./ossutil64 website --method get "oss://$ALIYUN_OSS_BUCKET" "$RUNNER_TEMP/website.xml"
+          python3 scripts/enable-directory-indexes.py "$RUNNER_TEMP/website.xml" "$RUNNER_TEMP/website-updated.xml"
+          if [[ -f "$RUNNER_TEMP/website-updated.xml" ]]; then
+            ./ossutil64 website --method put "oss://$ALIYUN_OSS_BUCKET" "$RUNNER_TEMP/website-updated.xml"
+          fi
 
       - name: Write deployment summary
         run: |

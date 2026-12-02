@@ -101,12 +101,17 @@ const sources = {};
 
 for (const absolutePath of walkFiles(distDir).sort()) {
   const relativePath = path.relative(distDir, absolutePath).split(path.sep).join('/');
-  const isArticle = /^blog\/[^/]+\/index\.html$/.test(relativePath);
-  const key = isArticle ? path.posix.dirname(relativePath) : relativePath;
-  entries[key] = isArticle
-    ? { ...fingerprint(absolutePath), kind: 'route', contentType: 'text/html' }
-    : { ...fingerprint(absolutePath), kind: 'file' };
-  sources[key] = absolutePath;
+  const file = { ...fingerprint(absolutePath), kind: 'file' };
+  entries[relativePath] = file;
+  sources[relativePath] = absolutePath;
+
+  // OSS uses the directory index for /blog/slug/ and a separate object for /blog/slug.
+  if (/^blog\/[^/]+\/index\.html$/.test(relativePath)) {
+    const route = path.posix.dirname(relativePath);
+    file.contentType = 'text/html';
+    entries[route] = { ...file, kind: 'route' };
+    sources[route] = absolutePath;
+  }
 }
 
 const indexPath = path.join(distDir, 'index.html');
@@ -125,6 +130,9 @@ if (fs.existsSync(indexPath) && fs.existsSync(routeManifestPath)) {
       contentType: 'text/html',
     };
     sources[key] = indexPath;
+    // Keep existing section/gallery URLs working when directory indexes are enabled.
+    entries[key + '/index.html'] = { ...entries[key], kind: 'file' };
+    sources[key + '/index.html'] = indexPath;
   }
 }
 
