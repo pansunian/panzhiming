@@ -100,8 +100,12 @@ const entries = {};
 const sources = {};
 
 for (const absolutePath of walkFiles(distDir).sort()) {
-  const key = path.relative(distDir, absolutePath).split(path.sep).join('/');
-  entries[key] = { ...fingerprint(absolutePath), kind: 'file' };
+  const relativePath = path.relative(distDir, absolutePath).split(path.sep).join('/');
+  const isArticle = /^blog\/[^/]+\/index\.html$/.test(relativePath);
+  const key = isArticle ? path.posix.dirname(relativePath) : relativePath;
+  entries[key] = isArticle
+    ? { ...fingerprint(absolutePath), kind: 'route', contentType: 'text/html' }
+    : { ...fingerprint(absolutePath), kind: 'file' };
   sources[key] = absolutePath;
 }
 
@@ -114,7 +118,7 @@ if (fs.existsSync(indexPath) && fs.existsSync(routeManifestPath)) {
 
   for (const rawRoute of Array.isArray(routeManifest.routes) ? routeManifest.routes : []) {
     const key = String(rawRoute || '').replace(/^\/+/, '').replace(/\/+$/, '');
-    if (!key) continue;
+    if (!key || entries[key]) continue;
     entries[key] = {
       ...indexFingerprint,
       kind: 'route',

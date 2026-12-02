@@ -148,6 +148,13 @@ const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname]);
 
+  useEffect(() => {
+    const routeKey = location.pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1];
+    if (routeKey && isLoading && !posts.length) return;
+    const post = routeKey && posts.find(item => item.slug === routeKey || item.id === routeKey);
+    document.title = post ? post.title + '｜先见志明' : '先见志明｜潘志明的AI新手村';
+  }, [location.pathname, posts, isLoading]);
+
   const loadDemoData = () => {
       console.warn("Loading Demo Data...");
       setProfile(mockProfile);
