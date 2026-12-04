@@ -71,7 +71,10 @@ export function ArticleComments({ articleId }: { articleId: string }) {
 
   return <section ref={section} aria-labelledby="reader-notes-title" className="mt-10 pt-5 border-t border-dashed border-stone-300 text-ink">
     <div className="flex items-center justify-between gap-3">
-      <h2 id="reader-notes-title" className="text-lg font-semibold">读者留言</h2>
+      <div>
+        <p lang="en" className="font-mono text-[8px] uppercase tracking-[0.24em] text-stone-400">Reader Notes</p>
+        <h2 id="reader-notes-title" className="mt-1 font-serif text-lg font-medium leading-tight text-ink">读者留言</h2>
+      </div>
       <button type="button" disabled={sending} aria-controls="reader-note-form" aria-expanded={open}
         className="inline-flex items-center gap-2 border border-stone-300 rounded-full px-4 py-2 text-sm hover:bg-white/70"
         onClick={() => { setActive(true); setOpen(!open); setFeedback(''); }}>
@@ -86,9 +89,16 @@ export function ArticleComments({ articleId }: { articleId: string }) {
     </form>
     <p role="status" className={feedback ? 'mt-3 text-sm text-stone-700' : ''}>{feedback}</p>
     {notes.map(note => <article key={note.id} className="mt-4 pt-3 border-t border-stone-300/70">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm"><strong className="break-all">{note.nickname}</strong><time className="text-xs text-stone-500" dateTime={note.createdAt}>{new Date(note.createdAt).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })}</time></div>
-      <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed">{note.message}</p>
-      {note.reply && <p className="mt-2 pl-3 border-l-2 border-stone-300 text-sm text-stone-700 whitespace-pre-wrap break-words"><strong>志明回复</strong>　{note.reply}</p>}
+      <div className="flex items-baseline justify-between gap-3 [font-family:system-ui,sans-serif]">
+        <span className="min-w-0 break-words text-[13px] font-medium leading-5 text-stone-700">{note.nickname}</span>
+        <time className="shrink-0 text-xs tabular-nums text-stone-500" dateTime={note.createdAt}>
+          {new Date(note.createdAt).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })}
+        </time>
+      </div>
+      <p className="mt-1 font-sans text-[15px] leading-[1.65] text-ink whitespace-pre-wrap break-words">{note.message}</p>
+      {note.reply && <p className="mt-2 border-l-2 border-stone-300 pl-2.5 font-sans text-[14px] leading-[1.65] text-stone-600 whitespace-pre-wrap break-words">
+        <span className="[font-family:system-ui,sans-serif] text-xs font-medium whitespace-nowrap">志明回复：</span>{note.reply}
+      </p>}
     </article>)}
     {loadError && <p className="mt-3 text-xs text-stone-600">留言暂时没加载出来。 <button className="underline" onClick={() => setPage(p => ({ ...p, attempt: p.attempt + 1 }))}>再试一次</button></p>}
     {next && !loadError && <button disabled={busy} className="mt-3 text-sm" onClick={() => setPage(p => ({ cursor: next, attempt: p.attempt + 1 }))}>{busy ? '加载中…' : '查看更早的留言'}</button>}
