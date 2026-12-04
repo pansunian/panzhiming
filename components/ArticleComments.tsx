@@ -1,7 +1,7 @@
 import React, { FormEvent, useEffect, useRef, useState } from 'react';
-import { PenLine } from 'lucide-react';
+import { ArrowUpRight, PenLine } from 'lucide-react';
 
-interface Note { id: string; nickname: string; message: string; reply: string; createdAt: string }
+interface Note { id: string; nickname: string; website?: string; message: string; reply: string; createdAt: string }
 interface NotesPage { comments: Note[]; nextCursor: string | null }
 const endpoint = '/api/comments';
 const fieldStyle = 'w-full mt-1 px-3 py-2 rounded border border-stone-300 bg-white/60 text-base text-ink focus:outline-stone-500';
@@ -16,6 +16,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [nickname, setNickname] = useState('');
+  const [website, setWebsite] = useState('');
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -57,7 +58,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
     setSending(true);
     setFeedback('');
     try {
-      const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nickname, message }) });
+      const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nickname, website, message }) });
       if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('留言服务还没连上，你写的内容还在，请稍后再试。');
       const data = await response.json();
       if (!response.ok || !data.received) throw new Error(data.error || '提交未确认，请稍后再试。');
@@ -83,14 +84,19 @@ export function ArticleComments({ articleId }: { articleId: string }) {
     </div>
     <form id="reader-note-form" hidden={!open} onSubmit={submit} className="mt-4">
       <label className="block text-sm">怎么称呼你<input required autoComplete="nickname" maxLength={24} value={nickname} onChange={e => setNickname(e.target.value)} className={fieldStyle} /></label>
+      <label className="block mt-3 text-sm">个人主页或自媒体链接（选填）<input type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} maxLength={2000} value={website} onChange={e => setWebsite(e.target.value)} className={fieldStyle} /></label>
       <label className="block mt-3 text-sm">想说的话<textarea required rows={3} maxLength={600} value={message} onChange={e => setMessage(e.target.value)} className={fieldStyle + ' resize-y'} /></label>
-      <p className="text-xs leading-relaxed text-stone-600 my-2">便签由志明选登，公开时会显示你的昵称和留言。</p>
+      <p className="text-xs leading-relaxed text-stone-600 my-2">便签由志明选登。填了网址，公开后点昵称就能访问你的主页。</p>
       <button disabled={sending || !nickname.trim() || !message.trim()} className="px-4 py-2 bg-stone-800 text-white text-sm rounded-full disabled:opacity-50">{sending ? '正在寄出…' : '寄出便签'}</button>
     </form>
     <p role="status" className={feedback ? 'mt-3 text-sm text-stone-700' : ''}>{feedback}</p>
     {notes.map(note => <article key={note.id} className="mt-4 pt-3 border-t border-stone-300/70">
       <div className="flex items-baseline justify-between gap-3 [font-family:system-ui,sans-serif]">
-        <span className="min-w-0 break-words text-[13px] font-medium leading-5 text-stone-700">{note.nickname}</span>
+        <span className="min-w-0 break-words text-[13px] font-medium leading-5 text-stone-700">
+          {note.website ? <a href={note.website} target="_blank" rel="ugc nofollow noopener noreferrer" aria-label={note.nickname + '的主页（新窗口打开）'} className="text-[var(--link-color)] hover:text-ink focus-visible:underline">
+            {note.nickname}<ArrowUpRight aria-hidden="true" size={12} className="ml-0.5 inline-block align-baseline" />
+          </a> : note.nickname}
+        </span>
         <time className="shrink-0 text-xs tabular-nums text-stone-500" dateTime={note.createdAt}>
           {new Date(note.createdAt).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })}
         </time>

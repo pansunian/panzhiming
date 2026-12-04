@@ -6,6 +6,19 @@ const json = (value, status = 200) => new Response(JSON.stringify(value), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store' }
 });
 
+function websiteUrl(value) {
+  if (typeof value !== 'string') return '';
+  const input = value.trim();
+  if (!input || input.length > 2000 || /[\s\\]/.test(input)) return '';
+  try {
+    const candidate = /^https?:\/\//i.test(input) ? input : 'https://' + input;
+    if (!/^https?:\/\//i.test(input) && !/^[^/:?#@]+\.[^/:?#@]+(?::\d+)?(?:[/?#]|$)/.test(input)) return '';
+    const url = new URL(candidate);
+    if (!url.hostname.includes('.') || url.username || url.password || url.href.length > 2000) return '';
+    return url.href;
+  } catch { return ''; }
+}
+
 function reserveSender(address) {
   if (!address) return true;
   const now = Date.now();
@@ -43,7 +56,7 @@ export default {
           ...(cursor ? { start_cursor: cursor } : {})
         });
         const comments = result.results.map(({ id, created_time, properties: p }) => ({
-          id, createdAt: created_time, nickname: noteText(p['昵称'].title), message: noteText(p['留言'].rich_text), reply: noteText(p['志明回复'].rich_text)
+          id, createdAt: created_time, nickname: noteText(p['昵称'].title), website: websiteUrl(p['个人主页']?.url), message: noteText(p['留言'].rich_text), reply: noteText(p['志明回复'].rich_text)
         }));
         return json({ comments, nextCursor: result.next_cursor });
       }
@@ -58,15 +71,21 @@ export default {
       const nickname = typeof data?.nickname === 'string' ? data.nickname.trim() : '';
       const message = typeof data?.message === 'string' ? data.message.trim() : '';
       if (!nickname || nickname.length > 24 || !message || message.length > 600) return json({ error: '请填写昵称（最多 24 字）和留言（最多 600 字）。' }, 400);
+      const website = websiteUrl(data.website);
+      if (data.website != null && (typeof data.website !== 'string' || (data.website.trim() && !website))) {
+        return json({ error: '请粘贴完整的网页链接，例如 https://panzhiming.com。' }, 400);
+      }
       if (!reserveSender(request.headers.get('ali-real-client-ip'))) return json({ error: '稍等半分钟，再寄下一张便签吧。' }, 429);
       const page = await notion(env, 'pages/' + articleId);
       if (!page || page.archived || page.in_trash || page.parent?.database_id?.replace(/-/g, '') !== env.NOTION_BLOG_DB_ID.replace(/-/g, '')) return json({ error: '找不到这篇文章。' }, 404);
       const duplicate = await notion(env, query, { page_size: 1, filter: { and: [
         article, { property: '昵称', title: { equals: nickname } }, { property: '留言', rich_text: { equals: message } },
+        { property: '个人主页', url: website ? { equals: website } : { is_empty: true } },
         { timestamp: 'created_time', created_time: { on_or_after: new Date(Date.now() - 300000).toISOString() } }
       ] } });
       if (duplicate.results.length) return json({ received: true });
       await notion(env, 'pages', { parent: { database_id: env.NOTION_COMMENTS_DB_ID }, properties: {
+        ...(website ? { '个人主页': { url: website } } : {}),
         '昵称': { title: richText(nickname) }, '文章': { relation: [{ id: articleId }] }, '留言': { rich_text: richText(message) }, '公开': { checkbox: false }
       } });
       return json({ received: true }, 201);
