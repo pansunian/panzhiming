@@ -103,9 +103,9 @@ export function ArticleComments({ articleId }: { articleId: string }) {
       </div>
       <p className="mt-1 font-sans text-[15px] leading-[1.65] text-ink whitespace-pre-wrap break-words">{note.message}</p>
       {note.reply && <div className="mt-2 border-l-2 border-stone-300 pl-2.5">
-        <a href="/" aria-label="志明的个人主页" className="inline-flex min-h-6 items-center gap-1.5 rounded-sm align-middle [font-family:system-ui,sans-serif] text-xs font-medium text-[var(--link-color)] hover:text-ink focus-visible:underline">
-          <img src="/pwa-icon-192.png?v=portrait-blue" width={20} height={20} alt="" className="h-5 w-5 shrink-0 rounded-full object-cover" />
-          志明
+        <a href="/" aria-label="潘志明的个人主页" className="inline-flex min-h-6 items-center gap-1.5 rounded-sm align-middle [font-family:system-ui,sans-serif] text-xs font-medium text-[var(--link-color)] hover:text-ink focus-visible:underline">
+          <img src="/pwa-icon-192.png?v=portrait-blue" width={18} height={18} alt="" className="shrink-0 rounded-full object-cover" />
+          潘志明
         </a>
         <span className="ml-1.5 align-middle [font-family:system-ui,sans-serif] text-xs text-stone-500">回复</span>
         <p className="mt-0.5 font-sans text-[14px] leading-[1.65] text-stone-600 whitespace-pre-wrap break-words">{note.reply}</p>
