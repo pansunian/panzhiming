@@ -74,8 +74,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
       <label className="block text-sm">怎么称呼你<input required autoComplete="nickname" maxLength={24} value={nickname} onChange={e => setNickname(e.target.value)} className={fieldStyle} /></label>
       <label className="block mt-3 text-sm">个人主页或自媒体链接（选填）<input type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} maxLength={2000} value={website} onChange={e => setWebsite(e.target.value)} className={fieldStyle} /></label>
       <label className="block mt-3 text-sm">想说的话<textarea required rows={3} maxLength={600} value={message} onChange={e => setMessage(e.target.value)} className={fieldStyle + ' resize-y'} /></label>
-      <p className="text-xs leading-relaxed text-stone-600 my-2">便签由志明选登。填了网址，点昵称就到主页。</p>
-      <button disabled={sending || !nickname.trim() || !message.trim()} className="px-4 py-2 bg-stone-800 text-white text-sm rounded-full disabled:opacity-50">{sending ? '正在寄出…' : '寄出便签'}</button>
+      <button disabled={sending || !nickname.trim() || !message.trim()} className="mt-2 px-4 py-2 bg-stone-800 text-white text-sm rounded-full disabled:opacity-50">{sending ? '正在寄出…' : '寄出便签'}</button>
     </form>
     <p role="status" className={feedback ? 'mt-3 text-sm text-stone-700' : ''}>{feedback}</p>
     {busy && !page.cursor && <p role="status" className="mt-3 text-xs text-stone-500">正在读取留言…</p>}
