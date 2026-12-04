@@ -4,8 +4,8 @@ import { ArrowUpRight, PenLine } from 'lucide-react';
 interface Note { id: string; nickname: string; website?: string; message: string; reply: string; createdAt: string }
 interface NotesPage { comments: Note[]; nextCursor: string | null }
 const endpoint = '/api/comments';
-const fieldStyle = 'block w-full mt-1 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-500';
-const lineFieldStyle = fieldStyle + ' min-h-11 px-1 py-2 rounded-none border-0 border-b border-stone-400 bg-transparent';
+const fieldStyle = 'block w-full mt-1 text-base text-ink';
+const lineFieldStyle = fieldStyle + ' min-h-11 px-1 py-2 rounded-none border-0 border-b border-stone-400 bg-transparent focus:outline-none focus:border-b-2 focus:border-stone-600';
 
 export function ArticleComments({ articleId }: { articleId: string }) {
   const [open, setOpen] = useState(false);
@@ -74,7 +74,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
     <form id="reader-note-form" hidden={!open} onSubmit={submit} className="mt-4">
       <label className="block text-sm">怎么称呼你<input required autoComplete="nickname" maxLength={24} value={nickname} onChange={e => setNickname(e.target.value)} className={lineFieldStyle} /></label>
       <label className="block mt-2 sm:mt-4 text-sm">自媒体链接<span className="ml-1 text-xs text-stone-600">（选填）</span><input type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} maxLength={2000} value={website} onChange={e => setWebsite(e.target.value)} className={lineFieldStyle} /></label>
-      <label className="block mt-2.5 sm:mt-4 text-sm">想说的话<textarea required rows={3} maxLength={600} value={message} onChange={e => setMessage(e.target.value)} className={fieldStyle + ' resize-y rounded-md border border-stone-300 bg-white/40 px-3 py-2'} /></label>
+      <label className="block mt-2.5 sm:mt-4 text-sm">想说的话<textarea required rows={3} maxLength={600} value={message} onChange={e => setMessage(e.target.value)} className={fieldStyle + ' resize-y rounded-md border border-stone-300 bg-white/40 px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-500'} /></label>
       <button disabled={sending || !nickname.trim() || !message.trim()} className="mt-2 px-4 py-2 bg-stone-800 text-white text-sm rounded-full disabled:opacity-50">{sending ? '正在寄出…' : '寄出便签'}</button>
     </form>
     <p role="status" className={feedback ? 'mt-3 text-sm text-stone-700' : ''}>{feedback}</p>
