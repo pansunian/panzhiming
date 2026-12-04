@@ -1,4 +1,4 @@
-import React, { FormEvent, useEffect, useRef, useState } from 'react';
+import React, { FormEvent, useEffect, useState } from 'react';
 import { ArrowUpRight, PenLine } from 'lucide-react';
 
 interface Note { id: string; nickname: string; website?: string; message: string; reply: string; createdAt: string }
@@ -7,13 +7,11 @@ const endpoint = '/api/comments';
 const fieldStyle = 'w-full mt-1 px-3 py-2 rounded border border-stone-300 bg-white/60 text-base text-ink focus:outline-stone-500';
 
 export function ArticleComments({ articleId }: { articleId: string }) {
-  const section = useRef<HTMLElement>(null);
-  const [active, setActive] = useState(false);
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
   const [next, setNext] = useState<string | null>(null);
   const [page, setPage] = useState({ cursor: '', attempt: 0 });
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [nickname, setNickname] = useState('');
   const [website, setWebsite] = useState('');
@@ -23,16 +21,6 @@ export function ArticleComments({ articleId }: { articleId: string }) {
   const url = endpoint + '?articleId=' + encodeURIComponent(articleId);
 
   useEffect(() => {
-    if (!section.current || !('IntersectionObserver' in window)) { setActive(true); return; }
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) { setActive(true); observer.disconnect(); }
-    }, { rootMargin: '300px' });
-    observer.observe(section.current);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!active) return;
     const controller = new AbortController();
     async function load() {
       setBusy(true);
@@ -50,7 +38,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
     }
     void load();
     return () => controller.abort();
-  }, [active, page, url]);
+  }, [page, url]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -70,7 +58,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
     } finally { setSending(false); }
   }
 
-  return <section ref={section} aria-labelledby="reader-notes-title" className="mt-10 pt-5 border-t border-dashed border-stone-300 text-ink">
+  return <section aria-labelledby="reader-notes-title" className="mt-10 pt-5 border-t border-dashed border-stone-300 text-ink">
     <div className="flex items-center justify-between gap-3">
       <div>
         <p lang="en" className="font-mono text-[8px] uppercase tracking-[0.24em] text-stone-400">Reader Notes</p>
@@ -78,7 +66,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
       </div>
       <button type="button" disabled={sending} aria-controls="reader-note-form" aria-expanded={open}
         className="inline-flex items-center gap-2 border border-stone-300 rounded-full px-4 py-2 text-sm hover:bg-white/70"
-        onClick={() => { setActive(true); setOpen(!open); setFeedback(''); }}>
+        onClick={() => { setOpen(!open); setFeedback(''); }}>
         <PenLine size={14} aria-hidden="true" />{open ? '收起' : '写张便签'}
       </button>
     </div>
@@ -90,6 +78,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
       <button disabled={sending || !nickname.trim() || !message.trim()} className="px-4 py-2 bg-stone-800 text-white text-sm rounded-full disabled:opacity-50">{sending ? '正在寄出…' : '寄出便签'}</button>
     </form>
     <p role="status" className={feedback ? 'mt-3 text-sm text-stone-700' : ''}>{feedback}</p>
+    {busy && !page.cursor && <p role="status" className="mt-3 text-xs text-stone-500">正在读取留言…</p>}
     {notes.map(note => <article key={note.id} className="mt-4 pt-3 border-t border-stone-300/70">
       <div className="flex items-baseline justify-between gap-3 [font-family:system-ui,sans-serif]">
         <span className="min-w-0 break-words text-[13px] font-medium leading-5 text-stone-700">
