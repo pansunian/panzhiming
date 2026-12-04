@@ -5,6 +5,7 @@ import { TicketBase, DashedLine, Notch, BarcodeVertical } from './TicketUI';
 import { InlineTicketNav } from './NavBar';
 import { Clock, Camera, Loader2, Bookmark as BookmarkIcon, ChevronRight, ExternalLink, FileText } from 'lucide-react';
 import { ArticleLink, describeLink, WebLinkMark } from './ArticleLinks';
+import { ArticleComments } from './ArticleComments';
 import { ManualContact, readManualContact } from './ManualContact';
 import { optimizeImage } from '../utils/imageOptimizer';
 import { getBlogPath } from '../utils/routes';
@@ -542,6 +543,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                                 {blogBlocks.map((block, idx) => <NotionBlock key={idx} block={block} isGallery={!isBlog} isManual={location.pathname.replace(/\/$/, '') === '/aboutme'} />)}
                                 {!isBlog && contentImages.map((img, idx) => <GalleryItem key={idx} img={img} />)}
                                 {loadFailed && <p role="status" className="my-6 text-sm text-stone-600">内容暂时没加载完整。 <button type="button" className="underline underline-offset-4" onClick={() => setRetryCount(n => n + 1)}>重新加载</button></p>}
+                                {isBlog && blogPost?.id && location.pathname.replace(/\/$/, '') !== '/aboutme' && <ArticleComments key={blogPost.id} articleId={blogPost.id} />}
                                 {isBlog && <RelatedPosts posts={relatedPosts} />}
                             </div>
                         )}
