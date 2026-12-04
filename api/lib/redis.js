@@ -27,4 +27,4 @@ async function redisSet(key, value, ttl = Number(process.env.PORTFOLIO_CACHE_TTL
   await redisCommand('SET', key, JSON.stringify(value), 'EX', ttl);
 }
 
-module.exports = { redisGet, redisSet };
+module.exports = { redisGet, redisSet, redisCommand };
