@@ -3,7 +3,7 @@ import { PenLine } from 'lucide-react';
 
 interface Note { id: string; nickname: string; message: string; reply: string; createdAt: string }
 interface NotesPage { comments: Note[]; nextCursor: string | null }
-const endpoint = 'https://panzhiming.vercel.app/api/comments';
+const endpoint = '/api/comments';
 const fieldStyle = 'w-full mt-1 px-3 py-2 rounded border border-stone-300 bg-white/60 text-base text-ink focus:outline-stone-500';
 
 export function ArticleComments({ articleId }: { articleId: string }) {
@@ -58,6 +58,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
     setFeedback('');
     try {
       const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nickname, message }) });
+      if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('留言服务还没连上，你写的内容还在，请稍后再试。');
       const data = await response.json();
       if (!response.ok || !data.received) throw new Error(data.error || '提交未确认，请稍后再试。');
       setOpen(false);

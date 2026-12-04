@@ -1,0 +1,24 @@
+name: Deploy article comments to ESA
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: article-comments-production
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install alibabacloud-esa20240910==3.18.0 requests==2.32.5
+      - name: Publish the comments endpoint
+        env:
+          ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+          ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_BLOG_DB_ID: ${{ secrets.NOTION_BLOG_DB_ID }}
+          NOTION_COMMENTS_DB_ID: 42cfc869-e6ca-8101-bb6e-cae0c5fbaa5e
+        run: python scripts/deploy-article-comments.py
