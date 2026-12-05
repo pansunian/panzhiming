@@ -114,6 +114,8 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                  <img
                     src="/logo-xianjian-white.webp"
                     alt="先见志明"
+                    width={876}
+                    height={241}
                     className="h-auto w-[158px] max-w-[58%] object-contain opacity-[0.88]"
                  />
             </div>

@@ -64,6 +64,25 @@ const normalizeProfile = (value: any): Profile => ({
   socials: asArray(value?.socials)
 });
 
+interface HomeData {
+  profile: Profile;
+  posts: BlogPost[];
+  hasPosts: boolean;
+  updatedAt: string;
+}
+
+function readPublishedHome(): HomeData | null {
+  const json = document.getElementById('home-data')?.textContent;
+  if (!json) return null;
+  try {
+    const data = JSON.parse(json);
+    if (data.profile?.name && Array.isArray(data.posts)) {
+      return { ...data, profile: normalizeProfile(data.profile) };
+    }
+  } catch { /* An older or incomplete page can load the index normally. */ }
+  return null;
+}
+
 const fetchStaticVersion = async (signal?: AbortSignal) => {
   try {
     const res = await fetch(`/data/build.json?t=${Date.now()}`, {
@@ -99,6 +118,9 @@ const App: React.FC = () => {
   const location = useLocation();
   const queryForceRefresh = new URLSearchParams(location.search).get('fresh') === '1' || new URLSearchParams(location.search).get('refresh') === '1';
   const forcePortfolioRefresh = queryForceRefresh;
+  const [publishedHome, setPublishedHome] = useState(() =>
+    location.pathname === '/' && !forcePortfolioRefresh ? readPublishedHome() : null
+  );
   const [isDemoMode, setIsDemoMode] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [hasCache, setHasCache] = useState(false);
@@ -183,6 +205,7 @@ const App: React.FC = () => {
         const cached = forcePortfolioRefresh ? null : readCache();
 
         if (cached?.data?.profile?.name) {
+          setPublishedHome(home => home && cached.data.updatedAt > home.updatedAt ? null : home);
           if (cached.version) setContentVersion(cached.version);
           applyPortfolioData(cached.data);
           setHasCache(true);
@@ -218,6 +241,7 @@ const App: React.FC = () => {
            }
 
            applyPortfolioData(data);
+           setPublishedHome(null);
            writeCache(data, staticVersion);
            setIsDemoMode(false); 
         } else {
@@ -242,10 +266,10 @@ const App: React.FC = () => {
   return (
     <Routes>
       <Route path="/" element={
-        <MainLayout isDemoMode={isDemoMode} isHome>
-          <ProfileSection profile={profile} />
+        <MainLayout isDemoMode={isDemoMode && !publishedHome} isHome>
+          <ProfileSection profile={publishedHome?.profile ?? profile} />
           <div className="flex flex-col gap-8">
-            <BlogSection isHome title="先见档案" posts={posts.length > 0 ? posts.filter(p => p.featured).slice(0, 10) : []} showViewAll={posts.length > 0} />
+            <BlogSection isHome title="先见档案" posts={publishedHome?.posts ?? posts.filter(p => p.featured).slice(0, 10)} showViewAll={publishedHome?.hasPosts ?? (posts.length > 0)} />
             <ThoughtSection thoughts={thoughts.length > 0 ? thoughts.filter(t => t.featured) : []} showViewAll={thoughts.length > 0} />
             <div className="mt-5">
               <GalleryDiarySection title="纪实摄影" groups={featuredGallery} onViewAll={photoGroups.length > 0} />

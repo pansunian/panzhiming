@@ -5,6 +5,7 @@ const articleSlug = process.env.ARTICLE_SLUG;
 const distDir = articleSlug ? process.env.ARTICLE_OUTPUT_DIR : path.resolve(__dirname, '../dist');
 const siteUrl = new URL(process.env.STATIC_BASE_URL || 'https://panzhiming.com');
 const cardSection = /<!-- share-card:start -->[\s\S]*?<!-- share-card:end -->/;
+const homeDataTag = /<script id="home-data" type="application\/json">[\s\S]*?<\/script>\n?/;
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]);
@@ -49,12 +50,24 @@ async function main() {
     portfolio = {};
   }
 
-  const template = await fs.readFile(process.argv[2] || path.join(distDir, 'index.html'), 'utf8');
+  const indexPath = path.join(distDir, 'index.html');
+  // A single-article publish starts with the previous live homepage.
+  const template = (await fs.readFile(process.argv[2] || indexPath, 'utf8')).replace(homeDataTag, '');
   if (!cardSection.test(template)) throw new Error('Missing share card section in the HTML template.');
 
   const posts = portfolio.posts || [];
   const selected = articleSlug ? posts.filter(post => post.slug === articleSlug) : posts;
   if (articleSlug && selected.length !== 1) throw new Error('Expected one published article for ' + articleSlug);
+  if (portfolio.profile) {
+    const homeData = JSON.stringify({
+      profile: portfolio.profile,
+      posts: posts.filter(post => post.featured).slice(0, 10),
+      hasPosts: posts.length > 0,
+      updatedAt: portfolio.updatedAt
+    }).replace(/</g, '\\u003c');
+    const homeHtml = template.replace('</body>', () => `<script id="home-data" type="application/json">${homeData}</script>\n</body>`);
+    await fs.writeFile(indexPath, homeHtml);
+  }
   for (const post of selected) {
     const html = articleHtml(template, post);
     for (const key of new Set([post.slug, post.id].filter(Boolean))) {
