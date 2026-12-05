@@ -102,6 +102,7 @@ const App: React.FC = () => {
   const [isDemoMode, setIsDemoMode] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [hasCache, setHasCache] = useState(false);
+  const [contentVersion, setContentVersion] = useState<string | null>(null);
 
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [photoGroups, setPhotoGroups] = useState<PhotoGroup[]>([]);
@@ -166,6 +167,9 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
+    const controller = new AbortController();
+    let disposed = false;
+    let timeoutId: number;
     const initData = async () => {
       if (window.location.protocol === 'file:' && !hasUsableDataRef.current) {
         loadDemoData();
@@ -175,17 +179,19 @@ const App: React.FC = () => {
 
       try {
         if (forcePortfolioRefresh) setIsLoading(true);
-        const controller = new AbortController();
-        const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+        timeoutId = window.setTimeout(() => controller.abort(), 12000);
         const cached = forcePortfolioRefresh ? null : readCache();
 
         if (cached?.data?.profile?.name) {
+          if (cached.version) setContentVersion(cached.version);
           applyPortfolioData(cached.data);
           setHasCache(true);
           setIsLoading(false);
         }
 
         const staticVersion = forcePortfolioRefresh ? '' : await fetchStaticVersion(controller.signal);
+        if (disposed) return;
+        setContentVersion(staticVersion);
         const versionQuery = staticVersion ? `?v=${encodeURIComponent(staticVersion)}` : `?t=${Date.now()}`;
         const portfolioUrl = forcePortfolioRefresh
           ? `/api/portfolio?fresh=1&t=${Date.now()}`
@@ -200,9 +206,10 @@ const App: React.FC = () => {
             signal: controller.signal
           });
         }
-        window.clearTimeout(timeoutId);
+        if (disposed) return;
         if (res.ok) {
            const data = await res.json();
+           if (disposed) return;
            
            // 简单的空数据检查，如果 API 返回空对象，也视为需要 Demo
            if (!data.profile || !data.profile.name) {
@@ -217,13 +224,19 @@ const App: React.FC = () => {
             // 只有在没缓存且接口报错的情况下才开启 Demo
             if (!hasUsableDataRef.current) loadDemoData();
         }
-      } catch (e) { 
-          if (!hasUsableDataRef.current) loadDemoData();
-      } finally { 
-          setIsLoading(false); 
+      } catch (e) {
+          if (!disposed && !hasUsableDataRef.current) loadDemoData();
+      } finally {
+          window.clearTimeout(timeoutId);
+          if (!disposed) setIsLoading(false);
       }
     };
     initData();
+    return () => {
+      disposed = true;
+      controller.abort();
+      window.clearTimeout(timeoutId);
+    };
   }, [forcePortfolioRefresh]);
 
   return (
@@ -248,16 +261,16 @@ const App: React.FC = () => {
           <GalleryDiarySection groups={photoGroups} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} />
         </MainLayout>
       } />
-      <Route path="/gallery/:id" element={<DetailView indexLoading={isLoading} items={photoGroups} type="gallery" logoUrl={profile.logoUrl} navLinks={profile.navLinks} />} />
+      <Route path="/gallery/:id" element={<DetailView contentVersion={contentVersion} indexLoading={isLoading} items={photoGroups} type="gallery" logoUrl={profile.logoUrl} navLinks={profile.navLinks} />} />
       <Route path="/thoughts" element={<MainLayout isDemoMode={isDemoMode} flushTop><ThoughtSection thoughts={thoughts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/blog" element={<MainLayout isDemoMode={isDemoMode} flushTop><BlogSection posts={posts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/blog/:id/index.html" element={<Navigate to={location.pathname.replace(/\/index\.html\/?$/, '') + location.search + location.hash} replace />} />
-      <Route path="/blog/:id" element={<DetailView indexLoading={isLoading} items={posts} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />} />
+      <Route path="/blog/:id" element={<DetailView contentVersion={contentVersion} indexLoading={isLoading} items={posts} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />} />
       <Route path="/aboutme" element={
         isLoading && !hasCache ? (
           <MainLayout isDemoMode={isDemoMode}><div className="py-20 text-center font-mono text-[10px] opacity-20 tracking-widest">RETRIEVING MANUAL...</div></MainLayout>
         ) : aboutPage ? (
-          <DetailView items={[aboutPage]} forceId={aboutPage.id} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />
+          <DetailView contentVersion={contentVersion} items={[aboutPage]} forceId={aboutPage.id} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />
         ) : (
           <div className="py-20 flex flex-col items-center gap-4 text-stone-400">
               <AlertCircle size={24} className="opacity-20" />

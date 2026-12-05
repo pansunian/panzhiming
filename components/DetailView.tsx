@@ -18,6 +18,7 @@ interface DetailViewProps {
   forceId?: string;
   forceFresh?: boolean;
   indexLoading?: boolean;
+  contentVersion: string | null;
   navLinks?: NavLink[];
   allPosts?: BlogPost[];
 }
@@ -26,17 +27,6 @@ interface GalleryImage {
     url: string;
     caption: string;
 }
-
-const fetchStaticVersion = async () => {
-    try {
-        const res = await fetch(`/data/build.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return '';
-        const data = await res.json();
-        return data.version || data.updatedAt || '';
-    } catch {
-        return '';
-    }
-};
 
 // Notion 颜色映射
 const COLOR_MAP: Record<string, string> = {
@@ -398,7 +388,7 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
     }
 };
 
-export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, forceId, forceFresh, indexLoading, navLinks, allPosts }) => {
+export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, forceId, forceFresh, contentVersion, indexLoading, navLinks, allPosts }) => {
   const { id } = useParams();
   const location = useLocation();
   const currentId = forceId || id;
@@ -416,6 +406,9 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
 
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, [currentId, type]);
+
+  useEffect(() => {
     setBlogBlocks([]);
     setContentImages([]);
     setIsDataFetched(false);
@@ -440,14 +433,15 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
         return () => clearTimeout(timer);
     }
 
+    const searchParams = new URLSearchParams(location.search);
+    const forceRefresh = forceFresh || searchParams.get('fresh') === '1' || searchParams.get('refresh') === '1';
+    if (contentVersion === null && !forceRefresh) return;
+
     let current = true;
     const fetchData = async () => {
         try {
-            const searchParams = new URLSearchParams(location.search);
-            const forceRefresh = forceFresh || searchParams.get('fresh') === '1' || searchParams.get('refresh') === '1';
             const refreshQuery = forceRefresh ? '&fresh=1' : '';
-            const staticVersion = forceRefresh ? '' : await fetchStaticVersion();
-            const versionQuery = staticVersion ? `?v=${encodeURIComponent(staticVersion)}` : `?t=${Date.now()}`;
+            const versionQuery = contentVersion ? `?v=${encodeURIComponent(contentVersion)}` : `?t=${Date.now()}`;
             const loadList = async (folder: string, endpoint: string, field: string) => {
                 const read = async (url: string) => {
                     const response = await fetch(url, { cache: forceRefresh ? 'no-store' : 'default' });
@@ -484,7 +478,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
     };
     fetchData();
     return () => { current = false; };
-  }, [pageId, location.search, waitingForIndex, forceFresh, type, retryCount]);
+  }, [pageId, location.search, waitingForIndex, forceFresh, contentVersion, type, retryCount]);
 
   if (!pageId && isDataFetched) return <Navigate to="/" replace />;
 
