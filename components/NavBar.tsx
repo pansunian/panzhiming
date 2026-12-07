@@ -2,7 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, BookOpen, Home } from 'lucide-react';
 import { NavLink } from '../types';
-import { DEFAULT_NAV_LINKS, normalizeNavLinks } from '../utils/navigation';
+import { HOME_LINK, normalizeNavLinks } from '../utils/navigation';
 
 interface NavBarProps {
   logoUrl?: string;
@@ -16,7 +16,7 @@ export const InlineTicketNav: React.FC<NavBarProps> = ({ logoUrl, className = ""
   const menuButton = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const normalizedLinks = normalizeNavLinks(navLinks);
-  const homeLink = normalizedLinks.find((link) => link.path === '/') || DEFAULT_NAV_LINKS[0];
+  const homeLink = normalizedLinks.find((link) => link.path === '/') || HOME_LINK;
   const links = [homeLink, ...normalizedLinks.filter((link) => link.path !== '/')];
 
   return (

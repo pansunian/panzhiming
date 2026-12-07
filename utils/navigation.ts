@@ -1,7 +1,10 @@
 import { NavLink } from '../types';
 
+export const HOME_LINK: NavLink = { id: 'home', path: '/', label: '首页', en: 'HOME' };
+export const WORKS_LINK: NavLink = { id: 'works', path: '/works', label: '作品', en: 'WORKS' };
+
 export const DEFAULT_NAV_LINKS: NavLink[] = [
-  { id: 'home', path: '/', label: '首页', en: 'HOME' },
+  WORKS_LINK,
   { id: 'thoughts', path: '/thoughts', label: '灵感', en: 'NOTES' },
   { id: 'gallery', path: '/gallery', label: '摄影', en: 'GALLERY' },
   { id: 'blog', path: '/blog', label: '博客', en: 'BLOG' },
@@ -53,6 +56,7 @@ const inferNavId = (path: string, label: string) => {
 
 const inferNavEn = (path: string) => {
   if (path === '/') return 'HOME';
+  if (path === '/works') return 'WORKS';
   if (path.startsWith('/gallery')) return 'GALLERY';
   if (path.startsWith('/thoughts')) return 'NOTES';
   if (path.startsWith('/blog')) return 'BLOG';

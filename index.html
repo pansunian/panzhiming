@@ -261,7 +261,7 @@
           left 420ms cubic-bezier(0.19, 1, 0.22, 1),
           width 260ms ease,
           opacity 260ms ease;
-        opacity: 0.86;
+        opacity: var(--nav-cursor-opacity, 0);
       }
 
       a.content-link {
@@ -351,10 +351,6 @@
 
         .motion-card:hover .motion-card-media {
           transform: scale(1.024);
-        }
-
-        .profile-nav-track:hover::after {
-          opacity: 1;
         }
 
         .profile-nav-link:hover {

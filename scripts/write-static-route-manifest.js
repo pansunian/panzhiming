@@ -40,7 +40,7 @@ function articleHtml(template, post) {
 }
 
 async function main() {
-  const routes = new Set(['aboutme', 'gallery', 'thoughts', 'blog']);
+  const routes = new Set(['works', 'aboutme', 'gallery', 'thoughts', 'blog']);
   let portfolio;
   try {
     portfolio = JSON.parse(await fs.readFile(path.join(distDir, 'data/portfolio.json'), 'utf8'));

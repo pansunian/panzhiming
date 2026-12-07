@@ -3,6 +3,7 @@ import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { ProfileSection } from './components/ProfileSection';
 import { GalleryDiarySection } from './components/GallerySection';
 import { ThoughtSection } from './components/ThoughtSection';
+import { WorksSection } from './components/WorksSection';
 import { BlogSection } from './components/BlogSection';
 import { ContactSection } from './components/ContactSection';
 import { DetailView } from './components/DetailView';
@@ -172,6 +173,10 @@ const App: React.FC = () => {
   }, [location.pathname]);
 
   useEffect(() => {
+    if (/^\/works\/?$/.test(location.pathname)) {
+      document.title = '作品｜先见志明';
+      return;
+    }
     const routeKey = location.pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1];
     if (routeKey && isLoading && !posts.length) return;
     const post = routeKey && posts.find(item => item.slug === routeKey || item.id === routeKey);
@@ -280,6 +285,7 @@ const App: React.FC = () => {
           </div>
         </MainLayout>
       } />
+      <Route path="/works" element={<MainLayout isDemoMode={isDemoMode} flushTop><WorksSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/gallery" element={
         <MainLayout isDemoMode={isDemoMode} flushTop>
           <GalleryDiarySection groups={photoGroups} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} />
