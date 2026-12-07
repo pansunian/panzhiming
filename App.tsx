@@ -3,6 +3,7 @@ import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { ProfileSection } from './components/ProfileSection';
 import { GalleryDiarySection } from './components/GallerySection';
 import { ThoughtSection } from './components/ThoughtSection';
+import { latestHomeItems } from './utils/homeFeed.mjs';
 import { HomeWorksSection, WorksSection } from './components/WorksSection';
 import { BlogSection } from './components/BlogSection';
 import { ContactSection } from './components/ContactSection';
@@ -68,6 +69,7 @@ const normalizeProfile = (value: any): Profile => ({
 interface HomeData {
   profile: Profile;
   posts: BlogPost[];
+  thoughts?: Thought[];
   hasPosts: boolean;
   updatedAt: string;
 }
@@ -169,8 +171,10 @@ const App: React.FC = () => {
         document.body.style.backgroundImage = 'var(--noise-url)';
         if (meta) meta.setAttribute('content', '#e3e4e2');
     }
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [location.pathname]);
+    const workTicket = location.pathname.replace(/\/$/, '') === '/works' && document.getElementById(location.hash.slice(1));
+    if (workTicket) workTicket.scrollIntoView({ block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     if (/^\/works\/?$/.test(location.pathname)) {
@@ -274,9 +278,9 @@ const App: React.FC = () => {
         <MainLayout isDemoMode={isDemoMode && !publishedHome} isHome>
           <ProfileSection profile={publishedHome?.profile ?? profile} />
           <div className="flex flex-col gap-8">
+            <BlogSection isHome title="先见档案" posts={latestHomeItems(publishedHome?.posts ?? posts)} showViewAll={publishedHome?.hasPosts ?? (posts.length > 0)} />
+            <ThoughtSection thoughts={latestHomeItems(publishedHome?.thoughts ?? thoughts)} showViewAll={(publishedHome?.thoughts ?? thoughts).length > 0} />
             <HomeWorksSection />
-            <BlogSection isHome title="先见档案" posts={publishedHome?.posts ?? posts.filter(p => p.featured).slice(0, 10)} showViewAll={publishedHome?.hasPosts ?? (posts.length > 0)} />
-            <ThoughtSection thoughts={thoughts.length > 0 ? thoughts.filter(t => t.featured) : []} showViewAll={thoughts.length > 0} />
             <div className="mt-5">
               <GalleryDiarySection title="纪实摄影" groups={featuredGallery} onViewAll={photoGroups.length > 0} />
             </div>

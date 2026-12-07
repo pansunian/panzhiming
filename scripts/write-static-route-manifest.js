@@ -59,9 +59,11 @@ async function main() {
   const selected = articleSlug ? posts.filter(post => post.slug === articleSlug) : posts;
   if (articleSlug && selected.length !== 1) throw new Error('Expected one published article for ' + articleSlug);
   if (portfolio.profile) {
+    const { latestHomeItems } = await import('../utils/homeFeed.mjs');
     const homeData = JSON.stringify({
       profile: portfolio.profile,
-      posts: posts.filter(post => post.featured).slice(0, 10),
+      posts: latestHomeItems(posts),
+      thoughts: latestHomeItems(portfolio.thoughts),
       hasPosts: posts.length > 0,
       updatedAt: portfolio.updatedAt
     }).replace(/</g, '\\u003c');

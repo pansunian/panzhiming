@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { NavLink } from '../types';
 import { InlineTicketNav } from './NavBar';
 
@@ -8,7 +8,6 @@ type Work = {
   name: string;
   type: string;
   description: string;
-  homeCaption?: string;
   image: string;
   cover: string;
   coverAlt: string;
@@ -23,7 +22,6 @@ const works: Work[] = [
   {
     name: '策划柿', type: 'Mac App', image: 'cehuashi', cover: 'cehuashi',
     coverAlt: '暖橙色的策划柿桌面工作台',
-    homeCaption: '让 AI 跟着旧方案学策划。',
     description: '把做过的方案存起来，让 AI 从里面学，再帮你写下一份。',
     action: '看它怎么用',
     detail: '导入旧 PPT、Keynote 或 PDF，拆出里面的洞察、创意和做法。下次收到 Brief，就能从自己的方法库起草方案，导出可编辑的 PPT。',
@@ -39,7 +37,6 @@ const works: Work[] = [
   {
     name: 'caseboard-ppt', type: 'Codex Skill', image: 'caseboard-editable', cover: 'caseboard',
     coverAlt: '可编辑图标与分层的天猫案例板',
-    homeCaption: '把案例做成能改的 PPT。',
     description: '把项目照片和数据排成一页案例板，交付的 PPT 能改字、换图。',
     action: 'GitHub', url: 'https://github.com/pansunian/caseboard-ppt', example: '/blog/poster-first-ppt',
   },
@@ -65,14 +62,14 @@ const works: Work[] = [
 
 const actionStyle = 'inline-flex min-h-10 items-center gap-1 text-xs text-brand-accent hover:underline focus-visible:underline';
 
-function WorkTicket({ work, first }: { work: Work; first: boolean }) {
+function WorkTicket({ work, first, expanded }: { work: Work; first: boolean; expanded: boolean }) {
   const cover = (
     <img src={`/works/covers/${work.cover}.webp`} alt={work.coverAlt}
       width={960} height={540} loading={first ? 'eager' : 'lazy'} decoding="async"
       className="block aspect-video h-auto w-full object-cover" />
   );
   return (
-    <article className="grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 bg-paper text-ink sm:grid-cols-[76px_minmax(0,1fr)]">
+    <article id={work.cover} className="scroll-mt-3 grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 bg-paper text-ink sm:grid-cols-[76px_minmax(0,1fr)]">
       <div aria-hidden="true" className="relative flex justify-center border-r border-dashed border-stone-300/85 px-2 pt-5">
         <img src={`/works/${work.image}.webp`} alt="" width={38} height={38} className={work.type.endsWith('App') ? 'h-fit w-full max-w-10 rounded-[20%]' : 'h-10 w-full object-contain'} />
         <div className="absolute inset-y-0 flex flex-col justify-center gap-4">
@@ -94,7 +91,7 @@ function WorkTicket({ work, first }: { work: Work; first: boolean }) {
             {work.url && <a href={work.url} className={actionStyle}>{work.action}<ArrowUpRight size={12} /></a>}
             {work.storeUrl && <a href={work.storeUrl} className={actionStyle}>App Store<ArrowUpRight size={12} /></a>}
             {work.example && <Link to={work.example} className={actionStyle}>看案例 →</Link>}
-            {work.detail && <details className="group basis-full">
+            {work.detail && <details open={expanded || undefined} className="group basis-full">
               <summary className={`${actionStyle} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>看它怎么用<ChevronDown size={13} className="group-open:rotate-180" /></summary>
               <p className="pb-3 font-serif text-[13px] leading-relaxed">{work.detail}</p>
             </details>}
@@ -118,27 +115,39 @@ export function HomeWorksSection() {
         </Link>
       </header>
       <div className="grid grid-cols-2 items-stretch gap-3">
-        {works.filter(work => work.homeCaption).map(work => (
-          <article key={work.name} className="min-w-0 overflow-hidden rounded-sm bg-paper">
-            <img src={`/works/covers/${work.cover}.webp`} alt={work.coverAlt} loading="lazy"
-              decoding="async" width={960} height={540} className="block aspect-video w-full object-cover" />
-            <div className="relative mx-2 border-t border-dashed border-stone-300">
-              <span aria-hidden="true" className="pointer-events-none absolute -top-1.5 -left-3.5 h-3 w-3 rounded-full bg-texture" />
-              <span aria-hidden="true" className="pointer-events-none absolute -top-1.5 -right-3.5 h-3 w-3 rounded-full bg-texture" />
+        {works.slice(0, 4).map(work => {
+          const externalUrl = work.storeUrl || work.url;
+          const label = work.storeUrl ? 'App Store' : externalUrl ? work.action : '查看作品介绍';
+          const cardStyle = 'motion-card group flex min-w-0 flex-col overflow-hidden rounded-sm bg-paper text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent';
+          const content = <>
+            <div className="overflow-hidden">
+              <img src={`/works/covers/${work.cover}.webp`} alt="" loading="lazy" decoding="async"
+                width={960} height={540} className="motion-card-media block aspect-video w-full object-cover" />
             </div>
-            <div className="px-3 pb-4 pt-3">
+            <div aria-hidden="true" className="relative mx-2 border-t border-dashed border-stone-300">
+              <span className="pointer-events-none absolute -top-1.5 -left-3.5 h-3 w-3 rounded-full bg-texture" />
+              <span className="pointer-events-none absolute -top-1.5 -right-3.5 h-3 w-3 rounded-full bg-texture" />
+            </div>
+            <div className="flex min-h-[162px] flex-1 flex-col px-3 pb-3 pt-4">
               <p className="font-mono text-[9px] uppercase tracking-wider text-stone-500">{work.type}</p>
-              <h3 className="mt-1 font-serif text-[17px] font-medium leading-tight text-ink">{work.name}</h3>
-              <p className="mt-1.5 text-balance font-serif text-[13px] leading-relaxed text-stone-600">{work.homeCaption}</p>
+              <h3 className="mt-1 font-serif text-[17px] font-medium leading-tight group-hover:text-brand-accent">{work.name}</h3>
+              <p className="mb-3 mt-2 font-serif text-[13px] leading-relaxed text-stone-600">{work.description}</p>
+              <span className="mt-auto flex items-center gap-1 border-t border-stone-300/60 pt-2 text-xs text-brand-accent">
+                {label}{externalUrl ? <ArrowUpRight size={12} /> : <ArrowRight size={12} />}
+              </span>
             </div>
-          </article>
-        ))}
+          </>;
+          return externalUrl
+            ? <a key={work.cover} href={externalUrl} className={cardStyle} aria-label={`${work.name} · ${label}`}>{content}</a>
+            : <Link key={work.cover} to={`/works#${work.cover}`} className={cardStyle} aria-label={`${work.name} · ${label}`}>{content}</Link>;
+        })}
       </div>
     </section>
   );
 }
 
 export function WorksSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?: NavLink[] }) {
+  const { hash } = useLocation();
   return (
     <section aria-labelledby="works-title" className="page-enter-soft w-full">
       <div className="relative z-40 -mx-2 mb-8 px-4 pt-4 pb-6 sm:mx-0">
@@ -151,7 +160,7 @@ export function WorksSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks
         <span className="font-mono text-xs text-stone-500">/ WORKS</span>
       </header>
       <div className="flex flex-col gap-6">
-        {works.map((work, index) => <WorkTicket key={work.name} work={work} first={index === 0} />)}
+        {works.map((work, index) => <WorkTicket key={work.name} work={work} first={index === 0} expanded={hash === `#${work.cover}`} />)}
       </div>
     </section>
   );
