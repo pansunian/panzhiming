@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { NavLink } from '../types';
 import { InlineTicketNav } from './NavBar';
@@ -8,6 +8,7 @@ type Work = {
   name: string;
   type: string;
   description: string;
+  homeCaption?: string;
   image: string;
   cover: string;
   coverAlt: string;
@@ -22,6 +23,7 @@ const works: Work[] = [
   {
     name: '策划柿', type: 'Mac App', image: 'cehuashi', cover: 'cehuashi',
     coverAlt: '暖橙色的策划柿桌面工作台',
+    homeCaption: '让 AI 跟着旧方案学策划。',
     description: '把做过的方案存起来，让 AI 从里面学，再帮你写下一份。',
     action: '看它怎么用',
     detail: '导入旧 PPT、Keynote 或 PDF，拆出里面的洞察、创意和做法。下次收到 Brief，就能从自己的方法库起草方案，导出可编辑的 PPT。',
@@ -37,6 +39,7 @@ const works: Work[] = [
   {
     name: 'caseboard-ppt', type: 'Codex Skill', image: 'caseboard-editable', cover: 'caseboard',
     coverAlt: '可编辑图标与分层的天猫案例板',
+    homeCaption: '把案例做成能改的 PPT。',
     description: '把项目照片和数据排成一页案例板，交付的 PPT 能改字、换图。',
     action: 'GitHub', url: 'https://github.com/pansunian/caseboard-ppt', example: '/blog/poster-first-ppt',
   },
@@ -99,6 +102,39 @@ function WorkTicket({ work, first }: { work: Work; first: boolean }) {
         </div>
       </div>
     </article>
+  );
+}
+
+export function HomeWorksSection() {
+  return (
+    <section aria-labelledby="home-works-title" className="w-full">
+      <header className="mb-5 flex items-baseline justify-between gap-2 px-2">
+        <div className="flex items-baseline gap-3">
+          <h2 id="home-works-title" className="font-serif text-[1.35rem] font-medium leading-tight text-ink">我的作品</h2>
+          <span className="font-mono text-xs text-stone-500">/ WORKS</span>
+        </div>
+        <Link to="/works" className="inline-flex shrink-0 items-center gap-1 py-2 font-mono text-[11px] text-stone-500 hover:text-ink">
+          全部 {works.length} 件 <ArrowRight size={12} />
+        </Link>
+      </header>
+      <div className="grid grid-cols-2 items-stretch gap-3">
+        {works.filter(work => work.homeCaption).map(work => (
+          <article key={work.name} className="min-w-0 overflow-hidden rounded-sm bg-paper">
+            <img src={`/works/covers/${work.cover}.webp`} alt={work.coverAlt} loading="lazy"
+              decoding="async" width={960} height={540} className="block aspect-video w-full object-cover" />
+            <div className="relative mx-2 border-t border-dashed border-stone-300">
+              <span aria-hidden="true" className="pointer-events-none absolute -top-1.5 -left-3.5 h-3 w-3 rounded-full bg-texture" />
+              <span aria-hidden="true" className="pointer-events-none absolute -top-1.5 -right-3.5 h-3 w-3 rounded-full bg-texture" />
+            </div>
+            <div className="px-3 pb-4 pt-3">
+              <p className="font-mono text-[9px] uppercase tracking-wider text-stone-500">{work.type}</p>
+              <h3 className="mt-1 font-serif text-[17px] font-medium leading-tight text-ink">{work.name}</h3>
+              <p className="mt-1.5 text-balance font-serif text-[13px] leading-relaxed text-stone-600">{work.homeCaption}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 

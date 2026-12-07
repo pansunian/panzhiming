@@ -3,7 +3,7 @@ import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { ProfileSection } from './components/ProfileSection';
 import { GalleryDiarySection } from './components/GallerySection';
 import { ThoughtSection } from './components/ThoughtSection';
-import { WorksSection } from './components/WorksSection';
+import { HomeWorksSection, WorksSection } from './components/WorksSection';
 import { BlogSection } from './components/BlogSection';
 import { ContactSection } from './components/ContactSection';
 import { DetailView } from './components/DetailView';
@@ -274,6 +274,7 @@ const App: React.FC = () => {
         <MainLayout isDemoMode={isDemoMode && !publishedHome} isHome>
           <ProfileSection profile={publishedHome?.profile ?? profile} />
           <div className="flex flex-col gap-8">
+            <HomeWorksSection />
             <BlogSection isHome title="先见档案" posts={publishedHome?.posts ?? posts.filter(p => p.featured).slice(0, 10)} showViewAll={publishedHome?.hasPosts ?? (posts.length > 0)} />
             <ThoughtSection thoughts={thoughts.length > 0 ? thoughts.filter(t => t.featured) : []} showViewAll={thoughts.length > 0} />
             <div className="mt-5">
