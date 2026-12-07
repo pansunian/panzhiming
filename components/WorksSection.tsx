@@ -32,8 +32,8 @@ const works: Work[] = [
     detail: '点一下打印键，领到今天的精选文案。可以翻文案库读写法拆解，也可以写下自己的句子，存成一张小票。',
   },
   {
-    name: 'caseboard-ppt', type: 'Codex Skill', image: 'caseboard', tint: '#cecadb',
-    imageStyle: 'w-[85%] h-auto -rotate-3 border-2 border-white/90',
+    name: 'caseboard-ppt', type: 'Codex Skill', image: 'caseboard-editable', tint: '#cecadb',
+    imageStyle: 'h-auto w-[62px] max-w-[80%]',
     description: '把项目照片和数据排成一页案例板，交付的 PPT 能改字、换图。',
     action: 'GitHub', url: 'https://github.com/pansunian/caseboard-ppt', example: '/blog/poster-first-ppt',
   },
