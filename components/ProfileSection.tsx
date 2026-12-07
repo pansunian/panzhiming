@@ -150,7 +150,7 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                      </div>
                  </div>
                  <div className="mb-7 border-l border-ink/25 pl-4 py-0.5">
-                     <p className="font-serif text-[13px] leading-6 opacity-85 text-justify whitespace-pre-line">
+                     <p className="font-serif text-[15px] sm:text-[13px] leading-6 opacity-85 text-justify whitespace-pre-line">
                          {profile.bio}
                      </p>
                  </div>

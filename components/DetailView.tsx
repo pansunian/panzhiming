@@ -297,7 +297,7 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
 
     switch (block.type) {
         case 'paragraph':
-            return <p className="mb-[0.9em] leading-[1.78] text-ink/90 font-sans text-[17px] md:text-[16px] text-justify min-h-[1em] first:mt-0"><RichText content={block.content} /></p>;
+            return <p className="mb-[0.9em] leading-[1.78] text-ink/90 font-sans text-[length:var(--article-copy-size,17px)] md:text-[16px] text-justify min-h-[1em] first:mt-0"><RichText content={block.content} /></p>;
         case 'heading_1':
             return <h2 className="font-serif font-medium text-xl mt-10 mb-6 border-b border-stone-100 pb-2 first:mt-0"><RichText content={block.content} /></h2>;
         case 'heading_2':
@@ -307,7 +307,7 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
         case 'heading_4':
             return <h5 className="font-serif font-medium text-sm mt-5 mb-2 first:mt-0"><RichText content={block.content} /></h5>;
         case 'quote':
-            return <blockquote className="whitespace-pre-line border-l-[3px] border-stone-300 pl-3 py-[1px] my-3 font-sans text-[17px] md:text-[16px] leading-[1.78] text-ink/90 first:mt-0"><RichText content={block.content} /></blockquote>;
+            return <blockquote className="whitespace-pre-line border-l-[3px] border-stone-300 pl-3 py-[1px] my-3 font-sans text-[length:var(--article-copy-size,17px)] md:text-[16px] leading-[1.78] text-ink/90 first:mt-0"><RichText content={block.content} /></blockquote>;
         case 'callout':
             if (isManual) {
                 const contact = readManualContact(block);
@@ -318,7 +318,7 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
             return (
                 <div className={`w-full ${getNotionCalloutBg(block.color)} px-4 py-3 rounded-[3px] my-3 flex gap-3 items-start first:mt-0`}>
                     {block.icon && <span className="w-6 shrink-0 text-[18px] leading-[1.78]">{block.icon.emoji || '💡'}</span>}
-                    <div className="min-w-0 flex-1 font-sans text-[17px] md:text-[16px] leading-[1.78] text-ink/90">
+                    <div className="min-w-0 flex-1 font-sans text-[length:var(--article-copy-size,17px)] md:text-[16px] leading-[1.78] text-ink/90">
                         {block.content?.length > 0 && (
                             <div className="whitespace-pre-line"><RichText content={block.content} /></div>
                         )}
@@ -335,7 +335,7 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
         case 'list_item':
             const bullet = block.listType === 'ol' ? 'counter' : '•';
             return (
-                <div className="flex gap-3 mb-2 pl-2 font-sans text-[17px] md:text-[16px] leading-[1.78] first:mt-0">
+                <div className="flex gap-3 mb-2 pl-2 font-sans text-[length:var(--article-copy-size,17px)] md:text-[16px] leading-[1.78] first:mt-0">
                     <span className="text-stone-300 shrink-0 font-mono text-sm">{bullet === 'counter' ? '' : bullet}</span>
                     <div className="text-ink/90"><RichText content={block.content} /></div>
                 </div>
@@ -483,6 +483,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
   if (!pageId && isDataFetched) return <Navigate to="/" replace />;
 
   const isBlog = type === 'blog';
+  const isArticle = isBlog && !forceId;
   const blogPost = item as BlogPost;
   const photoGroup = item as PhotoGroup;
   const relatedPosts = isBlog ? getRelatedPosts(blogPost, allPosts || safeItems as BlogPost[]) : [];
@@ -492,7 +493,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
   const displayImage = optimizeImage(displayImageRaw, 1200);
 
   return (
-    <div className="page-enter-soft min-h-screen w-full flex flex-col bg-texture overflow-x-hidden">
+    <div className={`page-enter-soft min-h-screen w-full flex flex-col bg-texture overflow-x-hidden ${isArticle ? 'max-sm:[--article-copy-size:18px]' : ''}`}>
       <div className="w-full max-w-[420px] mx-auto pb-24 pt-6 sm:pt-10">
             <div className="px-2 sm:px-4">
                 <div className="h-4 w-full jagged-top bg-paper"></div>
@@ -509,7 +510,12 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                                 <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-ink">{isBlog ? blogPost?.readTime : `${photoGroup?.count} SHOTS`}</span>
                             </div>
                         </div>
-                        <h1 className="font-serif font-medium text-2xl md:text-xl text-ink leading-snug mb-2 pr-4">{item?.title || (loading ? 'Loading...' : 'Untitled')}</h1>
+                        <h1 className={`font-serif font-medium md:text-xl text-ink leading-snug mb-2 ${isArticle ? 'text-[clamp(1.375rem,5.9vw,1.5rem)] max-sm:tracking-[-0.015em] max-sm:[text-wrap:balance] max-sm:[overflow-wrap:anywhere] sm:text-2xl sm:pr-4' : 'text-2xl pr-4'}`}>
+                            {isArticle && item?.title
+                                ? item.title.match(/[^，；：！？。｜]*[，；：！？。｜]+|[^，；：！？。｜]+/g)?.map((phrase, i) =>
+                                    <span key={i} className="max-sm:inline-block max-sm:max-w-full">{phrase}</span>)
+                                : item?.title || (loading ? 'Loading...' : 'Untitled')}
+                        </h1>
                         <div className="flex items-center gap-3 mb-8 text-[9px] font-mono text-stone-400 uppercase tracking-widest">
                             <span>{item?.date || (loading ? 'Retrieving' : 'Unknown Date')}</span>
                             {!isBlog && photoGroup?.location && (

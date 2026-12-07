@@ -26,7 +26,7 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
         : `https://picsum.photos/seed/${post.id}/500/300`;
     const readTime = post.readTime || '5 MIN';
     const coverWidth = isHome ? 'w-[clamp(88px,32%,120px)] sm:w-1/3' : 'w-36 sm:w-[38%]';
-    const titleSize = isHome ? 'text-base sm:text-[15px]' : 'text-sm';
+    const titleSize = isHome ? 'text-base sm:text-[15px]' : 'text-base sm:text-sm';
 
     return (
         <Link 
