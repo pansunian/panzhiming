@@ -51,7 +51,8 @@ function GalleryDiaryCard({ group, index, ticket }: { group: PhotoGroup; index: 
         </div>
       </div>
   );
-  const note = group.description && <p className="film-note">{group.description}</p>;
+  const caption = ticket ? group.description : (group.homeCaption || group.description);
+  const note = caption && <p className="film-note">{caption}</p>;
   const dates = !!years?.length && <span className="film-years">{years.join('-')} 年</span>;
 
   return (

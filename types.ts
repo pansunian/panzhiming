@@ -35,6 +35,7 @@ export interface PhotoGroup {
   date: string;
   lastEditedTime?: string;
   ticketNumber: string;
+  homeCaption?: string;
   description?: string;
   images?: string[];
   featured?: boolean; // New: Controls visibility on Home

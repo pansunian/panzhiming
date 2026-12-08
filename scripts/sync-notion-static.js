@@ -747,6 +747,7 @@ const main = async () => {
       lastEditedTime: page.last_edited_time || '',
       ticketNumber: getPropValue(page.properties.TicketNumber),
       description: getPropValue(page.properties.Description),
+      homeCaption: getPropValue(page.properties['首页短句']) || '',
       coverUrl: await downloadAsset(getImageUrl(page, 'Cover', false), `gallery-${page.id}-cover`),
       featured: page.properties.Featured?.checkbox || false
     })),
