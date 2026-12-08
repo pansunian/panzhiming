@@ -7,13 +7,14 @@ import { InlineTicketNav } from './NavBar';
 
 interface Props {
   thoughts: Thought[];
+  allThoughts?: Thought[];
   showViewAll?: boolean;
   logoUrl?: string;
   showPageNav?: boolean;
   navLinks?: NavLink[];
 }
 
-export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl, showPageNav, navLinks }) => {
+export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showViewAll, logoUrl, showPageNav, navLinks }) => {
   const [selectedTag, setSelectedTag] = useState<string>('ALL');
   const [printedThought, setPrintedThought] = useState<Thought | null>(null);
   const [printCount, setPrintCount] = useState(0);
@@ -28,8 +29,12 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
     return thoughts.filter((t) => (t.tags || []).some((tag) => tag.trim() === selectedTag));
   }, [showPageNav, thoughts, selectedTag]);
 
+  const randomPool = showPageNav
+    ? (filteredThoughts.length > 0 ? filteredThoughts : thoughts)
+    : (allThoughts && allThoughts.length > 0 ? allThoughts : thoughts);
+
   const handlePrintRandom = () => {
-    const pool = filteredThoughts.length > 0 ? filteredThoughts : thoughts;
+    const pool = randomPool;
     if (!pool.length) return;
     if (pool.length === 1) {
       setPrintedThought(pool[0]);
@@ -123,7 +128,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
                       <span>{new Date().toDateString()}</span>
                   </div>
 
-                  {thoughts.length > 1 && (
+                  {randomPool.length > 1 && (
                     <div className="mt-4 flex justify-center">
                       <button
                         type="button"

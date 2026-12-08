@@ -292,7 +292,11 @@ const App: React.FC = () => {
               <BlogSection isHome title="先见档案" posts={latestHomeItems(publishedHome?.posts ?? posts, 4)} showViewAll={publishedHome?.hasPosts ?? (posts.length > 0)} />
             </div>
             <div id="home-thoughts" className="scroll-mt-16">
-              <ThoughtSection thoughts={latestHomeItems(publishedHome?.thoughts ?? thoughts, 4)} showViewAll={(publishedHome?.thoughts ?? thoughts).length > 0} />
+              <ThoughtSection
+                thoughts={latestHomeItems(publishedHome?.thoughts ?? thoughts, 4)}
+                allThoughts={thoughts.length > 0 ? thoughts : (publishedHome?.thoughts ?? [])}
+                showViewAll={(publishedHome?.thoughts ?? thoughts).length > 0}
+              />
             </div>
             {featuredGallery.length > 0 && (
               <div id="home-gallery" className="mt-2 scroll-mt-16">
