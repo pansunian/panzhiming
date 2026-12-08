@@ -70,8 +70,8 @@
   height: var(--lid-height);
   overflow: hidden;
   border-radius: 50% / var(--arc);
-  background: linear-gradient(0deg, #20242355, transparent 55%), linear-gradient(90deg, #353935, #5c605a 16%, #757971 30%, #50544e 61%, #303431 95%);
-  box-shadow: inset 0 -1px #373b36;
+  background: linear-gradient(0deg, #2b2f2d38, transparent 55%), linear-gradient(90deg, #5d625e, #848883 16%, #9ea29c 30%, #7a7e79 61%, #575c58 95%);
+  box-shadow: inset 0 -1px #5c605c;
 }
 .film-lid::before, .film-spindle::before {
   content: "";
@@ -81,7 +81,7 @@
 }
 .film-lid::before {
   height: calc(2 * var(--arc));
-  background: linear-gradient(100deg, #686d65, #92968d 28%, #5e635c 83%, #4d524b);
+  background: linear-gradient(100deg, #8e928b, #b6bab3 28%, #838881 83%, #70756e);
 }
 .film-spindle {
   top: calc(var(--lid-top) + var(--arc) + 1px - 6%);
@@ -89,22 +89,22 @@
   width: 31%;
   height: 6%;
   border-radius: 50% / calc(.31 * var(--arc));
-  background: linear-gradient(90deg, #3c403a, #777c72 27%, #5e6359 56%, #383c35);
+  background: linear-gradient(90deg, #646964, #9ca098 27%, #838880 56%, #5d625d);
 }
 .film-spindle::before {
   height: calc(.62 * var(--arc));
-  background: radial-gradient(ellipse, #353933 30%, transparent 35%), linear-gradient(100deg, #73776e, #95998f 28%, #62675f);
+  background: radial-gradient(ellipse, #565b55 30%, transparent 35%), linear-gradient(100deg, #989c94, #b8bcb5 28%, #858a82);
 }
 .film-base {
   inset: auto 0 -.7%;
   height: calc(var(--arc) + var(--wall));
-  background: linear-gradient(90deg, #393d38, #71756c 29%, #50554e 62%, #323632 96%);
+  background: linear-gradient(90deg, #626762, #989c95 29%, #787d77 62%, #595e5a 96%);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0C0 16.5 22.4 30 50 30S100 16.5 100 0V70C100 86.5 77.6 100 50 100S0 86.5 0 70Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 .film-gate {
   inset: 8.3333% calc(-1 * var(--gate)) 8.3333% auto;
   width: var(--gate);
-  background: linear-gradient(90deg, #343931, #656a60 55%, #353b34 62%, #484c45);
+  background: linear-gradient(90deg, #5d625d, #898e86 55%, #5b605b 62%, #6e736d);
 }
 .film-label {
   grid-area: 1 / 1;
@@ -125,6 +125,7 @@ html[data-theme="night"] .film-label {
 }
 .film-lettering {
   background: currentColor;
+  opacity: 0.84;
   mask: var(--art) center / contain no-repeat;
 }
 .film-plain-title {
@@ -166,16 +167,21 @@ html[data-theme="night"] .film-label {
   min-width: 0;
   margin-left: calc(-1 * var(--feed));
   padding: var(--rail) 6px var(--rail) calc(var(--gate) + var(--feed));
-  background: #232526;
+  background: #5c615f;
   border-radius: 0 2px 2px 0;
-  box-shadow: inset 0 1px #ffffff12, inset 0 -1px #10121333;
+  box-shadow: inset 0 1px #ffffff24, inset 0 -1px #1a1c1b22;
+  transition: background-color 420ms ease;
+}
+html[data-theme="night"] .film-strip {
+  background: #2b2e30;
+  box-shadow: inset 0 1px #ffffff10, inset 0 -1px #00000044;
 }
 .film-strip::before, .film-strip::after {
   content: "";
   position: absolute;
   inset-inline: 0;
   height: var(--rail);
-  background: rgb(var(--c-bg));
+  background: rgb(var(--c-paper));
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 10' preserveAspectRatio='none'%3E%3Crect x='11.5' y='2.5' width='7' height='5' rx='.8'/%3E%3C/svg%3E") left / 10% 100% repeat-x;
 }
 .film-strip::before { top: 0; }
@@ -188,7 +194,7 @@ html[data-theme="night"] .film-label {
   height: var(--rail);
   display: grid;
   place-items: center;
-  color: #9a9d92;
+  color: #d6d8d2;
   font-size: 6px;
   line-height: 1;
 }
@@ -202,7 +208,7 @@ html[data-theme="night"] .film-label {
   width: 12px;
   margin-left: var(--gate);
   pointer-events: none;
-  background: linear-gradient(90deg, #0e10106b, #0e101029 40%, transparent);
+  background: linear-gradient(90deg, #1b1e1d45, #1b1e1d18 42%, transparent);
 }
 .film-note {
   margin: 10px 3px 14px;
