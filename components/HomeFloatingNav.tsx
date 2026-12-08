@@ -86,44 +86,44 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ navLinks, hasG
 
   return (
     <>
-      {/* 滚动过首屏后浮现的顶部迷你切页导航 */}
+      {/* 仅手机端保留：与画布同色的贴顶轻雾眉栏，避免独立色块生硬感 */}
       <div
         ref={navRef}
-        className={`fixed top-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[404px] -translate-x-1/2 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 md:hidden ${
           visible
             ? 'translate-y-0 opacity-100'
-            : '-translate-y-3 opacity-0 pointer-events-none'
+            : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
-        <div className="border border-stone-300/75 bg-paper/95 shadow-[0_8px_20px_rgba(17,18,18,0.08)] backdrop-blur-sm">
-          <div className="flex items-center justify-between gap-2 px-3.5 py-2">
+        <div className="w-full border-b border-dashed border-stone-400/35 bg-[#e3e4e2]/82 backdrop-blur-md">
+          <div className="mx-auto flex max-w-[420px] items-center justify-between px-4 py-2">
             <button
               type="button"
               onClick={scrollToTop}
               aria-label="回到顶部"
-              className="flex items-center gap-2 py-0.5 text-ink/85 transition-opacity hover:opacity-75"
+              className="flex items-center gap-2 py-0.5 text-ink/80 transition-opacity hover:opacity-70"
             >
               <img
                 src="/pwa-icon-192.png?v=portrait-blue"
-                width={24}
-                height={24}
+                width={22}
+                height={22}
                 alt=""
-                className="h-6 w-6 rounded-full object-cover"
+                className="h-[22px] w-[22px] rounded-full object-cover"
               />
               <span className="font-serif text-[13px] tracking-wide">先见志明</span>
             </button>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={scrollToTop}
                 aria-label="返回顶部"
                 title="返回顶部"
-                className="flex h-8 w-8 items-center justify-center text-stone-500 transition-colors hover:bg-stone-200/55 hover:text-ink"
+                className="flex h-8 w-8 items-center justify-center text-stone-500 transition-colors hover:text-ink"
               >
                 <ArrowUp size={14} />
               </button>
-              <span className="h-3.5 border-l border-stone-300/70" aria-hidden="true" />
+              <span className="h-3 border-l border-stone-400/40" aria-hidden="true" />
               <button
                 type="button"
                 aria-label={menuOpen ? '收起导航' : '展开导航'}
@@ -131,9 +131,7 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ navLinks, hasG
                 aria-controls={menuOpen ? menuId : undefined}
                 onClick={() => setMenuOpen((prev) => !prev)}
                 className={`flex h-8 w-8 items-center justify-center transition-colors ${
-                  menuOpen
-                    ? 'text-brand-accent'
-                    : 'text-ink/80 hover:bg-stone-200/55 hover:text-ink'
+                  menuOpen ? 'text-brand-accent' : 'text-ink/80 hover:text-ink'
                 }`}
               >
                 <div className={`transition-transform duration-300 ${menuOpen ? 'rotate-90' : 'rotate-0'}`}>
@@ -142,64 +140,65 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ navLinks, hasG
               </button>
             </div>
           </div>
-          <div className="mx-3 border-t border-dashed border-stone-300/65" aria-hidden="true" />
         </div>
 
         {menuOpen && (
-          <nav
-            id={menuId}
-            aria-label="快速导航"
-            className="menu-paper-enter mt-1.5 ml-auto w-44 border border-stone-200/80 bg-paper shadow-[0_10px_24px_rgba(36,33,29,0.12)]"
-          >
-            <div className="flex flex-col">
-              {links.map((link) => {
-                if (link.path === '/') {
+          <div className="mx-auto max-w-[420px] px-4">
+            <nav
+              id={menuId}
+              aria-label="快速导航"
+              className="menu-paper-enter mt-2 ml-auto w-44 border border-stone-200/80 bg-paper shadow-[0_10px_24px_rgba(36,33,29,0.10)]"
+            >
+              <div className="flex flex-col">
+                {links.map((link) => {
+                  if (link.path === '/') {
+                    return (
+                      <button
+                        key={link.id}
+                        type="button"
+                        onClick={scrollToTop}
+                        className="nav-popover-link flex min-h-[40px] w-full items-center justify-between border-b border-dashed border-stone-200 px-3.5 py-2 text-left transition-colors hover:bg-stone-50"
+                      >
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-serif text-[13px] text-brand-accent">{link.label}</span>
+                          <span className="font-mono text-[8px] uppercase tracking-widest text-stone-400">{link.en}</span>
+                        </div>
+                        <Home size={13} aria-hidden="true" className="text-ink/70" />
+                      </button>
+                    );
+                  }
                   return (
-                    <button
+                    <Link
                       key={link.id}
-                      type="button"
-                      onClick={scrollToTop}
-                      className="nav-popover-link flex min-h-[40px] w-full items-center justify-between border-b border-dashed border-stone-200 px-3.5 py-2 text-left transition-colors hover:bg-stone-50"
+                      to={link.path}
+                      onClick={() => setMenuOpen(false)}
+                      className="nav-popover-link flex min-h-[40px] items-center justify-between border-b border-dashed border-stone-200 px-3.5 py-2 transition-colors hover:bg-stone-50"
                     >
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-serif text-[13px] text-brand-accent">{link.label}</span>
-                        <span className="font-mono text-[8px] uppercase tracking-widest text-stone-400">{link.en}</span>
-                      </div>
-                      <Home size={13} aria-hidden="true" className="text-ink/70" />
-                    </button>
+                      <span className="font-serif text-[13px] text-ink">{link.label}</span>
+                      <span className="font-mono text-[8px] uppercase tracking-widest text-stone-400">
+                        {link.en}
+                      </span>
+                    </Link>
                   );
-                }
-                return (
-                  <Link
-                    key={link.id}
-                    to={link.path}
-                    onClick={() => setMenuOpen(false)}
-                    className="nav-popover-link flex min-h-[40px] items-center justify-between border-b border-dashed border-stone-200 px-3.5 py-2 transition-colors hover:bg-stone-50"
-                  >
-                    <span className="font-serif text-[13px] text-ink">{link.label}</span>
-                    <span className="font-mono text-[8px] uppercase tracking-widest text-stone-400">
-                      {link.en}
-                    </span>
-                  </Link>
-                );
-              })}
-              <Link
-                to="/aboutme"
-                onClick={() => setMenuOpen(false)}
-                className="nav-popover-link flex min-h-[40px] items-center justify-between px-3.5 py-2 transition-colors hover:bg-stone-50"
-              >
-                <span className="font-serif text-[13px] text-ink">我的说明书</span>
-                <BookOpen size={12} className="text-stone-400" />
-              </Link>
-            </div>
-          </nav>
+                })}
+                <Link
+                  to="/aboutme"
+                  onClick={() => setMenuOpen(false)}
+                  className="nav-popover-link flex min-h-[40px] items-center justify-between px-3.5 py-2 transition-colors hover:bg-stone-50"
+                >
+                  <span className="font-serif text-[13px] text-ink">我的说明书</span>
+                  <BookOpen size={12} className="text-stone-400" />
+                </Link>
+              </div>
+            </nav>
+          </div>
         )}
       </div>
 
-      {/* 桌面宽屏右侧悬浮票根目录 */}
+      {/* 电脑端右侧固定票根目录 */}
       <aside
         aria-label="首页目录"
-        className="fixed top-1/2 left-[calc(50%+244px)] z-30 hidden -translate-y-1/2 flex-col gap-2.5 border-l border-dashed border-stone-400/50 pl-3.5 xl:flex"
+        className="fixed top-1/2 left-[calc(50%+244px)] z-30 hidden -translate-y-1/2 flex-col gap-2.5 border-l border-dashed border-stone-400/50 pl-3.5 md:flex"
       >
         <span className="font-mono text-[8px] uppercase tracking-[0.24em] text-stone-400">
           Index
