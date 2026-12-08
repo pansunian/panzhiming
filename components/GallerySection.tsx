@@ -53,6 +53,7 @@ function GalleryDiaryCard({ group, index, ticket }: { group: PhotoGroup; index: 
   );
   const caption = ticket ? group.description : (group.homeCaption || group.description);
   const note = caption && <p className="film-note">{caption}</p>;
+  const places = group.location?.replace(/\+/g, '、').match(/[^、｜]+[、｜]?/g) || [];
   const dates = !!years?.length && <span className="film-years">{years.join('-')} 年</span>;
 
   return (
@@ -64,12 +65,11 @@ function GalleryDiaryCard({ group, index, ticket }: { group: PhotoGroup; index: 
             <h3>{group.title}</h3>
             {note}
             <div className="film-ticket-foot">
-              <span className="film-place">
-                {group.location?.replace(/\+/g, '、').match(/[^、｜]+[、｜]?/g)?.map((place, i) => (
-                  <span key={i}>{place}</span>
-                ))}
+              {places.slice(0, -1).map((place, i) => <span className="film-place" key={i}>{place}</span>)}
+              <span className="film-ticket-foot-end">
+                <span className="film-place">{places[places.length - 1]}</span>
+                {dates}
               </span>
-              {dates}
             </div>
           </div>
         </>

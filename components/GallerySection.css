@@ -211,12 +211,7 @@ html[data-theme="night"] .film-label {
   border-radius: 0 3px 3px 0;
   background: linear-gradient(90deg, #372e2666, transparent 50%), linear-gradient(153deg, #a1906b 5%, #cca169 28%, #aa7654 56%, #705250 98%);
   clip-path: polygon(0 0, 65% 0, 73% 4%, 76% 22%, 82% 29%, 100% 30%, 100% 100%, 0 100%);
-}
-.film-leader::after {
-  content: "";
-  position: absolute;
-  inset: 2px 0;
-  background: radial-gradient(ellipse, rgb(var(--c-paper)) 39%, transparent 50%) 0 100% / 7px 3px repeat-x;
+  mask: radial-gradient(ellipse 1.7px 1px at 50% calc(100% - 3px), transparent 75%, #000) left / 7px 100% repeat-x;
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .film-leader { transition: transform 320ms cubic-bezier(.2,.7,.2,1); }
@@ -233,12 +228,21 @@ html[data-theme="night"] .film-label {
   gap: 14px;
 }
 .film-ticket {
+  --seam: 32%;
   display: grid;
-  grid-template-columns: 32% minmax(0, 1fr);
+  grid-template-columns: var(--seam) minmax(0, 1fr);
   align-items: stretch;
   padding: 0;
   text-align: left;
   background: rgb(var(--c-paper));
+  --punches:
+    radial-gradient(circle at var(--seam) 0, transparent 5.7px, #000 6.4px),
+    radial-gradient(circle at var(--seam) 100%, transparent 5.7px, #000 6.4px),
+    radial-gradient(circle at var(--seam) 3px, transparent 1px, #000 1.4px) top / 100% 6px repeat-y;
+  -webkit-mask: var(--punches);
+  -webkit-mask-composite: source-in;
+  mask: var(--punches);
+  mask-composite: intersect;
 }
 .film-ticket:nth-child(n+3) { border: 0; }
 .film-ticket-stub {
@@ -246,18 +250,7 @@ html[data-theme="night"] .film-label {
   display: grid;
   place-items: center;
   min-height: 146px;
-  background: radial-gradient(circle, rgb(var(--c-stone-400) / .63) 1px, transparent 1.35px) right center / 3px 6px repeat-y;
 }
-.film-ticket-stub::before, .film-ticket-stub::after {
-  content: "";
-  position: absolute;
-  right: -4.5px;
-  width: 12px;
-  height: 6px;
-  background: rgb(var(--c-bg));
-}
-.film-ticket-stub::before { top: 0; border-radius: 0 0 6px 6px; }
-.film-ticket-stub::after { bottom: 0; border-radius: 6px 6px 0 0; }
 .film-ticket .film-stage {
   --arc: 3px;
   --wall: 5px;
@@ -274,19 +267,17 @@ html[data-theme="night"] .film-label {
   padding: 15px clamp(12px, 4vw, 20px);
 }
 .film-ticket-info h3 { margin: 0; font: inherit; font-size: 19px; font-weight: 500; line-height: 1.3; }
-.film-ticket .film-note { margin: 8px 0 0; }
+.film-ticket .film-note { margin: 8px 0 0; color: rgb(var(--c-stone-700)); }
 .film-ticket-foot {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  align-items: last baseline;
-  align-content: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: flex-end;
   min-height: calc(3em + 15px);
-  column-gap: 8px;
   margin-top: auto;
   padding-top: 15px;
-  color: rgb(var(--c-stone-600));
+  color: color-mix(in srgb, rgb(var(--c-stone-500)) 65%, rgb(var(--c-stone-600)));
   font: 11px/1.5 ui-sans-serif, system-ui, sans-serif;
 }
 /* A hairline and a few registration ticks on the ticket's tear-off portion. */
@@ -299,12 +290,20 @@ html[data-theme="night"] .film-label {
   background:
     repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 3px) right center / 13px 3px no-repeat,
     linear-gradient(currentColor, currentColor) left center / calc(100% - 17px) 1px no-repeat;
-  color: rgb(var(--c-stone-400) / .46);
+  color: rgb(var(--c-stone-400) / .32);
 }
-.film-place { min-width: 0; }
-.film-place > span { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.film-place { max-width: 100%; overflow-wrap: anywhere; }
+.film-ticket-foot-end {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 8px;
+  flex: 1 0 auto;
+  max-width: 100%;
+}
 .film-ticket-foot .film-years {
-  margin: 0;
+  color: inherit;
+  margin: 0 0 0 auto;
   white-space: nowrap;
   font: inherit;
   font-variant-numeric: tabular-nums;
