@@ -113,7 +113,7 @@ const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; i
       </div>
     )}
     <div className={`flex-grow w-full flex flex-col items-center ${isHome ? '' : 'bg-texture'}`}>
-      <main className={`w-full max-w-[420px] mx-auto px-2 sm:px-4 ${flushTop ? 'pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+1rem)] sm:pt-12'} pb-20 shrink-0`}>
+      <main className={`w-full max-w-[420px] mx-auto px-2 sm:px-4 ${flushTop ? 'pt-0' : isHome ? 'pt-0 sm:pt-12' : 'pt-[calc(env(safe-area-inset-top,0px)+1rem)] sm:pt-12'} pb-20 shrink-0`}>
         {children}
       </main>
     </div>

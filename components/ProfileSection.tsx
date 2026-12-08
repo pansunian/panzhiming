@@ -123,10 +123,10 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                 style={{ objectPosition: '60% 74%' }}
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-[#6f7c7e]/80 via-[#9dacad]/32 to-transparent" />
-            <div className="absolute top-6 left-0 w-full text-center text-ink/65">
+            <div className="absolute top-[calc(env(safe-area-inset-top,0px)+1.5rem)] sm:top-6 left-0 w-full text-center text-ink/65">
                 <p className="font-mono text-[9px] tracking-[0.55em] uppercase">Life Archives</p>
             </div>
-            <MobileLampButton variant="hero" className="absolute top-4 right-4 z-20" />
+            <MobileLampButton variant="hero" className="absolute top-[calc(env(safe-area-inset-top,0px)+1rem)] sm:top-4 right-4 z-20" />
             <div className="absolute bottom-8 left-7 right-7 text-white drop-shadow-[0_1px_8px_rgba(17,18,18,0.2)]">
                  <h2 className="mb-0.5 font-serif text-[10px] tracking-[0.18em] opacity-75">一个营销人的 AI Studio</h2>
                  <img

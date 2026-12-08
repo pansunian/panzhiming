@@ -61,11 +61,10 @@ function GalleryDiaryCard({ group, index, ticket }: { group: PhotoGroup; index: 
           <div className="film-ticket-stub">{canister}</div>
           <div className="film-ticket-info">
             <h3>{group.title}</h3>
-            <p className="film-byline">摄影 潘志明{dates && <> · {dates}</>}</p>
             {note}
             <div className="film-ticket-foot">
               <span>{group.location?.replace(/\+/g, '、')}</span>
-              <span className="film-open">拆卷 <ArrowRight size={12} aria-hidden="true" /></span>
+              {dates}
             </div>
           </div>
         </>
