@@ -111,7 +111,7 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
       <TicketBase className="w-full rounded-2xl flex flex-col">
         {/* 顶部海报区 */}
         <div
-            className="relative aspect-[5/6] w-full rounded-t-2xl overflow-hidden bg-paper"
+            className="hero-film-frame relative aspect-[5/6] w-full rounded-t-2xl overflow-hidden bg-paper"
         >
             <img
                 src={defaultAvatarSrc}

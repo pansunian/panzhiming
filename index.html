@@ -405,6 +405,31 @@
         }
       }
 
+      /* 黑白银盐模式：全站进入高反差黑白画册质感，鼠标悬停局部显影恢复彩色 */
+      html[data-film-mode="bw"] {
+        --link-color: #2c2f30;
+        --link-mark-color: #d7d9d6;
+      }
+
+      html[data-film-mode="bw"] img:not([src*="logo-"]):not([src*="wechat-qr"]):not([src*="personal-wechat-qr"]):not([src*="/fonts/"]) {
+        filter: grayscale(100%) contrast(1.07);
+        transition:
+          filter 420ms cubic-bezier(0.19, 1, 0.22, 1),
+          transform 420ms cubic-bezier(0.19, 1, 0.22, 1),
+          opacity 420ms ease;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        html[data-film-mode="bw"] .hero-film-frame:hover img:not([src*="logo-"]),
+        html[data-film-mode="bw"] .motion-card:hover img,
+        html[data-film-mode="bw"] .uses-grid li:hover img,
+        html[data-film-mode="bw"] article:hover img,
+        html[data-film-mode="bw"] figure:hover img,
+        html[data-film-mode="bw"] img:not([src*="logo-"]):not([src*="wechat-qr"]):not([src*="personal-wechat-qr"]):not([src*="/fonts/"]):hover {
+          filter: grayscale(0%) contrast(1);
+        }
+      }
+
       /* 针对 iOS Safari 的 100vh 修复 */
       .min-h-screen {
         min-height: 100vh;

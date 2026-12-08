@@ -9,6 +9,7 @@ import { HomeWorksSection, WorksSection } from './components/WorksSection';
 import { BlogSection } from './components/BlogSection';
 import { ContactSection } from './components/ContactSection';
 import { HomeFloatingNav } from './components/HomeFloatingNav';
+import { FilmModeToggle } from './components/FilmModeToggle';
 import { DetailView } from './components/DetailView';
 import { Profile, PhotoGroup, Thought, BlogPost } from './types';
 import { Info, AlertCircle } from 'lucide-react';
@@ -279,6 +280,8 @@ const App: React.FC = () => {
   }, [forcePortfolioRefresh]);
 
   return (
+    <>
+    <FilmModeToggle />
     <Routes>
       <Route path="/" element={
         <MainLayout isDemoMode={isDemoMode && !publishedHome} isHome>
@@ -336,6 +339,7 @@ const App: React.FC = () => {
       } />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 };
 
