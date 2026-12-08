@@ -144,7 +144,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                   {printedThought && (
                     <div
                       key={`${printedThought.id}-${printCount}`}
-                      className="page-enter-soft relative -mx-6 mt-5 bg-paper-dark/45 px-6 py-4 text-left border-y border-dashed border-stone-300/90"
+                      className="page-enter-soft relative -mx-6 mt-5 bg-[#fcfcfa] px-6 py-4 text-left border-y border-dashed border-stone-300/90"
                     >
                       <span aria-hidden="true" className="pointer-events-none absolute -left-2 -top-2 h-4 w-4 rounded-full bg-texture" />
                       <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-2 h-4 w-4 rounded-full bg-texture" />
