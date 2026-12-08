@@ -64,7 +64,11 @@ function GalleryDiaryCard({ group, index, ticket }: { group: PhotoGroup; index: 
             <h3>{group.title}</h3>
             {note}
             <div className="film-ticket-foot">
-              <span>{group.location?.replace(/\+/g, '、')}</span>
+              <span className="film-place">
+                {group.location?.replace(/\+/g, '、').match(/[^、｜]+[、｜]?/g)?.map((place, i) => (
+                  <span key={i}>{place}</span>
+                ))}
+              </span>
               {dates}
             </div>
           </div>
