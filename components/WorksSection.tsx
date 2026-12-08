@@ -27,7 +27,7 @@ const works: Work[] = [
     detail: '导入旧 PPT、Keynote 或 PDF，拆出里面的洞察、创意和做法。下次收到 Brief，就能从自己的方法库起草方案，导出可编辑的 PPT。',
   },
   {
-    name: '闻案', type: 'iPhone App', image: 'wenan', cover: 'wenan',
+    name: '闻案', type: 'iPhone App', image: 'wenan-typewriter', cover: 'wenan',
     coverAlt: '闻案手机界面与文案小票',
     url: 'https://wenan.ink/', storeUrl: 'https://apps.apple.com/cn/app/id6788441191',
     description: '每天印一张文案小票。读到喜欢的句子，还能看看它好在哪儿。',
