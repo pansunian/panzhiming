@@ -126,7 +126,7 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                 <p className="font-mono text-[9px] tracking-[0.55em] uppercase">Life Archives</p>
             </div>
             <div className="absolute bottom-8 left-7 right-7 text-white drop-shadow-[0_1px_8px_rgba(17,18,18,0.2)]">
-                 <h2 className="mb-0.5 font-serif text-[10px] tracking-[0.18em] opacity-75">一个营销人的 AI现场与手艺档案</h2>
+                 <h2 className="mb-0.5 font-serif text-[10px] tracking-[0.18em] opacity-75">一个营销人的 AI Studio</h2>
                  <img
                     src="/logo-xianjian-white.webp"
                     alt="先见志明"

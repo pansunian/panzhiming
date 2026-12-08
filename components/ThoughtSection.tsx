@@ -128,9 +128,9 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
                       <button
                         type="button"
                         onClick={handlePrintRandom}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-stone-300/90 bg-stone-50/70 px-3.5 py-1.5 font-serif text-xs text-ink/85 transition-colors hover:border-brand-accent hover:text-brand-accent"
+                        className="inline-flex items-center gap-1.5 border-y border-dashed border-stone-300 px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-stone-500 transition-colors hover:border-ink/40 hover:text-ink"
                       >
-                        <Printer size={12} aria-hidden="true" />
+                        <Printer size={11} aria-hidden="true" />
                         <span>{printedThought ? '再印一张今日灵感' : '随机印一张今日灵感'}</span>
                       </button>
                     </div>
@@ -139,16 +139,20 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
                   {printedThought && (
                     <div
                       key={`${printedThought.id}-${printCount}`}
-                      className="page-enter-soft mt-4 border border-dashed border-stone-300 bg-[#fbfbf9] px-4 py-3.5 text-left"
+                      className="page-enter-soft relative -mx-6 mt-5 bg-paper-dark/45 px-6 py-4 text-left border-y border-dashed border-stone-300/90"
                     >
-                      <div className="mb-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-widest text-stone-400">
-                        <span>DAILY RECEIPT #{String(printCount).padStart(2, '0')}</span>
-                        <div className="flex items-center gap-2">
+                      <span aria-hidden="true" className="pointer-events-none absolute -left-2 -top-2 h-4 w-4 rounded-full bg-texture" />
+                      <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-2 h-4 w-4 rounded-full bg-texture" />
+                      <span aria-hidden="true" className="pointer-events-none absolute -left-2 -bottom-2 h-4 w-4 rounded-full bg-texture" />
+                      <span aria-hidden="true" className="pointer-events-none absolute -right-2 -bottom-2 h-4 w-4 rounded-full bg-texture" />
+                      <div className="mb-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-stone-500">
+                        <span>DAILY SLIP · NO.{String(printCount).padStart(2, '0')}</span>
+                        <div className="flex items-center gap-2.5">
                           <button
                             type="button"
                             onClick={handlePrintRandom}
                             aria-label="换一张灵感"
-                            className="inline-flex items-center gap-1 text-stone-400 hover:text-brand-accent"
+                            className="inline-flex items-center gap-1 text-stone-500 hover:text-brand-accent"
                           >
                             <RefreshCw size={10} />
                           </button>
@@ -156,16 +160,22 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
                             type="button"
                             onClick={() => setPrintedThought(null)}
                             aria-label="收起小票"
-                            className="text-stone-400 hover:text-ink"
+                            className="text-stone-500 hover:text-ink"
                           >
                             <X size={11} />
                           </button>
                         </div>
                       </div>
-                      <p className="font-serif text-[14px] leading-7 text-ink text-justify">{printedThought.content}</p>
-                      <div className="mt-2 flex items-center justify-between text-[9px] font-mono text-stone-400">
+                      <p className="font-serif text-[14.5px] leading-7 text-ink text-justify">{printedThought.content}</p>
+                      <div className="mt-2.5 flex items-center justify-between text-[9px] font-mono text-stone-500">
                         <span>{printedThought.date}</span>
-                        <span>{printedThought.tags.map((tag) => `#${tag}`).join(' ')}</span>
+                        <div className="flex gap-1.5">
+                          {printedThought.tags.map((tag) => (
+                            <span key={tag} className="border border-stone-300/80 px-1 rounded-sm text-stone-500">
+                              #{tag}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   )}

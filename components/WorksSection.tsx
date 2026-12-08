@@ -128,12 +128,19 @@ export function HomeWorksSection() {
               <span className="pointer-events-none absolute -top-1.5 -left-3.5 h-3 w-3 rounded-full bg-texture" />
               <span className="pointer-events-none absolute -top-1.5 -right-3.5 h-3 w-3 rounded-full bg-texture" />
             </div>
-            <div className="flex min-h-[162px] flex-1 flex-col px-3 pb-3 pt-4">
+            <div className="flex min-h-[148px] flex-1 flex-col px-3 pb-5 pt-4">
               <p className="font-mono text-[9px] uppercase tracking-wider text-stone-500">{work.type}</p>
-              <h3 className="mt-1 font-serif text-[17px] font-medium leading-tight group-hover:text-brand-accent">{work.name}</h3>
-              <p className="mb-3 mt-2 font-serif text-[13px] leading-relaxed text-stone-600">{work.description}</p>
-              <span className="mt-auto flex items-center gap-1 border-t border-stone-300/60 pt-2 text-xs text-brand-accent">
-                {label}{externalUrl ? <ArrowUpRight size={12} /> : <ArrowRight size={12} />}
+              <h3 className="mt-1.5 font-serif text-[17px] font-medium leading-tight group-hover:text-brand-accent">{work.name}</h3>
+              <p className="mt-2.5 font-serif text-[13px] leading-relaxed text-stone-600">{work.description}</p>
+            </div>
+            <div aria-hidden="true" className="relative mx-2 border-t border-dashed border-stone-300">
+              <span className="pointer-events-none absolute -top-1.5 -left-3.5 h-3 w-3 rounded-full bg-texture" />
+              <span className="pointer-events-none absolute -top-1.5 -right-3.5 h-3 w-3 rounded-full bg-texture" />
+            </div>
+            <div className="px-3 py-2.5">
+              <span className="flex items-center justify-between text-xs text-brand-accent">
+                <span>{label}</span>
+                {externalUrl ? <ArrowUpRight size={12} /> : <ArrowRight size={12} />}
               </span>
             </div>
           </>;

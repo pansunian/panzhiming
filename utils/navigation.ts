@@ -2,14 +2,16 @@ import { NavLink } from '../types';
 
 export const HOME_LINK: NavLink = { id: 'home', path: '/', label: '首页', en: 'HOME' };
 export const WORKS_LINK: NavLink = { id: 'works', path: '/works', label: '作品', en: 'WORKS' };
-
+export const BLOG_LINK: NavLink = { id: 'blog', path: '/blog', label: '博客', en: 'BLOG' };
+export const THOUGHTS_LINK: NavLink = { id: 'thoughts', path: '/thoughts', label: '灵感', en: 'NOTES' };
+export const GALLERY_LINK: NavLink = { id: 'gallery', path: '/gallery', label: '摄影', en: 'GALLERY' };
 export const USES_LINK: NavLink = { id: 'uses', path: '/uses', label: '在用', en: 'USES' };
 
 export const DEFAULT_NAV_LINKS: NavLink[] = [
   WORKS_LINK,
-  { id: 'thoughts', path: '/thoughts', label: '灵感', en: 'NOTES' },
-  { id: 'gallery', path: '/gallery', label: '摄影', en: 'GALLERY' },
-  { id: 'blog', path: '/blog', label: '博客', en: 'BLOG' },
+  BLOG_LINK,
+  THOUGHTS_LINK,
+  GALLERY_LINK,
   USES_LINK,
 ];
 
@@ -18,6 +20,9 @@ const pathAliases: Record<string, string> = {
   '/': '/',
   '/home': '/',
   '/index': '/',
+  '/works': '/works',
+  '/work': '/works',
+  '/uses': '/uses',
   '/photos': '/gallery',
   '/photo': '/gallery',
   '/gallery': '/gallery',
@@ -51,6 +56,8 @@ export const normalizeNavPath = (value: string) => {
 
 const inferNavId = (path: string, label: string) => {
   if (path === '/') return 'home';
+  if (path === '/works') return 'works';
+  if (path === '/uses') return 'uses';
   if (path.startsWith('/gallery')) return 'gallery';
   if (path.startsWith('/thoughts')) return 'thoughts';
   if (path.startsWith('/blog')) return 'blog';
@@ -70,20 +77,40 @@ const inferNavEn = (path: string) => {
 export const normalizeNavLinks = (links?: NavLink[]) => {
   if (!Array.isArray(links) || links.length === 0) return DEFAULT_NAV_LINKS;
 
-  const normalized = links
-    .map((link) => {
-      const path = normalizeNavPath(link.path);
-      const label = link.label?.trim();
-      if (!label || !path) return null;
-      return {
+  const byPath = new Map<string, NavLink>();
+  for (const link of links) {
+    const path = normalizeNavPath(link.path);
+    const label = link.label?.trim();
+    if (!label || !path || path === '/') continue;
+    if (!byPath.has(path)) {
+      byPath.set(path, {
         id: link.id || inferNavId(path, label),
         path,
         label,
         en: link.en || inferNavEn(path),
-      };
-    })
-    .filter(Boolean) as NavLink[];
+      });
+    }
+  }
 
-  if (!normalized.length) return DEFAULT_NAV_LINKS;
-  return normalized.some(link => link.path === USES_LINK.path) ? normalized : [...normalized, USES_LINK];
+  // Ensure canonical sections exist in a clean, predictable order.
+  const ordered: NavLink[] = [
+    byPath.get('/works') || WORKS_LINK,
+    byPath.get('/blog') || BLOG_LINK,
+    byPath.get('/thoughts') || THOUGHTS_LINK,
+    byPath.get('/gallery') || GALLERY_LINK,
+    byPath.get('/uses') || USES_LINK,
+  ];
+
+  // Append any extra custom routes from Notion if present.
+  const known = new Set(ordered.map((item) => item.path));
+  for (const item of byPath.values()) {
+    if (!known.has(item.path)) ordered.push(item);
+  }
+
+  return ordered;
 };
+
+export const getDrawerNavLinks = (links?: NavLink[]) => [
+  HOME_LINK,
+  ...normalizeNavLinks(links).filter((link) => link.path !== '/'),
+];

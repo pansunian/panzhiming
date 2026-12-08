@@ -96,9 +96,9 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
 }
 
 const QUICK_TOPICS = [
-  { label: '聊聊自制产品', preset: '看到你做的产品，想聊聊使用体验或合作想法：' },
-  { label: '营销方案交流', preset: '手头有个营销项目 / Brief，想向你请教一下思路：' },
-  { label: '约拍或交个朋友', preset: '很喜欢你主页的风格和影像，来打个招呼：' },
+  { label: '聊聊产品', preset: '看到你做的产品，想聊聊使用体验或想法：' },
+  { label: '营销交流', preset: '手头有个营销项目或想法，想和你交流一下：' },
+  { label: '交个朋友', preset: '很喜欢你的主页和内容，来打个招呼交个朋友：' },
 ];
 
 export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
@@ -169,10 +169,34 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
         <TicketBase className="rounded-none bg-paper">
             {/* Form Section */}
             <div className="p-8 pb-12 relative max-[359px]:px-4">
-                <div className="-mt-5 -mr-3 flex items-center justify-between gap-3 max-[359px]:mr-0 max-[359px]:gap-1.5">
-                    <p className="font-serif text-[15px] leading-6 text-stone-600 max-[359px]:text-sm">
-                        想说什么就写个<span className="font-medium text-ink">留言便签</span>吧
-                    </p>
+                <div className="-mt-5 -mr-3 mb-5 flex items-center justify-between gap-3 max-[359px]:mr-0 max-[359px]:gap-1.5">
+                    <div className="min-w-0 flex-1">
+                        <p className="font-serif text-[15px] leading-6 text-stone-600 max-[359px]:text-sm">
+                            想说什么就写个<span className="font-medium text-ink">留言便签</span>吧
+                        </p>
+                        {status !== 'success' && (
+                            <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="快捷留言话题">
+                                {QUICK_TOPICS.map((topic) => {
+                                    const isSelected = activeTopic === topic.label;
+                                    return (
+                                        <button
+                                            key={topic.label}
+                                            type="button"
+                                            aria-pressed={isSelected}
+                                            onClick={() => handlePickTopic(topic.label, topic.preset)}
+                                            className={`rounded-full border px-2.5 py-0.5 font-serif text-[11px] leading-5 transition-colors ${
+                                                isSelected
+                                                    ? 'border-ink bg-ink text-paper'
+                                                    : 'border-stone-300/80 bg-stone-50/60 text-stone-500 hover:border-brand-accent hover:text-ink'
+                                            }`}
+                                        >
+                                            {topic.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
                     <ContactPostmark delivered={status === 'success'} />
                 </div>
 
@@ -186,26 +210,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
                     </div>
                 ) : (
                     <form className="space-y-8" onSubmit={handleSubmit}>
-                        <div className="flex flex-wrap gap-2 pt-2" role="group" aria-label="快捷留言话题">
-                            {QUICK_TOPICS.map((topic) => {
-                                const isSelected = activeTopic === topic.label;
-                                return (
-                                    <button
-                                        key={topic.label}
-                                        type="button"
-                                        aria-pressed={isSelected}
-                                        onClick={() => handlePickTopic(topic.label, topic.preset)}
-                                        className={`rounded-full border px-3 py-1 font-serif text-xs transition-colors ${
-                                            isSelected
-                                                ? 'border-ink bg-ink text-paper'
-                                                : 'border-stone-300/80 bg-stone-50/60 text-stone-600 hover:border-brand-accent hover:text-ink'
-                                        }`}
-                                    >
-                                        {topic.label}
-                                    </button>
-                                );
-                            })}
-                        </div>
 
                         <div className="space-y-2">
                             <label className="text-[9px] font-mono uppercase tracking-widest text-stone-400 block">Name / 姓名</label>

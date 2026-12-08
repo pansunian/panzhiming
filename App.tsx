@@ -190,7 +190,7 @@ const App: React.FC = () => {
     const routeKey = location.pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1];
     if (routeKey && isLoading && !posts.length) return;
     const post = routeKey && posts.find(item => item.slug === routeKey || item.id === routeKey);
-    document.title = post ? post.title + '｜先见志明' : '先见志明｜一个营销人的 AI现场与手艺档案';
+    document.title = post ? post.title + '｜先见志明' : '先见志明｜一个营销人的 AI Studio';
   }, [location.pathname, posts, isLoading]);
 
   const loadDemoData = () => {

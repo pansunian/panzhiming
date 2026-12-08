@@ -2,7 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, BookOpen, Home } from 'lucide-react';
 import { NavLink } from '../types';
-import { HOME_LINK, normalizeNavLinks } from '../utils/navigation';
+import { getDrawerNavLinks } from '../utils/navigation';
 
 interface NavBarProps {
   logoUrl?: string;
@@ -15,9 +15,7 @@ export const InlineTicketNav: React.FC<NavBarProps> = ({ logoUrl, className = ""
   const menuId = useId();
   const menuButton = useRef<HTMLButtonElement>(null);
   const location = useLocation();
-  const normalizedLinks = normalizeNavLinks(navLinks);
-  const homeLink = normalizedLinks.find((link) => link.path === '/') || HOME_LINK;
-  const links = [homeLink, ...normalizedLinks.filter((link) => link.path !== '/')];
+  const links = getDrawerNavLinks(navLinks);
 
   return (
     <div className={`relative z-40 w-full ${className}`} onBlur={(event) => {

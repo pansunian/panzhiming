@@ -47,12 +47,13 @@
   color: #f1f0ec;
 }
 .uses-ticket-wrap {
+  width: 100%;
   margin-bottom: 24px;
 }
 .uses-section {
+  position: relative;
+  width: 100%;
   overflow: hidden;
-  border: 1px solid rgba(209, 211, 207, 0.55);
-  border-bottom: 0;
   background: #f1f0ec;
 }
 .uses-section-title {

@@ -1,8 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, BookOpen, Menu, X } from 'lucide-react';
+import { ArrowUp, BookOpen, Home, Menu, X } from 'lucide-react';
 import { NavLink } from '../types';
-import { normalizeNavLinks } from '../utils/navigation';
+import { getDrawerNavLinks } from '../utils/navigation';
 
 interface HomeSectionAnchor {
   id: string;
@@ -22,7 +22,7 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ navLinks, hasG
   const menuId = useId();
   const navRef = useRef<HTMLDivElement>(null);
 
-  const links = normalizeNavLinks(navLinks).filter((link) => link.path !== '/');
+  const links = getDrawerNavLinks(navLinks);
 
   const sections: HomeSectionAnchor[] = [
     { id: 'home-works', no: '01', label: '作品' },
@@ -146,19 +146,37 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ navLinks, hasG
             className="mt-2 ml-auto w-44 border border-stone-200/80 bg-paper shadow-[0_10px_24px_rgba(36,33,29,0.12)]"
           >
             <div className="flex flex-col">
-              {links.map((link) => (
-                <Link
-                  key={link.id}
-                  to={link.path}
-                  onClick={() => setMenuOpen(false)}
-                  className="nav-popover-link flex min-h-[40px] items-center justify-between border-b border-dashed border-stone-200 px-3.5 py-2 transition-colors hover:bg-stone-50"
-                >
-                  <span className="font-serif text-[13px] text-ink">{link.label}</span>
-                  <span className="font-mono text-[8px] uppercase tracking-widest text-stone-400">
-                    {link.en}
-                  </span>
-                </Link>
-              ))}
+              {links.map((link) => {
+                if (link.path === '/') {
+                  return (
+                    <button
+                      key={link.id}
+                      type="button"
+                      onClick={scrollToTop}
+                      className="nav-popover-link flex min-h-[40px] w-full items-center justify-between border-b border-dashed border-stone-200 px-3.5 py-2 text-left transition-colors hover:bg-stone-50"
+                    >
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-serif text-[13px] text-brand-accent">{link.label}</span>
+                        <span className="font-mono text-[8px] uppercase tracking-widest text-stone-400">{link.en}</span>
+                      </div>
+                      <Home size={13} aria-hidden="true" className="text-ink/70" />
+                    </button>
+                  );
+                }
+                return (
+                  <Link
+                    key={link.id}
+                    to={link.path}
+                    onClick={() => setMenuOpen(false)}
+                    className="nav-popover-link flex min-h-[40px] items-center justify-between border-b border-dashed border-stone-200 px-3.5 py-2 transition-colors hover:bg-stone-50"
+                  >
+                    <span className="font-serif text-[13px] text-ink">{link.label}</span>
+                    <span className="font-mono text-[8px] uppercase tracking-widest text-stone-400">
+                      {link.en}
+                    </span>
+                  </Link>
+                );
+              })}
               <Link
                 to="/aboutme"
                 onClick={() => setMenuOpen(false)}
