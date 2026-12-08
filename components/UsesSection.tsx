@@ -43,6 +43,7 @@ export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?
           <header className="uses-section-title">
             <h2 id={'uses-' + id} className="font-serif">{label}</h2>
             <span className="uses-kicker font-mono">{id}</span>
+            <span className="uses-count font-mono">{items.length} {id === 'hardware' ? '件' : '款'}</span>
             <Notch className="-left-2 -bottom-2 !h-4 !w-4" />
             <Notch className="-right-2 -bottom-2 !h-4 !w-4" />
           </header>
