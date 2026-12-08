@@ -27,11 +27,24 @@ function secureRandomInt(max: number) {
   return Math.floor(Math.random() * max);
 }
 
+function shuffleIndices(length: number): number[] {
+  const indices = Array.from({ length }, (_, idx) => idx);
+  for (let i = indices.length - 1; i > 0; i -= 1) {
+    const j = secureRandomInt(i + 1);
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  return indices;
+}
+
 export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showViewAll, logoUrl, showPageNav, navLinks }) => {
   const [selectedTag, setSelectedTag] = useState<string>('ALL');
-  const [printedThought, setPrintedThought] = useState<Thought | null>(null);
-  const [printCount, setPrintCount] = useState(0);
-  const recentKeysRef = useRef<string[]>([]);
+  const [printedSlip, setPrintedSlip] = useState<{ thought: Thought; index: number } | null>(null);
+  const [printSeq, setPrintSeq] = useState(0);
+  const deckRef = useRef<{ signature: string; queue: number[]; lastKey: string | null }>({
+    signature: '',
+    queue: [],
+    lastKey: null,
+  });
 
   const tags = useMemo(() => {
     const all = thoughts.flatMap((t) => t.tags || []).map((tag) => tag.trim()).filter(Boolean);
@@ -51,21 +64,33 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
     const pool = randomPool;
     if (!pool.length) return;
     if (pool.length === 1) {
-      setPrintedThought(pool[0]);
-      setPrintCount((c) => c + 1);
+      setPrintedSlip({ thought: pool[0], index: 0 });
+      setPrintSeq((c) => c + 1);
       return;
     }
-    const keyed = pool.map((item, idx) => ({ item, key: thoughtKey(item, idx) }));
-    const lastKey = recentKeysRef.current[recentKeysRef.current.length - 1];
-    let unseen = keyed.filter((entry) => !recentKeysRef.current.includes(entry.key));
-    if (!unseen.length) {
-      recentKeysRef.current = lastKey ? [lastKey] : [];
-      unseen = keyed.filter((entry) => entry.key !== lastKey);
+
+    const keys = pool.map((item, idx) => thoughtKey(item, idx));
+    const signature = keys.join('|');
+    const state = deckRef.current;
+
+    if (state.signature !== signature || state.queue.length === 0) {
+      const nextQueue = shuffleIndices(pool.length);
+      if (state.lastKey && nextQueue.length > 1 && keys[nextQueue[0]] === state.lastKey) {
+        const swapPos = 1 + secureRandomInt(nextQueue.length - 1);
+        [nextQueue[0], nextQueue[swapPos]] = [nextQueue[swapPos], nextQueue[0]];
+      }
+      state.signature = signature;
+      state.queue = nextQueue;
     }
-    const chosen = unseen[secureRandomInt(unseen.length)] || keyed[secureRandomInt(keyed.length)];
-    recentKeysRef.current.push(chosen.key);
-    setPrintedThought(chosen.item);
-    setPrintCount((c) => c + 1);
+
+    let pickedIndex = state.queue.shift()!;
+    if (state.lastKey && keys[pickedIndex] === state.lastKey && pool.length > 1) {
+      pickedIndex = (pickedIndex + 1 + secureRandomInt(pool.length - 1)) % pool.length;
+    }
+
+    state.lastKey = keys[pickedIndex];
+    setPrintedSlip({ thought: pool[pickedIndex], index: pickedIndex });
+    setPrintSeq((c) => c + 1);
   };
 
   return (
@@ -157,14 +182,14 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                         className="inline-flex items-center gap-1.5 border-y border-dashed border-stone-300 px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-stone-500 transition-colors hover:border-ink/40 hover:text-ink"
                       >
                         <Printer size={11} aria-hidden="true" />
-                        <span>{printedThought ? '再印一张今日灵感' : '随机印一张今日灵感'}</span>
+                        <span>{printedSlip ? '再印一张今日灵感' : '随机印一张今日灵感'}</span>
                       </button>
                     </div>
                   )}
 
-                  {printedThought && (
+                  {printedSlip && (
                     <div
-                      key={`${printedThought.id}-${printCount}`}
+                      key={`${printedSlip.thought.id}-${printSeq}`}
                       className="page-enter-soft relative -mx-6 mt-5 bg-[#fcfcfa] px-6 py-4 text-left"
                     >
                       <div aria-hidden="true" className="ticket-perf-x absolute top-0 left-3 right-3 -translate-y-1/2" />
@@ -174,19 +199,20 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                       <span aria-hidden="true" className="pointer-events-none absolute -left-2 -bottom-2 h-4 w-4 rounded-full bg-texture" />
                       <span aria-hidden="true" className="pointer-events-none absolute -right-2 -bottom-2 h-4 w-4 rounded-full bg-texture" />
                       <div className="mb-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-stone-500">
-                        <span>DAILY SLIP · NO.{String(printCount).padStart(2, '0')}</span>
+                        <span>DAILY SLIP · NO.{String(printedSlip.index + 1).padStart(3, '0')}</span>
                         <div className="flex items-center gap-2.5">
                           <button
                             type="button"
                             onClick={handlePrintRandom}
-                            aria-label="换一张灵感"
-                            className="inline-flex items-center gap-1 text-stone-500 hover:text-brand-accent"
+                            aria-label="随机换一张灵感"
+                            title="随机换一张灵感"
+                            className="inline-flex items-center gap-1 text-stone-500 transition-transform duration-200 hover:text-brand-accent active:rotate-180"
                           >
                             <RefreshCw size={10} />
                           </button>
                           <button
                             type="button"
-                            onClick={() => setPrintedThought(null)}
+                            onClick={() => setPrintedSlip(null)}
                             aria-label="收起小票"
                             className="text-stone-500 hover:text-ink"
                           >
@@ -194,11 +220,11 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                           </button>
                         </div>
                       </div>
-                      <p className="font-serif text-[14.5px] leading-7 text-ink text-justify">{printedThought.content}</p>
+                      <p className="font-serif text-[14.5px] leading-7 text-ink text-justify">{printedSlip.thought.content}</p>
                       <div className="mt-2.5 flex items-center justify-between text-[9px] font-mono text-stone-500">
-                        <span>{printedThought.date}</span>
+                        <span>{printedSlip.thought.date}</span>
                         <div className="flex gap-1.5">
-                          {printedThought.tags.map((tag) => (
+                          {printedSlip.thought.tags.map((tag) => (
                             <span key={tag} className="border border-stone-300/80 px-1 rounded-sm text-stone-500">
                               #{tag}
                             </span>
