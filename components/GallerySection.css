@@ -1,7 +1,7 @@
 .film-card {
-  --lacquer: #a8b1ad;
-  --shadow: #68736f;
-  --label-ink: #37473f;
+  --lacquer: #bcc2bf;
+  --shadow: #8c9390;
+  --label-ink: #4d5954;
   --crop: 50%;
   --inset: 13px;
   display: block;
@@ -19,23 +19,23 @@
 }
 .film-card[data-edition="travel"] {
   --art: url('./film-labels/travel.svg');
-  --lacquer: #bdb5a6;
-  --shadow: #827b6e;
-  --label-ink: #65574b;
+  --lacquer: #c9c4ba;
+  --shadow: #989288;
+  --label-ink: #6a625a;
   --crop: 65%;
 }
 .film-card[data-edition="fireworks"] {
   --art: url('./film-labels/fireworks.svg');
-  --lacquer: #a9b3ba;
-  --shadow: #707b82;
-  --label-ink: #4b555c;
+  --lacquer: #bac3c9;
+  --shadow: #879299;
+  --label-ink: #535e66;
   --crop: 42%;
 }
 .film-card[data-edition="instant"] {
   --art: url('./film-labels/instant.svg');
-  --lacquer: #b6aaa5;
-  --shadow: #7e726e;
-  --label-ink: #5a504d;
+  --lacquer: #c4bdb9;
+  --shadow: #948c88;
+  --label-ink: #615956;
   --crop: 73%;
 }
 
@@ -70,8 +70,8 @@
   height: var(--lid-height);
   overflow: hidden;
   border-radius: 50% / var(--arc);
-  background: linear-gradient(0deg, #2b2f2d38, transparent 55%), linear-gradient(90deg, #5d625e, #848883 16%, #9ea29c 30%, #7a7e79 61%, #575c58 95%);
-  box-shadow: inset 0 -1px #5c605c;
+  background: linear-gradient(0deg, #3a3f3c29, transparent 55%), linear-gradient(90deg, #7e837f, #a3a7a2 16%, #babeb8 30%, #989c97 61%, #777c78 95%);
+  box-shadow: inset 0 -1px #7a7e7a;
 }
 .film-lid::before, .film-spindle::before {
   content: "";
@@ -81,7 +81,7 @@
 }
 .film-lid::before {
   height: calc(2 * var(--arc));
-  background: linear-gradient(100deg, #8e928b, #b6bab3 28%, #838881 83%, #70756e);
+  background: linear-gradient(100deg, #aeb2ac, #ced2cc 28%, #a2a6a0 83%, #90958f);
 }
 .film-spindle {
   top: calc(var(--lid-top) + var(--arc) + 1px - 6%);
@@ -89,22 +89,22 @@
   width: 31%;
   height: 6%;
   border-radius: 50% / calc(.31 * var(--arc));
-  background: linear-gradient(90deg, #646964, #9ca098 27%, #838880 56%, #5d625d);
+  background: linear-gradient(90deg, #838883, #b5b9b2 27%, #a0a49d 56%, #7d827d);
 }
 .film-spindle::before {
   height: calc(.62 * var(--arc));
-  background: radial-gradient(ellipse, #565b55 30%, transparent 35%), linear-gradient(100deg, #989c94, #b8bcb5 28%, #858a82);
+  background: radial-gradient(ellipse, #747974 30%, transparent 35%), linear-gradient(100deg, #b2b6af, #cfd3cd 28%, #a0a59e);
 }
 .film-base {
   inset: auto 0 -.7%;
   height: calc(var(--arc) + var(--wall));
-  background: linear-gradient(90deg, #626762, #989c95 29%, #787d77 62%, #595e5a 96%);
+  background: linear-gradient(90deg, #828782, #b3b7b0 29%, #969b95 62%, #787d79 96%);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0C0 16.5 22.4 30 50 30S100 16.5 100 0V70C100 86.5 77.6 100 50 100S0 86.5 0 70Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 .film-gate {
   inset: 8.3333% calc(-1 * var(--gate)) 8.3333% auto;
   width: var(--gate);
-  background: linear-gradient(90deg, #5d625d, #898e86 55%, #5b605b 62%, #6e736d);
+  background: linear-gradient(90deg, #7c817c, #a5aaa3 55%, #797e79 62%, #8b908a);
 }
 .film-label {
   grid-area: 1 / 1;
@@ -167,14 +167,14 @@ html[data-theme="night"] .film-label {
   min-width: 0;
   margin-left: calc(-1 * var(--feed));
   padding: var(--rail) 6px var(--rail) calc(var(--gate) + var(--feed));
-  background: #5c615f;
+  background: #848884;
   border-radius: 0 2px 2px 0;
-  box-shadow: inset 0 1px #ffffff24, inset 0 -1px #1a1c1b22;
+  box-shadow: inset 0 1px #ffffff30, inset 0 -1px #2a2d2b18;
   transition: background-color 420ms ease;
 }
 html[data-theme="night"] .film-strip {
-  background: #2b2e30;
-  box-shadow: inset 0 1px #ffffff10, inset 0 -1px #00000044;
+  background: #2f3335;
+  box-shadow: inset 0 1px #ffffff12, inset 0 -1px #00000044;
 }
 .film-strip::before, .film-strip::after {
   content: "";
@@ -194,7 +194,7 @@ html[data-theme="night"] .film-strip {
   height: var(--rail);
   display: grid;
   place-items: center;
-  color: #d6d8d2;
+  color: #eceee9;
   font-size: 6px;
   line-height: 1;
 }
@@ -205,10 +205,10 @@ html[data-theme="night"] .film-strip {
   grid-area: 1 / 2;
   justify-self: start;
   z-index: 1;
-  width: 12px;
+  width: 11px;
   margin-left: var(--gate);
   pointer-events: none;
-  background: linear-gradient(90deg, #1b1e1d45, #1b1e1d18 42%, transparent);
+  background: linear-gradient(90deg, #2b2f2d30, #2b2f2d10 45%, transparent);
 }
 .film-note {
   margin: 10px 3px 14px;

@@ -105,15 +105,26 @@ const fetchStaticVersion = async (signal?: AbortSignal) => {
 
 // --- 布局组件 ---
 const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; isHome?: boolean; flushTop?: boolean; }> = ({ children, isDemoMode, isHome, flushTop }) => (
-  <div className="min-h-screen flex flex-col text-ink font-sans selection:bg-ink selection:text-paper overflow-x-hidden">
+  <div className="min-h-screen flex flex-col text-ink font-sans selection:bg-ink selection:text-paper overflow-x-clip">
     {isDemoMode && (
       <div className="bg-amber-50/90 backdrop-blur-sm border-b border-amber-200 px-4 py-2 flex items-center justify-center gap-2 sticky top-0 z-[60]">
         <Info className="text-amber-500 shrink-0" size={12} />
         <p className="text-[10px] text-amber-700 font-mono tracking-[0.2em] uppercase font-bold">演示模式：未连接数据库，展示预览数据</p>
       </div>
     )}
+    {isHome && (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-30 md:hidden"
+        style={{
+          height: 'calc(env(safe-area-inset-top, 0px) + 28px)',
+          background:
+            'linear-gradient(to bottom, rgb(var(--c-bg) / 0.92) 0%, rgb(var(--c-bg) / 0.45) 55%, rgb(var(--c-bg) / 0) 100%)',
+        }}
+      />
+    )}
     <div className={`flex-grow w-full flex flex-col items-center ${isHome ? '' : 'bg-texture'}`}>
-      <main className={`w-full max-w-[420px] mx-auto px-2 sm:px-4 ${flushTop ? 'pt-0' : 'pt-6 sm:pt-12'} pb-20 shrink-0`}>
+      <main className={`w-full max-w-[420px] mx-auto px-2 sm:px-4 ${flushTop ? 'pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] sm:pt-12'} pb-20 shrink-0`}>
         {children}
       </main>
     </div>
