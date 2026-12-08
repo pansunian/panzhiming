@@ -15,7 +15,7 @@ const hardware: Product[] = [
   { name: '妙控板', image: 'trackpad', note: '两指一捏，放大看图。' },
   { name: 'Sony α7C II', image: 'sony', note: '出门扫街就带它。' },
   { name: 'DJI Osmo Pocket 4', image: 'pocket', note: '边走边拍点视频。' },
-  { name: 'DJI Mic 2', image: 'mic2-transmitter', note: '夹在领口，录两句。' },
+  { name: 'DJI Mic', image: 'dji-mic-kit', note: '夹在领口，录两句。' },
   { name: '得到 AI 录音卡', image: 'dedao-recorder', note: '录下会议，回头理重点。' },
 ];
 
