@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, BookOpen, Home } from 'lucide-react';
 import { NavLink } from '../types';
 import { getDrawerNavLinks } from '../utils/navigation';
+import { MobileLampButton } from './DeskLampPullCord';
 
 interface NavBarProps {
   logoUrl?: string;
@@ -36,12 +37,13 @@ export const InlineTicketNav: React.FC<NavBarProps> = ({ logoUrl, className = ""
            <img src="/pwa-icon-192.png?v=portrait-blue" width={30} height={30} alt="" className="h-[30px] w-[30px] shrink-0 rounded-full object-cover" />
            <img src={logoUrl || '/logo-xianjian-white.webp'} alt="" className={`brand-signature-img h-8 w-auto min-w-0 max-w-[6rem] object-contain object-left opacity-80 ${logoUrl ? 'brightness-75 contrast-90' : 'brightness-0'}`} />
         </Link>
-        <div className="flex shrink-0 items-center gap-2 z-20">
+        <div className="flex shrink-0 items-center gap-1.5 z-20">
             <Link to="/aboutme" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-1.5 text-stone-500 hover:text-ink transition-colors group">
                 <span className="font-serif text-[12px] leading-none">我的说明书</span>
                 <BookOpen size={13} className="opacity-45 group-hover:opacity-80 transition-opacity" />
             </Link>
             <span className="h-4 border-l border-stone-300/60" aria-hidden="true" />
+            <MobileLampButton variant="nav" />
             <button ref={menuButton} aria-label={isMenuOpen ? '收起导航' : '展开导航'} aria-expanded={isMenuOpen} aria-controls={isMenuOpen ? menuId : undefined} onClick={() => setIsMenuOpen(!isMenuOpen)} className={`flex h-10 w-10 items-center justify-center transition-colors ${isMenuOpen ? 'text-brand-accent' : 'text-ink/80 hover:text-ink'}`}>
                 <div className={`transition-transform duration-300 ${isMenuOpen ? 'rotate-90' : 'rotate-0'}`}>{isMenuOpen ? <X size={20} /> : <Menu size={20} />}</div>
             </button>

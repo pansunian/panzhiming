@@ -83,16 +83,17 @@ export const GalleryDiarySection: React.FC<Props> = ({ groups, onViewAll, title 
             <h2 className="font-serif text-[1.35rem] font-medium leading-tight text-ink">{title}</h2>
             <span className="font-mono text-xs text-stone-500 mb-1">/ GALLERY</span>
          </div>
-         <span className="font-mono text-[10px] tracking-wider text-stone-500">{onViewAll && '精选 '}{String(groups.length).padStart(2, '0')} 卷</span>
+         {onViewAll ? (
+             <Link to="/gallery" className="inline-flex items-center gap-1 font-mono text-[10px] text-stone-400 hover:text-ink transition-colors pb-1">
+                 更多相册 <ArrowRight size={10} />
+             </Link>
+         ) : (
+             <span className="font-mono text-[10px] tracking-wider text-stone-500 pb-1">{String(groups.length).padStart(2, '0')} 卷</span>
+         )}
       </div>
       <div className="flex flex-col gap-5 w-full">
         {groups.map((group, idx) => <GalleryDiaryCard key={group.id} group={group} index={idx} />)}
       </div>
-      {onViewAll && (
-        <Link to="/gallery" className="mx-auto mt-5 flex w-fit items-center gap-1 text-sm text-stone-600 hover:text-ink">
-          查看全部相册 <ArrowRight size={14} />
-        </Link>
-      )}
     </section>
   );
 };

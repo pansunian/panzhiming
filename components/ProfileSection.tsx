@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Profile } from '../types';
 import { TicketBase, Notch, DashedLine, BarcodeHorizontal } from './TicketUI';
+import { MobileLampButton } from './DeskLampPullCord';
 import { optimizeImage } from '../utils/imageOptimizer';
 import { normalizeNavLinks, USES_LINK, WORKS_LINK } from '../utils/navigation';
 import { 
@@ -125,6 +126,7 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
             <div className="absolute top-6 left-0 w-full text-center text-ink/65">
                 <p className="font-mono text-[9px] tracking-[0.55em] uppercase">Life Archives</p>
             </div>
+            <MobileLampButton variant="hero" className="absolute top-4 right-4 z-20" />
             <div className="absolute bottom-8 left-7 right-7 text-white drop-shadow-[0_1px_8px_rgba(17,18,18,0.2)]">
                  <h2 className="mb-0.5 font-serif text-[10px] tracking-[0.18em] opacity-75">一个营销人的 AI Studio</h2>
                  <img
