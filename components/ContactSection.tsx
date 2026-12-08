@@ -37,7 +37,7 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
 
   return (
     <svg viewBox="0 0 162 126" role="img" aria-label={`先见志明留言邮戳，西宁东收费站，${date}`}
-      className="block w-24 shrink-0 -rotate-3 text-[#596b6e] sm:w-[104px]">
+      className={`block w-24 shrink-0 -rotate-3 sm:w-[104px] transition-colors ${delivered ? 'postmark-stamp text-brand-accent' : 'text-[#596b6e]'}`}>
       <defs>
         <clipPath id="contact-stamp-scenery"><circle cx="98" cy="62" r="54" /></clipPath>
         <mask id="contact-stamp-wordmark" x="52" y="58" width="92" height="26" maskUnits="userSpaceOnUse">
@@ -201,12 +201,23 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
                 </div>
 
                 {status === 'success' ? (
-                    <div className="flex flex-col items-center justify-center py-12 space-y-4 animate-in fade-in slide-in-from-bottom-4">
+                    <div className="page-enter-soft flex flex-col items-center justify-center py-12 space-y-4">
                         <div className="w-12 h-12 rounded-full bg-brand-accent text-white flex items-center justify-center">
                             <Check size={24} />
                         </div>
                         <h3 className="font-serif text-xl font-medium">投递成功</h3>
                         <p className="font-mono text-xs text-stone-400">THANK YOU FOR YOUR MESSAGE</p>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setStatus('idle');
+                                setMessageText('');
+                                setActiveTopic(null);
+                            }}
+                            className="mt-2 border-b border-dashed border-stone-400 pb-0.5 font-serif text-xs text-stone-500 transition-colors hover:border-ink hover:text-ink"
+                        >
+                            再写一张便签
+                        </button>
                     </div>
                 ) : (
                     <form className="space-y-8" onSubmit={handleSubmit}>

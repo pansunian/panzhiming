@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useParams, Navigate, useLocation } from 'react-router-dom';
 import { BlogPost, NavLink, PhotoGroup } from '../types';
@@ -256,6 +256,7 @@ const GalleryLightbox: React.FC<{
     const current = images[activeIndex];
     const parsed = parseCaptionData(current?.caption || '');
     const fullSrc = optimizeImage(current?.url || '', 1800);
+    const touchStartX = useRef<number | null>(null);
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;
@@ -285,6 +286,16 @@ const GalleryLightbox: React.FC<{
             aria-label="全屏查看摄影作品"
             className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#111212]/94 p-4 backdrop-blur-sm sm:p-8"
             onClick={onClose}
+            onTouchStart={(e) => { touchStartX.current = e.touches[0]?.clientX ?? null; }}
+            onTouchEnd={(e) => {
+                if (touchStartX.current === null || images.length <= 1) return;
+                const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+                const delta = endX - touchStartX.current;
+                touchStartX.current = null;
+                if (Math.abs(delta) > 45) {
+                    onChange(delta > 0 ? (activeIndex - 1 + images.length) % images.length : (activeIndex + 1) % images.length);
+                }
+            }}
         >
             <div className="fixed top-4 left-5 right-5 flex items-center justify-between text-paper/75" onClick={(e) => e.stopPropagation()}>
                 <span className="font-mono text-[11px] tracking-[0.2em]">
@@ -513,6 +524,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
   const pageId = item?.id || (waitingForIndex ? undefined : routeKey);
   const [contentImages, setContentImages] = useState<GalleryImage[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [readProgress, setReadProgress] = useState(0);
   const [blogBlocks, setBlogBlocks] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -522,7 +534,23 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
   useEffect(() => {
     window.scrollTo(0, 0);
     setLightboxIndex(null);
+    setReadProgress(0);
   }, [currentId, type]);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll <= 0) { setReadProgress(0); return; }
+      setReadProgress(Math.min(1, Math.max(0, window.scrollY / maxScroll)));
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
+  }, [currentId, loading]);
 
   useEffect(() => {
     setBlogBlocks([]);
@@ -610,6 +638,12 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
 
   return (
     <div className={`page-enter-soft min-h-screen w-full flex flex-col bg-texture overflow-x-hidden ${isArticle ? 'max-sm:[--article-copy-size:18px]' : ''}`}>
+      <div aria-hidden="true" className="pointer-events-none fixed top-0 left-0 right-0 z-[70] h-[2px] bg-transparent">
+        <div
+          className="h-full origin-left bg-brand-accent/85 transition-transform duration-100 ease-out"
+          style={{ transform: `scaleX(${readProgress})` }}
+        />
+      </div>
       <div className="w-full max-w-[420px] mx-auto pb-24 pt-6 sm:pt-10">
             <div className="px-2 sm:px-4">
                 <div className="h-4 w-full jagged-top bg-paper"></div>

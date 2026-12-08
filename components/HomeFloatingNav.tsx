@@ -95,55 +95,61 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ navLinks, hasG
             : '-translate-y-3 opacity-0 pointer-events-none'
         }`}
       >
-        <div className="flex items-center justify-between gap-2 rounded-full border border-stone-300/70 bg-paper/92 px-3 py-1.5 shadow-[0_8px_20px_rgba(17,18,18,0.08)] backdrop-blur-md">
-          <button
-            type="button"
-            onClick={scrollToTop}
-            aria-label="回到顶部"
-            className="flex items-center gap-2 py-0.5 text-ink/85 transition-opacity hover:opacity-75"
-          >
-            <img
-              src="/pwa-icon-192.png?v=portrait-blue"
-              width={24}
-              height={24}
-              alt=""
-              className="h-6 w-6 rounded-full object-cover"
-            />
-            <span className="font-serif text-[13px] tracking-wide">先见志明</span>
-          </button>
-
-          <div className="flex items-center gap-1">
+        <div className="border border-stone-300/75 bg-paper/95 shadow-[0_8px_20px_rgba(17,18,18,0.08)] backdrop-blur-sm">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2">
             <button
               type="button"
               onClick={scrollToTop}
-              aria-label="返回顶部"
-              title="返回顶部"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-200/60 hover:text-ink"
+              aria-label="回到顶部"
+              className="flex items-center gap-2 py-0.5 text-ink/85 transition-opacity hover:opacity-75"
             >
-              <ArrowUp size={14} />
+              <img
+                src="/pwa-icon-192.png?v=portrait-blue"
+                width={24}
+                height={24}
+                alt=""
+                className="h-6 w-6 rounded-full object-cover"
+              />
+              <span className="font-serif text-[13px] tracking-wide">先见志明</span>
             </button>
-            <button
-              type="button"
-              aria-label={menuOpen ? '收起导航' : '展开导航'}
-              aria-expanded={menuOpen}
-              aria-controls={menuOpen ? menuId : undefined}
-              onClick={() => setMenuOpen((prev) => !prev)}
-              className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
-                menuOpen
-                  ? 'bg-ink text-paper'
-                  : 'text-ink/80 hover:bg-stone-200/60 hover:text-ink'
-              }`}
-            >
-              {menuOpen ? <X size={15} /> : <Menu size={15} />}
-            </button>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={scrollToTop}
+                aria-label="返回顶部"
+                title="返回顶部"
+                className="flex h-8 w-8 items-center justify-center text-stone-500 transition-colors hover:bg-stone-200/55 hover:text-ink"
+              >
+                <ArrowUp size={14} />
+              </button>
+              <span className="h-3.5 border-l border-stone-300/70" aria-hidden="true" />
+              <button
+                type="button"
+                aria-label={menuOpen ? '收起导航' : '展开导航'}
+                aria-expanded={menuOpen}
+                aria-controls={menuOpen ? menuId : undefined}
+                onClick={() => setMenuOpen((prev) => !prev)}
+                className={`flex h-8 w-8 items-center justify-center transition-colors ${
+                  menuOpen
+                    ? 'text-brand-accent'
+                    : 'text-ink/80 hover:bg-stone-200/55 hover:text-ink'
+                }`}
+              >
+                <div className={`transition-transform duration-300 ${menuOpen ? 'rotate-90' : 'rotate-0'}`}>
+                  {menuOpen ? <X size={16} /> : <Menu size={16} />}
+                </div>
+              </button>
+            </div>
           </div>
+          <div className="mx-3 border-t border-dashed border-stone-300/65" aria-hidden="true" />
         </div>
 
         {menuOpen && (
           <nav
             id={menuId}
             aria-label="快速导航"
-            className="mt-2 ml-auto w-44 border border-stone-200/80 bg-paper shadow-[0_10px_24px_rgba(36,33,29,0.12)]"
+            className="menu-paper-enter mt-1.5 ml-auto w-44 border border-stone-200/80 bg-paper shadow-[0_10px_24px_rgba(36,33,29,0.12)]"
           >
             <div className="flex flex-col">
               {links.map((link) => {

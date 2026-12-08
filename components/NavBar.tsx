@@ -47,7 +47,7 @@ export const InlineTicketNav: React.FC<NavBarProps> = ({ logoUrl, className = ""
             </button>
         </div>
         {isMenuOpen && (
-            <nav id={menuId} aria-label="网站导航" className="absolute top-[calc(100%+6px)] right-0 w-40 bg-paper border border-stone-200/70 shadow-[0_10px_22px_rgba(36,33,29,0.10)] z-50 animate-in slide-in-from-top-2 duration-300">
+            <nav id={menuId} aria-label="网站导航" className="menu-paper-enter absolute top-[calc(100%+6px)] right-0 w-40 bg-paper border border-stone-200/70 shadow-[0_10px_22px_rgba(36,33,29,0.10)] z-50">
                 <div className="flex flex-col">
                     {links.map((link) => {
                         const isHome = link.path === '/';

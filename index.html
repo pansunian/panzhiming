@@ -224,6 +224,41 @@
         animation: pageSoftReveal 560ms cubic-bezier(0.19, 1, 0.22, 1) both;
       }
 
+      @keyframes menuPaperUnfold {
+        from {
+          opacity: 0;
+          transform: translateY(-6px) scaleY(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scaleY(1);
+        }
+      }
+
+      .menu-paper-enter {
+        transform-origin: top right;
+        animation: menuPaperUnfold 220ms cubic-bezier(0.19, 1, 0.22, 1) both;
+      }
+
+      @keyframes postmarkStamp {
+        0% {
+          opacity: 0.45;
+          transform: scale(1.16) rotate(-8deg);
+        }
+        62% {
+          opacity: 1;
+          transform: scale(0.97) rotate(-2deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) rotate(-3deg);
+        }
+      }
+
+      .postmark-stamp {
+        animation: postmarkStamp 420ms cubic-bezier(0.19, 1, 0.22, 1) both;
+      }
+
       .motion-card {
         transform: translateZ(0);
         transition:
