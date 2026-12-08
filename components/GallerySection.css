@@ -54,6 +54,7 @@
   aspect-ratio: 1 / 1.55;
   margin: 14px auto 24px;
 }
+.film-shelf .film-stage { transform: scale(.88); }
 .film-can {
   --lid-height: calc(2 * var(--arc) + var(--wall));
   --lid-top: -2px;
