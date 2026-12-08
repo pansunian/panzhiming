@@ -31,6 +31,7 @@ export interface PhotoGroup {
   location: string;
   count: number;
   coverUrl: string;
+  shootingYears?: number[];
   date: string;
   lastEditedTime?: string;
   ticketNumber: string;

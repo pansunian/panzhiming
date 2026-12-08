@@ -2,7 +2,7 @@ import React from 'react';
 import './GallerySection.css';
 import { Link } from 'react-router-dom';
 import { NavLink, PhotoGroup } from '../types';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { InlineTicketNav } from './NavBar';
 import { getGalleryPath } from '../utils/routes';
 
@@ -22,42 +22,56 @@ const editions = new Map([
   ['瞬间', 'instant'],
 ]);
 
-function GalleryDiaryCard({ group, index }: { group: PhotoGroup; index: number }) {
+function GalleryDiaryCard({ group, index, ticket }: { group: PhotoGroup; index: number; ticket: boolean }) {
   const edition = editions.get(group.title);
   const roll = group.ticketNumber?.match(/^P-(\d+)$/i);
   const number = String(roll ? Number(roll[1]) : index + 1).padStart(2, '0');
-  const date = group.date?.replace(/\./g, '-');
-  const parsed = new Date(date);
-  const weekday = Number.isNaN(parsed.getTime()) ? '' : ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][parsed.getUTCDay()];
+  const years = group.shootingYears;
 
-  return (
-    <Link to={getGalleryPath(group)} className="film-card" data-edition={edition} aria-label={group.title}>
-      <div className="film-stage">
+  const canister = (
+      <div className="film-stage" aria-hidden="true">
+        <span className="film-leader" aria-hidden="true" />
         <div className="film-can" aria-hidden="true">
           <span className="film-lid" /><span className="film-spindle" />
-          <span className="film-base" /><span className="film-gate" />
+          <svg className="film-base" viewBox="0 0 100 12" preserveAspectRatio="none">
+            <path fill="url(#gallery-rim)" d="M0 .8C4 3 25 4.2 50 4.2S96 3 100 .8Q101.1 .8 101.1 2.1V7.9Q101.1 8.9 100 9.2C91 11 70 12 50 12S9 11 0 9.2Q-1.1 8.9-1.1 7.9V2.1Q-1.1 .8 0 .8Z" />
+          </svg>
         </div>
         <div className="film-label">
           <span className="film-number">ROLL {number}</span>
-          <h3 className={edition ? 'film-lettering' : 'film-plain-title'}>
+          <div className={edition ? 'film-lettering' : 'film-plain-title'}>
             <span className={edition ? 'sr-only' : undefined}>{group.title}</span>
-          </h3>
+          </div>
+          {group.coverUrl && (
+            <div className="film-frame" aria-hidden="true">
+              <img src={group.coverUrl} alt="" loading="lazy" decoding="async" />
+            </div>
+          )}
           <span className="film-count">{group.count} SHOTS</span>
         </div>
-        <div className="film-strip" aria-hidden="true">
-          <span className="film-index">{number}</span>
-          <div className="film-frame">
-            {group.coverUrl && <img src={group.coverUrl} alt="" loading="lazy" decoding="async" />}
+      </div>
+  );
+  const note = group.description && <p className="film-note">{group.description}</p>;
+  const dates = !!years?.length && <span className="film-years">{years.join('-')} 年</span>;
+
+  return (
+    <Link to={getGalleryPath(group)} className={ticket ? 'film-card film-ticket' : 'film-card'} data-edition={edition} aria-label={group.title}>
+      {ticket ? (
+        <>
+          <div className="film-ticket-stub">{canister}</div>
+          <div className="film-ticket-info">
+            <h3>{group.title}</h3>
+            <p className="film-byline">摄影 潘志明{dates && <> · {dates}</>}</p>
+            {note}
+            <div className="film-ticket-foot">
+              <span>{group.location?.replace(/\+/g, '、')}</span>
+              <span className="film-open">拆卷 <ArrowRight size={12} aria-hidden="true" /></span>
+            </div>
           </div>
-        </div>
-      </div>
-      <p className="film-note">{group.description || `${group.count} 张影像，记录一个现场。`}</p>
-      <div className="film-footer">
-        <div className="film-place">
-          {group.location && <><MapPin size={12} aria-hidden="true" /><span>{group.location.replace(/\+/g, '、')}</span></>}
-        </div>
-        {date && <time dateTime={weekday ? date : undefined}>{date.replace(/-/g, '.')}<small>{weekday}</small></time>}
-      </div>
+        </>
+      ) : (
+        <>{canister}{note}{dates}</>
+      )}
     </Link>
   );
 }
@@ -91,8 +105,19 @@ export const GalleryDiarySection: React.FC<Props> = ({ groups, onViewAll, title 
              <span className="font-mono text-[10px] tracking-wider text-stone-500 pb-1">{String(groups.length).padStart(2, '0')} 卷</span>
          )}
       </div>
-      <div className="flex flex-col gap-5 w-full">
-        {groups.map((group, idx) => <GalleryDiaryCard key={group.id} group={group} index={idx} />)}
+      <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="gallery-rim">
+            <stop stopColor="#484c49" /><stop offset=".29" stopColor="#767a75" />
+            <stop offset=".62" stopColor="#5d625d" /><stop offset="1" stopColor="#464a47" />
+          </linearGradient>
+          <clipPath id="gallery-wrap" clipPathUnits="objectBoundingBox">
+            <path d="M0 0C0 .044 .224 .079 .5 .079S1 .044 1 0V.921C1 .965 .776 1 .5 1S0 .965 0 .921Z" />
+          </clipPath>
+        </defs>
+      </svg>
+      <div className={showPageNav ? 'film-ticket-list' : 'film-shelf'}>
+        {groups.map((group, idx) => <GalleryDiaryCard key={group.id} group={group} index={idx} ticket={!!showPageNav} />)}
       </div>
     </section>
   );

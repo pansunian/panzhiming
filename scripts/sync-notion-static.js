@@ -665,10 +665,19 @@ const buildProfile = async () => {
   };
 };
 
+const getShootingYears = (images) => {
+  const years = images.flatMap(({ caption }) =>
+    Array.from((caption || '').matchAll(/\b((?:19|20)\d{2})\s*(?:年|[-/.]\s*\d{1,2}\b)/g), match => Number(match[1]))
+  );
+  if (!years.length) return [];
+  return [...new Set([Math.min(...years), Math.max(...years)])];
+};
+
 const syncDetails = async (items) => {
   for (const item of items) {
     const blocks = await transformBlocks(await fetchAllChildren(item.id));
     const images = await fetchPageImages(item.id);
+    if ('coverUrl' in item) item.shootingYears = getShootingYears(images);
     await writeJson(path.join(pagesDir, `${item.id}.json`), { content: blocks, updatedAt: new Date().toISOString() });
     await writeJson(path.join(pageImagesDir, `${item.id}.json`), { images, updatedAt: new Date().toISOString() });
     console.log(`[sync-notion-static] Synced detail ${item.id}`);
@@ -765,6 +774,25 @@ const main = async () => {
     return (b.lastEditedTime || '').localeCompare(a.lastEditedTime || '');
   })[0];
 
+  const detailItems = [...galleryWithSlugs, ...postsWithSlugs];
+  const itemsToSync = detailItems.filter((item) => shouldSyncDetail(item, previousById));
+  const reusedCount = detailItems.length - itemsToSync.length;
+  if (updateMode === 'smart') {
+    console.log(`[sync-notion-static] Smart detail sync: ${itemsToSync.length} changed/new, ${reusedCount} unchanged`);
+  }
+
+  await syncDetails(itemsToSync);
+  for (const group of galleryWithSlugs) {
+    if (group.shootingYears) continue;
+    const cachedYears = previousById.get(group.id)?.shootingYears;
+    if (cachedYears) {
+      group.shootingYears = cachedYears;
+    } else {
+      const cached = await fetchPreviousJson(`data/page-images/${group.id}.json`);
+      if (cached?.images) group.shootingYears = getShootingYears(cached.images);
+    }
+  }
+
   await writeJson(path.join(dataDir, 'portfolio.json'), {
     profile,
     gallery: galleryWithSlugs,
@@ -778,14 +806,6 @@ const main = async () => {
     updatedAt: buildVersion
   });
 
-  const detailItems = [...galleryWithSlugs, ...postsWithSlugs];
-  const itemsToSync = detailItems.filter((item) => shouldSyncDetail(item, previousById));
-  const reusedCount = detailItems.length - itemsToSync.length;
-  if (updateMode === 'smart') {
-    console.log(`[sync-notion-static] Smart detail sync: ${itemsToSync.length} changed/new, ${reusedCount} unchanged`);
-  }
-
-  await syncDetails(itemsToSync);
   console.log(`[sync-notion-static] Complete. Assets: ${assetCache.size}`);
 };
 
