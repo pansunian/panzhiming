@@ -124,18 +124,19 @@ export function HomeWorksSection() {
               <img src={`/works/covers/${work.cover}.webp`} alt="" loading="lazy" decoding="async"
                 width={960} height={540} className="motion-card-media block aspect-video w-full object-cover" />
             </div>
-            <div aria-hidden="true" className="relative mx-2 border-t border-dashed border-stone-300">
-              <span className="pointer-events-none absolute -top-1.5 -left-3.5 h-3 w-3 rounded-full bg-texture" />
-              <span className="pointer-events-none absolute -top-1.5 -right-3.5 h-3 w-3 rounded-full bg-texture" />
+            <div aria-hidden="true" className="relative h-0">
+              <span className="pointer-events-none absolute -top-1.5 -left-1.5 h-3 w-3 rounded-full bg-texture" />
+              <span className="pointer-events-none absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full bg-texture" />
             </div>
             <div className="flex min-h-[148px] flex-1 flex-col px-3 pb-5 pt-4">
               <p className="font-mono text-[9px] uppercase tracking-wider text-stone-500">{work.type}</p>
               <h3 className="mt-1.5 font-serif text-[17px] font-medium leading-tight group-hover:text-brand-accent">{work.name}</h3>
               <p className="mt-2.5 font-serif text-[13px] leading-relaxed text-stone-600">{work.description}</p>
             </div>
-            <div aria-hidden="true" className="relative mx-2 border-t border-dashed border-stone-300">
-              <span className="pointer-events-none absolute -top-1.5 -left-3.5 h-3 w-3 rounded-full bg-texture" />
-              <span className="pointer-events-none absolute -top-1.5 -right-3.5 h-3 w-3 rounded-full bg-texture" />
+            <div aria-hidden="true" className="relative px-2.5">
+              <div className="ticket-perf-x w-full" />
+              <span className="pointer-events-none absolute -top-[4.5px] -left-1.5 h-3 w-3 rounded-full bg-texture" />
+              <span className="pointer-events-none absolute -top-[4.5px] -right-1.5 h-3 w-3 rounded-full bg-texture" />
             </div>
             <div className="px-3 py-2.5 transition-colors duration-200 group-hover:bg-white">
               <span className="flex items-center justify-between text-xs text-brand-accent transition-colors group-hover:text-ink">

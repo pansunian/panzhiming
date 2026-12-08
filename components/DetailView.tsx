@@ -705,7 +705,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                         )}
                     </div>
 
-                    <div className="bg-paper-dark p-6 sm:p-8 border-t border-dashed border-stone-300/50 mt-12 relative">
+                    <div className="bg-paper-dark p-6 sm:p-8 mt-12 relative">
                         <Notch className="-left-4 top-0 -translate-y-1/2" />
                         <Notch className="-right-4 top-0 -translate-y-1/2" />
                         <div className="flex justify-between items-center opacity-30">

@@ -46,7 +46,6 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
                 </div>
                 
                 <div className="relative w-0 flex flex-col items-center z-20">
-                    <DashedLine vertical className="h-full border-stone-300 opacity-60" />
                     <Notch className="!w-4 !h-4 -translate-x-1/2 -top-2 left-1/2" />
                     <Notch className="!w-4 !h-4 -translate-x-1/2 -bottom-2 left-1/2" />
                 </div>

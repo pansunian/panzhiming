@@ -293,7 +293,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
             <div className="relative bg-paper-dark p-8 text-center text-ink">
                  <Notch className="-left-4 top-0 -translate-y-1/2" />
                  <Notch className="-right-4 top-0 -translate-y-1/2" />
-                 <DashedLine className="absolute top-0 left-4 right-4 border-stone-500/20" />
 
                  <div className="my-6">
                      {/* Updated: 字体改为 font-sans (XiXianTingMingTi), 字号改小一号 (text-lg sm:text-xl) */}

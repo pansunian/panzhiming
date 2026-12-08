@@ -152,7 +152,6 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
         >
              <Notch className="-left-4 top-0 -translate-y-1/2" />
              <Notch className="-right-4 top-0 -translate-y-1/2" />
-             <DashedLine className="absolute top-0 left-4 right-4 border-ink/16" />
              
              <div className="mt-2">
                  <div className="flex justify-between items-end mb-4">
@@ -202,7 +201,6 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
         <div className="bg-paper px-7 py-5 relative rounded-b-2xl">
              <Notch className="-left-4 top-0 -translate-y-1/2" />
              <Notch className="-right-4 top-0 -translate-y-1/2" />
-             <DashedLine className="absolute top-0 left-4 right-4" />
              
         <div className="mt-2 flex flex-col items-center gap-6">
   <div className="flex flex-wrap justify-center items-center gap-4 px-1">

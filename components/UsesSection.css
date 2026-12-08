@@ -60,7 +60,6 @@
 .uses-section-title {
   position: relative;
   padding: 15px 20px;
-  border-bottom: 1px dashed rgb(var(--c-ink) / 0.16);
   background: rgb(var(--c-paper-dark));
   transition: background-color 420ms ease;
 }
