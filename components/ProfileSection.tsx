@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Profile } from '../types';
 import { TicketBase, Notch, DashedLine, BarcodeHorizontal } from './TicketUI';
 import { optimizeImage } from '../utils/imageOptimizer';
-import { normalizeNavLinks, WORKS_LINK } from '../utils/navigation';
+import { normalizeNavLinks, USES_LINK, WORKS_LINK } from '../utils/navigation';
 import { 
     Instagram, Twitter, Github, Linkedin, Mail, Youtube, 
     Globe,BookOpen,  Link as LinkIcon 
@@ -77,9 +77,10 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
   const navLinks = normalizeNavLinks(profile.navLinks);
   const [hoveredNavIndex, setHoveredNavIndex] = useState<number | null>(null);
   // Older Notion snapshots used the first homepage slot to link back to itself.
-  const visibleNavLinks = (navLinks.some(link => link.path === WORKS_LINK.path)
-    ? navLinks.filter(link => link.path !== '/')
-    : navLinks.map(link => link.path === '/' ? WORKS_LINK : link)).slice(0, 4);
+  const regularLinks = navLinks.filter(link => link.path !== USES_LINK.path);
+  const visibleNavLinks = (regularLinks.some(link => link.path === WORKS_LINK.path)
+    ? regularLinks.filter(link => link.path !== '/')
+    : regularLinks.map(link => link.path === '/' ? WORKS_LINK : link)).slice(0, 4).concat(USES_LINK);
   const displayName = profile.name === '潘志明的AI实验室' ? '潘志明的AI新手村' : profile.name;
 
   // 优化头像 URL
@@ -152,8 +153,8 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                  
                  {/* 底部导航 */}
                  <div
-                    className="profile-nav-track grid grid-cols-4 gap-2 text-center"
-                    style={{ '--nav-active-index': hoveredNavIndex ?? 0, '--nav-cursor-opacity': hoveredNavIndex === null ? 0 : 1 } as React.CSSProperties}
+                    className="profile-nav-track grid gap-1 text-center"
+                    style={{ gridTemplateColumns: `repeat(${visibleNavLinks.length}, minmax(0, 1fr))`, '--nav-slot': `${100 / visibleNavLinks.length}%`, '--nav-active-index': hoveredNavIndex ?? 0, '--nav-cursor-opacity': hoveredNavIndex === null ? 0 : 1 } as React.CSSProperties}
                     onMouseLeave={() => setHoveredNavIndex(null)}
                     onBlur={(event) => {
                         if (!event.currentTarget.contains(event.relatedTarget)) {

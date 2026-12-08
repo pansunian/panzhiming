@@ -3,11 +3,14 @@ import { NavLink } from '../types';
 export const HOME_LINK: NavLink = { id: 'home', path: '/', label: '首页', en: 'HOME' };
 export const WORKS_LINK: NavLink = { id: 'works', path: '/works', label: '作品', en: 'WORKS' };
 
+export const USES_LINK: NavLink = { id: 'uses', path: '/uses', label: '在用', en: 'USES' };
+
 export const DEFAULT_NAV_LINKS: NavLink[] = [
   WORKS_LINK,
   { id: 'thoughts', path: '/thoughts', label: '灵感', en: 'NOTES' },
   { id: 'gallery', path: '/gallery', label: '摄影', en: 'GALLERY' },
   { id: 'blog', path: '/blog', label: '博客', en: 'BLOG' },
+  USES_LINK,
 ];
 
 const pathAliases: Record<string, string> = {
@@ -57,6 +60,7 @@ const inferNavId = (path: string, label: string) => {
 const inferNavEn = (path: string) => {
   if (path === '/') return 'HOME';
   if (path === '/works') return 'WORKS';
+  if (path === '/uses') return 'USES';
   if (path.startsWith('/gallery')) return 'GALLERY';
   if (path.startsWith('/thoughts')) return 'NOTES';
   if (path.startsWith('/blog')) return 'BLOG';
@@ -80,5 +84,6 @@ export const normalizeNavLinks = (links?: NavLink[]) => {
     })
     .filter(Boolean) as NavLink[];
 
-  return normalized.length > 0 ? normalized : DEFAULT_NAV_LINKS;
+  if (!normalized.length) return DEFAULT_NAV_LINKS;
+  return normalized.some(link => link.path === USES_LINK.path) ? normalized : [...normalized, USES_LINK];
 };

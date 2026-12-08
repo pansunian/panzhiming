@@ -249,9 +249,9 @@
       .profile-nav-track::after {
         content: "";
         position: absolute;
-        left: calc((var(--nav-active-index) * 25%) + 14px);
+        left: calc((var(--nav-active-index) * var(--nav-slot)) + 14px);
         bottom: 1px;
-        width: calc(25% - 28px);
+        width: calc(var(--nav-slot) - 28px);
         height: 4px;
         border-radius: 999px;
         background: rgba(17, 18, 18, 0.42);

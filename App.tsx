@@ -4,6 +4,7 @@ import { ProfileSection } from './components/ProfileSection';
 import { GalleryDiarySection } from './components/GallerySection';
 import { ThoughtSection } from './components/ThoughtSection';
 import { latestHomeItems } from './utils/homeFeed.mjs';
+import { UsesSection } from './components/UsesSection';
 import { HomeWorksSection, WorksSection } from './components/WorksSection';
 import { BlogSection } from './components/BlogSection';
 import { ContactSection } from './components/ContactSection';
@@ -177,6 +178,10 @@ const App: React.FC = () => {
   }, [location.pathname, location.hash]);
 
   useEffect(() => {
+    if (location.pathname.replace(/\/$/, '') === '/uses') {
+      document.title = '在用｜先见志明';
+      return;
+    }
     if (/^\/works\/?$/.test(location.pathname)) {
       document.title = '作品｜先见志明';
       return;
@@ -290,6 +295,7 @@ const App: React.FC = () => {
           </div>
         </MainLayout>
       } />
+      <Route path="/uses" element={<MainLayout isDemoMode={isDemoMode} flushTop><UsesSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/works" element={<MainLayout isDemoMode={isDemoMode} flushTop><WorksSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/gallery" element={
         <MainLayout isDemoMode={isDemoMode} flushTop>
