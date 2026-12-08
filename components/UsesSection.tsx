@@ -4,9 +4,11 @@ import { InlineTicketNav } from './NavBar';
 import { Notch } from './TicketUI';
 import './UsesSection.css';
 
-const hardware = [
+type Product = { name: string; image: string; note?: string };
+
+const hardware: Product[] = [
   { name: 'MacBook Pro', image: 'macbook' },
-  { name: 'Mac mini', image: 'mini' },
+  { name: 'Mac mini', image: 'mini-full' },
   { name: 'iPhone 16 Pro', image: 'iphone' },
   { name: 'Apple Watch Ultra 4', image: 'watch' },
   { name: '妙控键盘', image: 'keyboard' },
@@ -16,13 +18,13 @@ const hardware = [
   { name: 'DJI Mic 2', image: 'mic' },
 ];
 
-const software = [
-  { name: 'Keynote', image: 'keynote' },
-  { name: 'Notion', image: 'notion' },
+const software: Product[] = [
+  { name: 'Keynote', image: 'keynote', note: '做方案，排案例。' },
+  { name: 'Notion', image: 'notion', note: '这个网站的文章就在这儿写。' },
   { name: 'ChatGPT', image: 'chatgpt' },
   { name: 'Gemini', image: 'gemini' },
   { name: 'Claude', image: 'claude' },
-  { name: 'Typeless', image: 'typeless' },
+  { name: 'Typeless', image: 'typeless-full' },
   { name: 'Xcode', image: 'xcode' },
   { name: 'UU远程', image: 'uuremote' },
 ];
@@ -48,10 +50,15 @@ export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?
             <Notch className="-right-2 -bottom-2 !h-4 !w-4" />
           </header>
           <ul className={'uses-grid uses-' + id}>
-            {items.map(({ name, image }, index) => (
+            {items.map(({ name, image, note }, index) => (
               <li key={image}>
-                <img src={'/uses/' + image + '.webp'} alt="" loading={id === 'hardware' && index < 3 ? 'eager' : 'lazy'} decoding="async" />
-                <span className="font-serif">{name}</span>
+                <div className="uses-image">
+                  <img src={'/uses/' + image + '.webp'} alt="" loading={id === 'hardware' && index < 3 ? 'eager' : 'lazy'} decoding="async" />
+                </div>
+                <div className="uses-caption">
+                  <span className="font-serif">{name}</span>
+                  {note && <p>{note}</p>}
+                </div>
               </li>
             ))}
           </ul>
