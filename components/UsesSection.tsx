@@ -1,7 +1,6 @@
 import React from 'react';
 import { NavLink } from '../types';
 import { InlineTicketNav } from './NavBar';
-import { TicketBase, Notch } from './TicketUI';
 import './UsesSection.css';
 
 const hardware = [
@@ -29,35 +28,29 @@ const software = [
 
 export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?: NavLink[] }) {
   return (
-    <section className="page-enter-soft w-full" aria-labelledby="uses-title">
-      <div className="relative z-40 -mx-2 mb-8 px-4 pt-4 pb-6 sm:mx-0">
-        <div aria-hidden="true" className="ticket-nav-sheet pointer-events-none absolute inset-0 bg-paper" />
+    <section className="uses-page page-enter-soft" aria-labelledby="uses-title">
+      <div className="uses-nav bg-paper">
         <InlineTicketNav logoUrl={logoUrl} navLinks={navLinks} />
-        <div className="relative mt-3 border-t border-dashed border-stone-300/70" />
       </div>
-      <header className="mb-5 flex items-baseline gap-3 px-2">
-        <h1 id="uses-title" className="font-serif text-[1.35rem] font-medium text-ink">在用</h1>
-        <span className="font-mono text-xs text-stone-500">/ IN USE</span>
+      <header className="uses-masthead">
+        <h1 id="uses-title" className="font-serif">在用</h1>
+        <span className="uses-kicker font-mono">/ IN USE</span>
       </header>
       {[{ label: '硬件', id: 'hardware', items: hardware }, { label: '软件', id: 'software', items: software }].map(({ label, id, items }) => (
-        <TicketBase key={id} className="mb-6 overflow-hidden rounded-sm">
-          <section aria-labelledby={'uses-' + id}>
-            <header className="relative flex items-baseline gap-2 border-b border-dashed border-stone-300 px-5 py-4">
-              <h2 id={'uses-' + id} className="font-serif text-lg">{label}</h2>
-              <span className="font-mono text-[10px] uppercase tracking-widest text-stone-500">{id}</span>
-              <Notch className="-left-2 -bottom-2 !h-4 !w-4" />
-              <Notch className="-right-2 -bottom-2 !h-4 !w-4" />
-            </header>
-            <ul className={'uses-grid uses-' + id}>
-              {items.map(({ name, image }, index) => (
-                <li key={image}>
-                  <img src={'/uses/' + image + '.webp'} alt="" loading={id === 'hardware' && index === 0 ? 'eager' : 'lazy'} decoding="async" />
-                  <span className="font-serif">{name}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </TicketBase>
+        <section key={id} className={'uses-section uses-section-' + id} aria-labelledby={'uses-' + id}>
+          <header className="uses-section-title">
+            <h2 id={'uses-' + id} className="font-serif">{label}</h2>
+            <span className="uses-kicker font-mono">{id}</span>
+          </header>
+          <ul className={'uses-grid uses-' + id}>
+            {items.map(({ name, image }, index) => (
+              <li key={image}>
+                <img src={'/uses/' + image + '.webp'} alt="" loading={id === 'hardware' && index < 3 ? 'eager' : 'lazy'} decoding="async" />
+                <span className="font-serif">{name}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
     </section>
   );

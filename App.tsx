@@ -102,7 +102,7 @@ const fetchStaticVersion = async (signal?: AbortSignal) => {
 };
 
 // --- 布局组件 ---
-const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; isHome?: boolean; flushTop?: boolean; }> = ({ children, isDemoMode, isHome, flushTop }) => (
+const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; isHome?: boolean; flushTop?: boolean; fullWidth?: boolean; }> = ({ children, isDemoMode, isHome, flushTop, fullWidth }) => (
   <div className="min-h-screen flex flex-col text-ink font-sans selection:bg-ink selection:text-paper overflow-x-hidden">
     {isDemoMode && (
       <div className="bg-amber-50/90 backdrop-blur-sm border-b border-amber-200 px-4 py-2 flex items-center justify-center gap-2 sticky top-0 z-[60]">
@@ -111,7 +111,7 @@ const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; i
       </div>
     )}
     <div className={`flex-grow w-full flex flex-col items-center ${isHome ? '' : 'bg-texture'}`}>
-      <main className={`w-full max-w-[420px] mx-auto px-2 sm:px-4 ${flushTop ? 'pt-0' : 'pt-6 sm:pt-12'} pb-20 shrink-0`}>
+      <main className={`w-full ${fullWidth ? '' : 'max-w-[420px] mx-auto px-2 sm:px-4 pb-20'} ${flushTop ? 'pt-0' : 'pt-6 sm:pt-12'} shrink-0`}>
         {children}
       </main>
     </div>
@@ -295,7 +295,7 @@ const App: React.FC = () => {
           </div>
         </MainLayout>
       } />
-      <Route path="/uses" element={<MainLayout isDemoMode={isDemoMode} flushTop><UsesSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
+      <Route path="/uses" element={<MainLayout isDemoMode={isDemoMode} flushTop fullWidth><UsesSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/works" element={<MainLayout isDemoMode={isDemoMode} flushTop><WorksSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/gallery" element={
         <MainLayout isDemoMode={isDemoMode} flushTop>
