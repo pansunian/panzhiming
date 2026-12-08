@@ -137,7 +137,7 @@ export function HomeWorksSection() {
               <span className="pointer-events-none absolute -top-1.5 -left-3.5 h-3 w-3 rounded-full bg-texture" />
               <span className="pointer-events-none absolute -top-1.5 -right-3.5 h-3 w-3 rounded-full bg-texture" />
             </div>
-            <div className="px-3 py-2.5 transition-colors duration-200 group-hover:bg-paper-dark/45">
+            <div className="px-3 py-2.5 transition-colors duration-200 group-hover:bg-white">
               <span className="flex items-center justify-between text-xs text-brand-accent transition-colors group-hover:text-ink">
                 <span>{label}</span>
                 {externalUrl ? (

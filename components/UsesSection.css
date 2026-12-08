@@ -59,8 +59,8 @@
 .uses-section-title {
   position: relative;
   padding: 15px 20px;
-  border-bottom: 1px dashed rgba(190, 193, 188, 0.85);
-  background: #e6e6e1;
+  border-bottom: 1px dashed rgba(17, 18, 18, 0.16);
+  background: #d7d9d6;
 }
 .uses-section-title h2 {
   font-size: 18px;
