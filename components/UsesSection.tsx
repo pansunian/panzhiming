@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink } from '../types';
 import { InlineTicketNav } from './NavBar';
+import { Notch } from './TicketUI';
 import './UsesSection.css';
 
 const hardware = [
@@ -29,7 +30,8 @@ const software = [
 export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?: NavLink[] }) {
   return (
     <section className="uses-page page-enter-soft" aria-labelledby="uses-title">
-      <div className="uses-nav bg-paper">
+      <div className="uses-nav relative z-40">
+        <div aria-hidden="true" className="ticket-nav-sheet pointer-events-none absolute inset-0 bg-paper" />
         <InlineTicketNav logoUrl={logoUrl} navLinks={navLinks} />
       </div>
       <header className="uses-masthead">
@@ -41,6 +43,8 @@ export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?
           <header className="uses-section-title">
             <h2 id={'uses-' + id} className="font-serif">{label}</h2>
             <span className="uses-kicker font-mono">{id}</span>
+            <Notch className="-left-2 -bottom-2 !h-4 !w-4" />
+            <Notch className="-right-2 -bottom-2 !h-4 !w-4" />
           </header>
           <ul className={'uses-grid uses-' + id}>
             {items.map(({ name, image }, index) => (
