@@ -8,6 +8,7 @@ import { UsesSection } from './components/UsesSection';
 import { HomeWorksSection, WorksSection } from './components/WorksSection';
 import { BlogSection } from './components/BlogSection';
 import { ContactSection } from './components/ContactSection';
+import { HomeFloatingNav } from './components/HomeFloatingNav';
 import { DetailView } from './components/DetailView';
 import { Profile, PhotoGroup, Thought, BlogPost } from './types';
 import { Info, AlertCircle } from 'lucide-react';
@@ -189,7 +190,7 @@ const App: React.FC = () => {
     const routeKey = location.pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1];
     if (routeKey && isLoading && !posts.length) return;
     const post = routeKey && posts.find(item => item.slug === routeKey || item.id === routeKey);
-    document.title = post ? post.title + '｜先见志明' : '先见志明｜潘志明的AI新手村';
+    document.title = post ? post.title + '｜先见志明' : '先见志明｜一个营销人的 AI现场与手艺档案';
   }, [location.pathname, posts, isLoading]);
 
   const loadDemoData = () => {
@@ -281,15 +282,24 @@ const App: React.FC = () => {
     <Routes>
       <Route path="/" element={
         <MainLayout isDemoMode={isDemoMode && !publishedHome} isHome>
+          <HomeFloatingNav navLinks={(publishedHome?.profile ?? profile).navLinks} hasGallery={featuredGallery.length > 0} />
           <ProfileSection profile={publishedHome?.profile ?? profile} />
-          <div className="flex flex-col gap-8">
-            <BlogSection isHome title="先见档案" posts={latestHomeItems(publishedHome?.posts ?? posts)} showViewAll={publishedHome?.hasPosts ?? (posts.length > 0)} />
-            <ThoughtSection thoughts={latestHomeItems(publishedHome?.thoughts ?? thoughts)} showViewAll={(publishedHome?.thoughts ?? thoughts).length > 0} />
-            <HomeWorksSection />
-            <div className="mt-5">
-              <GalleryDiarySection title="纪实摄影" groups={featuredGallery} onViewAll={photoGroups.length > 0} />
+          <div className="flex flex-col gap-10">
+            <div id="home-works" className="scroll-mt-16">
+              <HomeWorksSection />
             </div>
-            <div className="mt-6">
+            <div id="home-blog" className="scroll-mt-16">
+              <BlogSection isHome title="先见档案" posts={latestHomeItems(publishedHome?.posts ?? posts, 4)} showViewAll={publishedHome?.hasPosts ?? (posts.length > 0)} />
+            </div>
+            <div id="home-thoughts" className="scroll-mt-16">
+              <ThoughtSection thoughts={latestHomeItems(publishedHome?.thoughts ?? thoughts, 4)} showViewAll={(publishedHome?.thoughts ?? thoughts).length > 0} />
+            </div>
+            {featuredGallery.length > 0 && (
+              <div id="home-gallery" className="mt-2 scroll-mt-16">
+                <GalleryDiarySection title="纪实摄影" groups={featuredGallery} onViewAll={photoGroups.length > 0} />
+              </div>
+            )}
+            <div className="mt-4 scroll-mt-16">
               <ContactSection logoUrl={profile.logoUrl} />
             </div>
           </div>

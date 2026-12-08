@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Profile } from '../types';
 import { TicketBase, Notch, DashedLine, BarcodeHorizontal } from './TicketUI';
@@ -76,6 +76,26 @@ const HERO_AVATAR_URL = '/renwu-cloud-dancer.webp';
 export const ProfileSection: React.FC<Props> = ({ profile }) => {
   const navLinks = normalizeNavLinks(profile.navLinks);
   const [hoveredNavIndex, setHoveredNavIndex] = useState<number | null>(null);
+  const [wechatOpen, setWechatOpen] = useState(false);
+  const wechatRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!wechatOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (wechatRef.current && !wechatRef.current.contains(event.target as Node)) {
+        setWechatOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setWechatOpen(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [wechatOpen]);
   // Older Notion snapshots used the first homepage slot to link back to itself.
   const regularLinks = navLinks.filter(link => link.path !== USES_LINK.path);
   const visibleNavLinks = (regularLinks.some(link => link.path === WORKS_LINK.path)
@@ -106,7 +126,7 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                 <p className="font-mono text-[9px] tracking-[0.55em] uppercase">Life Archives</p>
             </div>
             <div className="absolute bottom-8 left-7 right-7 text-white drop-shadow-[0_1px_8px_rgba(17,18,18,0.2)]">
-                 <h2 className="mb-0.5 font-serif text-[10px] tracking-[0.18em] opacity-75">潘志明的AI新手村</h2>
+                 <h2 className="mb-0.5 font-serif text-[10px] tracking-[0.18em] opacity-75">一个营销人的 AI现场与手艺档案</h2>
                  <img
                     src="/logo-xianjian-white.webp"
                     alt="先见志明"
@@ -195,13 +215,15 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
         : 18;
 
       return (
-        <div key={social.platform + social.url} className="relative group">
+        <div key={social.platform + social.url} ref={isWechat ? wechatRef : undefined} className="relative group">
           {isWechat ? (
             <button
               type="button"
               aria-label={`${label}二维码`}
+              aria-expanded={wechatOpen}
               title={label}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-ink/25 text-ink/65 transition-colors hover:border-brand-accent hover:bg-brand-accent hover:text-paper focus-visible:border-brand-accent focus-visible:bg-brand-accent focus-visible:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent/25"
+              onClick={() => setWechatOpen((prev) => !prev)}
+              className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors hover:border-brand-accent hover:bg-brand-accent hover:text-paper focus-visible:border-brand-accent focus-visible:bg-brand-accent focus-visible:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent/25 ${wechatOpen ? 'border-brand-accent bg-brand-accent text-paper' : 'border-ink/25 text-ink/65'}`}
             >
               <Icon size={iconSize} />
             </button>
@@ -220,13 +242,12 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
 
           {/* 公众号二维码弹出层 */}
           {isWechat && (
-           <div className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden group-hover:block group-focus-within:block z-50 w-36">
+           <div className={`absolute bottom-12 left-1/2 -translate-x-1/2 z-50 w-36 ${wechatOpen ? 'block' : 'hidden group-hover:block'}`}>
           <div className="bg-white rounded-xl shadow-lg p-3 flex flex-col items-center">
                 <img src="/wechat-qr.jpg" alt="公众号二维码" className="w-28 object-contain" />
                 <p className="text-[10px] text-ink/50 mt-1 font-mono">扫码关注公众号</p>
               </div>
               <div className="w-3 h-3 bg-white rotate-45 mx-auto -mt-1.5" />
-    
             </div>
           )}
         </div>

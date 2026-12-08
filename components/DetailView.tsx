@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useParams, Navigate, useLocation } from 'react-router-dom';
 import { BlogPost, NavLink, PhotoGroup } from '../types';
 import { TicketBase, DashedLine, Notch, BarcodeVertical } from './TicketUI';
 import { InlineTicketNav } from './NavBar';
-import { Clock, Camera, Loader2, Bookmark as BookmarkIcon, ChevronRight, ExternalLink, FileText } from 'lucide-react';
+import { Clock, Camera, Loader2, Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, ExternalLink, FileText, X } from 'lucide-react';
 import { ArticleLink, describeLink, WebLinkMark } from './ArticleLinks';
 import { ArticleComments } from './ArticleComments';
 import { ManualContact, readManualContact } from './ManualContact';
@@ -246,7 +247,99 @@ const RelatedPosts: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
     );
 };
 
-const GalleryItem: React.FC<{ img: GalleryImage }> = ({ img }) => {
+const GalleryLightbox: React.FC<{
+    images: GalleryImage[];
+    activeIndex: number;
+    onClose: () => void;
+    onChange: (nextIndex: number) => void;
+}> = ({ images, activeIndex, onClose, onChange }) => {
+    const current = images[activeIndex];
+    const parsed = parseCaptionData(current?.caption || '');
+    const fullSrc = optimizeImage(current?.url || '', 1800);
+
+    useEffect(() => {
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') onClose();
+            if (event.key === 'ArrowLeft' && images.length > 1) {
+                onChange((activeIndex - 1 + images.length) % images.length);
+            }
+            if (event.key === 'ArrowRight' && images.length > 1) {
+                onChange((activeIndex + 1) % images.length);
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [activeIndex, images.length, onChange, onClose]);
+
+    if (!current) return null;
+
+    return createPortal(
+        <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="全屏查看摄影作品"
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#111212]/94 p-4 backdrop-blur-sm sm:p-8"
+            onClick={onClose}
+        >
+            <div className="fixed top-4 left-5 right-5 flex items-center justify-between text-paper/75" onClick={(e) => e.stopPropagation()}>
+                <span className="font-mono text-[11px] tracking-[0.2em]">
+                    {String(activeIndex + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
+                </span>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="关闭大图"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-paper transition-colors hover:bg-white/15"
+                >
+                    <X size={18} />
+                </button>
+            </div>
+
+            {images.length > 1 && (
+                <>
+                    <button
+                        type="button"
+                        aria-label="上一张"
+                        onClick={(e) => { e.stopPropagation(); onChange((activeIndex - 1 + images.length) % images.length); }}
+                        className="fixed left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-paper transition-colors hover:bg-white/15 sm:left-6"
+                    >
+                        <ChevronLeft size={20} />
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="下一张"
+                        onClick={(e) => { e.stopPropagation(); onChange((activeIndex + 1) % images.length); }}
+                        className="fixed right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-paper transition-colors hover:bg-white/15 sm:right-6"
+                    >
+                        <ChevronRight size={20} />
+                    </button>
+                </>
+            )}
+
+            <figure className="flex max-h-[82vh] max-w-[92vw] flex-col items-center" onClick={(e) => e.stopPropagation()}>
+                <img
+                    src={fullSrc}
+                    alt={parsed.locationMain || '摄影作品'}
+                    className="max-h-[72vh] max-w-full object-contain shadow-2xl"
+                />
+                <figcaption className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[10px] tracking-wider text-paper/65">
+                    {parsed.locationMain && <span className="font-serif text-xs text-paper/90">{parsed.locationMain}</span>}
+                    {parsed.locationSub && <span>{parsed.locationSub}</span>}
+                    {parsed.device && <span>{parsed.device}</span>}
+                    {parsed.date && <span>{parsed.date}</span>}
+                </figcaption>
+            </figure>
+        </div>,
+        document.body
+    );
+};
+
+const GalleryItem: React.FC<{ img: GalleryImage; onOpen: () => void }> = ({ img, onOpen }) => {
     const [aspectClass, setAspectClass] = useState("aspect-[3/2]");
     const [isLoaded, setIsLoaded] = useState(false);
     const parsed = parseCaptionData(img.caption);
@@ -262,9 +355,14 @@ const GalleryItem: React.FC<{ img: GalleryImage }> = ({ img }) => {
 
     return (
         <figure className="-mx-6 mb-10 w-[calc(100%+3rem)] bg-paper last:mb-0 sm:-mx-8 sm:w-[calc(100%+4rem)]">
-             <div className={`relative w-full overflow-hidden ${aspectClass}`}>
-                <img src={optimizedSrc} alt={parsed.locationMain || '摄影作品'} className={`h-full w-full object-cover transition-opacity duration-700 ${isLoaded ? 'opacity-100' : 'opacity-0'}`} onLoad={handleImageLoad} />
-             </div>
+             <button
+                type="button"
+                onClick={onOpen}
+                aria-label={`放大查看 ${parsed.locationMain || '摄影作品'}`}
+                className={`group relative block w-full cursor-zoom-in overflow-hidden bg-paper-dark ${aspectClass}`}
+             >
+                <img src={optimizedSrc} alt={parsed.locationMain || '摄影作品'} className={`h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.015] ${isLoaded ? 'opacity-100' : 'opacity-0'}`} onLoad={handleImageLoad} />
+             </button>
 
              {/* 影像元数据与页面文字对齐，图片则通栏展示 */}
              <figcaption className="flex items-start justify-between gap-4 bg-white px-6 pb-3 pt-4 sm:px-8">
@@ -398,6 +496,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
   const waitingForIndex = indexLoading && !item;
   const pageId = item?.id || (waitingForIndex ? undefined : routeKey);
   const [contentImages, setContentImages] = useState<GalleryImage[]>([]);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [blogBlocks, setBlogBlocks] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -406,6 +505,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setLightboxIndex(null);
   }, [currentId, type]);
 
   useEffect(() => {
@@ -541,7 +641,15 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                         ) : (
                             <div className="[&>*:first-child]:mt-0">
                                 {blogBlocks.map((block, idx) => <NotionBlock key={idx} block={block} isGallery={!isBlog} isManual={location.pathname.replace(/\/$/, '') === '/aboutme'} />)}
-                                {!isBlog && contentImages.map((img, idx) => <GalleryItem key={idx} img={img} />)}
+                                {!isBlog && contentImages.map((img, idx) => <GalleryItem key={idx} img={img} onOpen={() => setLightboxIndex(idx)} />)}
+                                {!isBlog && lightboxIndex !== null && (
+                                    <GalleryLightbox
+                                        images={contentImages}
+                                        activeIndex={lightboxIndex}
+                                        onClose={() => setLightboxIndex(null)}
+                                        onChange={setLightboxIndex}
+                                    />
+                                )}
                                 {loadFailed && <p role="status" className="my-6 text-sm text-stone-600">内容暂时没加载完整。 <button type="button" className="underline underline-offset-4" onClick={() => setRetryCount(n => n + 1)}>重新加载</button></p>}
                                 {isBlog && blogPost?.id && location.pathname.replace(/\/$/, '') !== '/aboutme' && <ArticleComments key={blogPost.id} articleId={blogPost.id} />}
                                 {isBlog && <RelatedPosts posts={relatedPosts} />}

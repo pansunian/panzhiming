@@ -79,7 +79,7 @@ function WorkTicket({ work, first, expanded }: { work: Work; first: boolean; exp
       </div>
       <div className="min-w-0 px-3 pt-3 sm:px-4 sm:pt-4">
         {work.url
-          ? <a href={work.url} aria-label={`${work.name} · ${work.action}`} className="block overflow-hidden bg-paper-dark">{cover}</a>
+          ? <a href={work.url} target="_blank" rel="noopener noreferrer" aria-label={`${work.name} · ${work.action}`} className="block overflow-hidden bg-paper-dark">{cover}</a>
           : <div className="overflow-hidden bg-paper-dark">{cover}</div>}
         <div className="mt-3 border-t border-dashed border-stone-300/75 pt-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
@@ -88,8 +88,8 @@ function WorkTicket({ work, first, expanded }: { work: Work; first: boolean; exp
           </div>
           <p className="mt-2 mb-2 font-serif text-[13px] leading-relaxed text-stone-600">{work.description}</p>
           <div className="flex flex-wrap items-start gap-x-4 border-t border-stone-300/55">
-            {work.url && <a href={work.url} className={actionStyle}>{work.action}<ArrowUpRight size={12} /></a>}
-            {work.storeUrl && <a href={work.storeUrl} className={actionStyle}>App Store<ArrowUpRight size={12} /></a>}
+            {work.url && <a href={work.url} target="_blank" rel="noopener noreferrer" className={actionStyle}>{work.action}<ArrowUpRight size={12} /></a>}
+            {work.storeUrl && <a href={work.storeUrl} target="_blank" rel="noopener noreferrer" className={actionStyle}>App Store<ArrowUpRight size={12} /></a>}
             {work.example && <Link to={work.example} className={actionStyle}>看案例 →</Link>}
             {work.detail && <details open={expanded || undefined} className="group basis-full">
               <summary className={`${actionStyle} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>看它怎么用<ChevronDown size={13} className="group-open:rotate-180" /></summary>
@@ -138,7 +138,7 @@ export function HomeWorksSection() {
             </div>
           </>;
           return externalUrl
-            ? <a key={work.cover} href={externalUrl} className={cardStyle} aria-label={`${work.name} · ${label}`}>{content}</a>
+            ? <a key={work.cover} href={externalUrl} target="_blank" rel="noopener noreferrer" className={cardStyle} aria-label={`${work.name} · ${label}`}>{content}</a>
             : <Link key={work.cover} to={`/works#${work.cover}`} className={cardStyle} aria-label={`${work.name} · ${label}`}>{content}</Link>;
         })}
       </div>

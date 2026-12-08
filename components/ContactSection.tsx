@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { TicketBase, DashedLine, Notch, BarcodeHorizontal } from './TicketUI';
 import { Send, Check, Loader2, AlertCircle } from 'lucide-react';
 
@@ -95,9 +95,30 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
   );
 }
 
+const QUICK_TOPICS = [
+  { label: '聊聊自制产品', preset: '看到你做的产品，想聊聊使用体验或合作想法：' },
+  { label: '营销方案交流', preset: '手头有个营销项目 / Brief，想向你请教一下思路：' },
+  { label: '约拍或交个朋友', preset: '很喜欢你主页的风格和影像，来打个招呼：' },
+];
+
 export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const [messageText, setMessageText] = useState<string>('');
+  const [activeTopic, setActiveTopic] = useState<string | null>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  const handlePickTopic = (label: string, preset: string) => {
+    setActiveTopic(label);
+    setMessageText(preset);
+    requestAnimationFrame(() => {
+      const el = messageRef.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(preset.length, preset.length);
+      }
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -108,7 +129,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
     const data = {
         name: formData.get('name'),
         email: formData.get('email'),
-        message: formData.get('message')
+        message: messageText
     };
 
     try {
@@ -165,6 +186,27 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
                     </div>
                 ) : (
                     <form className="space-y-8" onSubmit={handleSubmit}>
+                        <div className="flex flex-wrap gap-2 pt-2" role="group" aria-label="快捷留言话题">
+                            {QUICK_TOPICS.map((topic) => {
+                                const isSelected = activeTopic === topic.label;
+                                return (
+                                    <button
+                                        key={topic.label}
+                                        type="button"
+                                        aria-pressed={isSelected}
+                                        onClick={() => handlePickTopic(topic.label, topic.preset)}
+                                        className={`rounded-full border px-3 py-1 font-serif text-xs transition-colors ${
+                                            isSelected
+                                                ? 'border-ink bg-ink text-paper'
+                                                : 'border-stone-300/80 bg-stone-50/60 text-stone-600 hover:border-brand-accent hover:text-ink'
+                                        }`}
+                                    >
+                                        {topic.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
                         <div className="space-y-2">
                             <label className="text-[9px] font-mono uppercase tracking-widest text-stone-400 block">Name / 姓名</label>
                             <input 
@@ -190,9 +232,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
                         <div className="space-y-2">
                             <label className="text-[9px] font-mono uppercase tracking-widest text-stone-400 block">Message / 留言</label>
                             <textarea 
+                                ref={messageRef}
                                 name="message"
                                 required
                                 rows={4}
+                                value={messageText}
+                                onChange={(e) => setMessageText(e.target.value)}
                                 className="w-full bg-stone-50/50 border border-stone-200 focus:border-ink outline-none p-4 font-serif text-base text-ink placeholder-stone-300 resize-none rounded-sm transition-colors mt-2"
                                 placeholder="写下你的想法..."
                             />

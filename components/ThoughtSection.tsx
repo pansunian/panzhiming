@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { NavLink, Thought } from '../types';
 import { BarcodeHorizontal } from './TicketUI';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Printer, RefreshCw, X } from 'lucide-react';
 import { InlineTicketNav } from './NavBar';
 
 interface Props {
@@ -14,6 +14,34 @@ interface Props {
 }
 
 export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl, showPageNav, navLinks }) => {
+  const [selectedTag, setSelectedTag] = useState<string>('ALL');
+  const [printedThought, setPrintedThought] = useState<Thought | null>(null);
+  const [printCount, setPrintCount] = useState(0);
+
+  const tags = useMemo(() => {
+    const all = thoughts.flatMap((t) => t.tags || []).map((tag) => tag.trim()).filter(Boolean);
+    return Array.from(new Set(all));
+  }, [thoughts]);
+
+  const filteredThoughts = useMemo(() => {
+    if (!showPageNav || selectedTag === 'ALL') return thoughts;
+    return thoughts.filter((t) => (t.tags || []).some((tag) => tag.trim() === selectedTag));
+  }, [showPageNav, thoughts, selectedTag]);
+
+  const handlePrintRandom = () => {
+    const pool = filteredThoughts.length > 0 ? filteredThoughts : thoughts;
+    if (!pool.length) return;
+    if (pool.length === 1) {
+      setPrintedThought(pool[0]);
+      setPrintCount((c) => c + 1);
+      return;
+    }
+    const candidates = printedThought ? pool.filter((t) => t.id !== printedThought.id) : pool;
+    const picked = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+    setPrintedThought(picked);
+    setPrintCount((c) => c + 1);
+  };
+
   return (
     <section className="page-enter-soft flex flex-col items-center w-full scroll-mt-12">
       {showPageNav && (
@@ -38,6 +66,42 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
              </Link>
          )}
       </div>
+
+      {showPageNav && tags.length > 1 && (
+        <div className="mb-5 mt-4 flex w-full flex-wrap gap-2 px-2" role="group" aria-label="按标签筛选灵感">
+          <button
+            type="button"
+            aria-pressed={selectedTag === 'ALL'}
+            onClick={() => setSelectedTag('ALL')}
+            className={`rounded-full border px-3 py-1 font-serif text-xs transition-colors ${
+              selectedTag === 'ALL'
+                ? 'border-ink bg-ink text-paper'
+                : 'border-stone-300/80 bg-paper/70 text-stone-600 hover:border-brand-accent hover:text-ink'
+            }`}
+          >
+            全部 ({thoughts.length})
+          </button>
+          {tags.map((tag) => {
+            const active = selectedTag === tag;
+            return (
+              <button
+                key={tag}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelectedTag(tag)}
+                className={`rounded-full border px-3 py-1 font-serif text-xs transition-colors ${
+                  active
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-stone-300/80 bg-paper/70 text-stone-600 hover:border-brand-accent hover:text-ink'
+                }`}
+              >
+                #{tag}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <div className="w-full">
           <div className="bg-paper px-6 py-8">
               <div className="text-center border-b border-dashed border-stone-300 pb-6 mb-6">
@@ -58,9 +122,56 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
                       <span>Store No. 2049</span>
                       <span>{new Date().toDateString()}</span>
                   </div>
+
+                  {thoughts.length > 1 && (
+                    <div className="mt-4 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={handlePrintRandom}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-stone-300/90 bg-stone-50/70 px-3.5 py-1.5 font-serif text-xs text-ink/85 transition-colors hover:border-brand-accent hover:text-brand-accent"
+                      >
+                        <Printer size={12} aria-hidden="true" />
+                        <span>{printedThought ? '再印一张今日灵感' : '随机印一张今日灵感'}</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {printedThought && (
+                    <div
+                      key={`${printedThought.id}-${printCount}`}
+                      className="page-enter-soft mt-4 border border-dashed border-stone-300 bg-[#fbfbf9] px-4 py-3.5 text-left"
+                    >
+                      <div className="mb-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-widest text-stone-400">
+                        <span>DAILY RECEIPT #{String(printCount).padStart(2, '0')}</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handlePrintRandom}
+                            aria-label="换一张灵感"
+                            className="inline-flex items-center gap-1 text-stone-400 hover:text-brand-accent"
+                          >
+                            <RefreshCw size={10} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPrintedThought(null)}
+                            aria-label="收起小票"
+                            className="text-stone-400 hover:text-ink"
+                          >
+                            <X size={11} />
+                          </button>
+                        </div>
+                      </div>
+                      <p className="font-serif text-[14px] leading-7 text-ink text-justify">{printedThought.content}</p>
+                      <div className="mt-2 flex items-center justify-between text-[9px] font-mono text-stone-400">
+                        <span>{printedThought.date}</span>
+                        <span>{printedThought.tags.map((tag) => `#${tag}`).join(' ')}</span>
+                      </div>
+                    </div>
+                  )}
               </div>
               <div className="space-y-8">
-                  {thoughts.map((thought, index) => (
+                  {filteredThoughts.map((thought, index) => (
                       <div key={thought.id} className="motion-card group">
                           <div className="flex justify-between items-baseline mb-2">
                               <span className="text-[10px] text-stone-300 font-[system-ui,sans-serif] tracking-widest">{String(index + 1).padStart(3, '0')}</span>
@@ -76,12 +187,22 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, showViewAll, logoUrl
               <div className="border-t border-dashed border-stone-300 mt-8 pt-6 text-center">
                   <div className="flex justify-between font-bold mb-6 font-mono text-xs border-b border-stone-100 pb-4">
                       <span>TOTAL ITEMS</span>
-                      <span>{thoughts.length}</span>
+                      <span>{filteredThoughts.length}</span>
                   </div>
                   <BarcodeHorizontal className="w-full h-10 justify-center opacity-40 mb-2" />
-                  <Link to="/thoughts" className="inline-flex font-serif text-[10px] text-stone-400 mt-2 hover:text-ink transition-colors">
-                    &gt; 阅读全部灵感 &lt;
-                  </Link>
+                  {showViewAll && (
+                    <div>
+                      <Link to="/thoughts" className="inline-flex font-serif text-[10px] text-stone-400 mt-2 hover:text-ink transition-colors">
+                        &gt; 阅读全部灵感 &lt;
+                      </Link>
+                    </div>
+                  )}
+                  <p className="mt-4 pt-3 border-t border-dashed border-stone-200/80 font-serif text-[11px] text-stone-500">
+                    喜欢这种小票感？我把它做成了一个 iPhone App{' '}
+                    <Link to="/works#wenan" className="text-brand-accent hover:underline">
+                      「闻案」→
+                    </Link>
+                  </p>
               </div>
           </div>
       </div>

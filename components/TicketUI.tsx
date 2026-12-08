@@ -16,26 +16,30 @@ export const TicketBase: React.FC<{ children: React.ReactNode; className?: strin
   return <div className={`${color} text-ink relative ${className}`}>{children}</div>;
 };
 
+const HORIZONTAL_BARS = [1,0,1,1,0,1,0,0,1,1,0,0,1,0,1,1,1,0,1,0,0,1,0,1,1,0,1,0,1,0];
+const VERTICAL_BARS = [1,0,0,1,1,0,1,0,0,1,0,1,1,0,1];
+const SMALL_BARS = [1,0,1,1,0,0,1,0,1,0,1,1,0,1,0,0,1,1,0,1];
+
 export const BarcodeHorizontal = ({ className = "" }: { className?: string }) => (
     <div className={`flex justify-center gap-[3px] h-8 ${className}`}>
-        {[...Array(30)].map((_, i) => (
-            <div key={i} className={`bg-ink h-full ${Math.random() > 0.5 ? 'w-[3px]' : 'w-[1px]'}`} />
+        {HORIZONTAL_BARS.map((wide, i) => (
+            <div key={i} className={`bg-ink h-full ${wide ? 'w-[3px]' : 'w-[1px]'}`} />
         ))}
     </div>
 );
 
 export const BarcodeVertical = ({ className = "" }: { className?: string }) => (
     <div className={`flex flex-col gap-[2px] w-full h-full opacity-70 ${className}`}>
-        {[...Array(15)].map((_, i) => (
-            <div key={i} className={`bg-ink w-full ${Math.random() > 0.6 ? 'h-2' : 'h-[2px]'}`} />
+        {VERTICAL_BARS.map((tall, i) => (
+            <div key={i} className={`bg-ink w-full ${tall ? 'h-2' : 'h-[2px]'}`} />
         ))}
     </div>
 );
 
 export const BarcodeSmall = ({ className = "" }: { className?: string }) => (
     <div className={`flex justify-between w-full overflow-hidden ${className}`}>
-        {[...Array(20)].map((_, i) => (
-            <div key={i} className={`bg-ink h-full ${Math.random() > 0.5 ? 'w-[2px]' : 'w-[1px]'}`} />
+        {SMALL_BARS.map((wide, i) => (
+            <div key={i} className={`bg-ink h-full ${wide ? 'w-[2px]' : 'w-[1px]'}`} />
         ))}
     </div>
 );

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BlogPost, NavLink } from '../types';
 import { DashedLine, Notch } from './TicketUI';
@@ -74,6 +74,18 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
 };
 
 export const BlogSection: React.FC<Props> = ({ posts, showViewAll, title = "文章", logoUrl, showPageNav, navLinks, isHome = false }) => {
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+
+  const categories = useMemo(() => {
+    const list = Array.from(new Set(posts.map((post) => post.category?.trim()).filter(Boolean) as string[]));
+    return list;
+  }, [posts]);
+
+  const filteredPosts = useMemo(() => {
+    if (isHome || selectedCategory === 'ALL') return posts;
+    return posts.filter((post) => post.category?.trim() === selectedCategory);
+  }, [isHome, posts, selectedCategory]);
+
   return (
     <section className="page-enter-soft scroll-mt-12 w-full">
       {showPageNav && (
@@ -87,7 +99,7 @@ export const BlogSection: React.FC<Props> = ({ posts, showViewAll, title = "文�
           </div>
         </div>
       )}
-      <div className="flex items-end justify-between mb-8 px-2">
+      <div className="flex items-end justify-between mb-6 px-2">
          <div className="flex items-end gap-3">
              <h2 className="font-serif text-[1.35rem] font-medium leading-tight text-ink">{title}</h2>
              <span className="font-mono text-xs text-stone-500 mb-1">/ BLOG</span>
@@ -98,8 +110,44 @@ export const BlogSection: React.FC<Props> = ({ posts, showViewAll, title = "文�
              </Link>
          )}
       </div>
+
+      {!isHome && categories.length > 1 && (
+        <div className="mb-6 flex flex-wrap gap-2 px-2" role="group" aria-label="按分类筛选文章">
+          <button
+            type="button"
+            aria-pressed={selectedCategory === 'ALL'}
+            onClick={() => setSelectedCategory('ALL')}
+            className={`rounded-full border px-3 py-1 font-serif text-xs transition-colors ${
+              selectedCategory === 'ALL'
+                ? 'border-ink bg-ink text-paper'
+                : 'border-stone-300/80 bg-paper/70 text-stone-600 hover:border-brand-accent hover:text-ink'
+            }`}
+          >
+            全部 ({posts.length})
+          </button>
+          {categories.map((category) => {
+            const active = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelectedCategory(category)}
+                className={`rounded-full border px-3 py-1 font-serif text-xs transition-colors ${
+                  active
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-stone-300/80 bg-paper/70 text-stone-600 hover:border-brand-accent hover:text-ink'
+                }`}
+              >
+                #{category}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <div className="flex flex-col gap-6 w-full">
-        {posts.map((post, index) => <BlogCard key={post.id} post={post} index={index} isHome={isHome} />)}
+        {filteredPosts.map((post, index) => <BlogCard key={post.id} post={post} index={index} isHome={isHome} />)}
       </div>
     </section>
   );
