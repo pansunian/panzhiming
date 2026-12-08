@@ -27,12 +27,12 @@ const SCENES: { key: SceneKey; label: string }[] = [
 const hardware: Product[] = [
   { name: 'MacBook Pro', image: 'macbook', note: '带出门改方案。', scenes: ['plan', 'build'] },
   { name: 'Mac mini', image: 'mini-full', note: '留在桌上跑代码。', scenes: ['build'] },
-  { name: 'iPhone 16 Pro', image: 'iphone', note: '路上碰见啥就拍啥。', scenes: ['shoot'] },
-  { name: 'Apple Watch Ultra 4', image: 'watch', note: '抬腕瞄一眼消息。', scenes: ['plan', 'shoot'] },
+  { name: 'iPhone 16 Pro', image: 'iphone16pro-single', note: '路上碰见啥就拍啥。', scenes: ['shoot'] },
+  { name: 'Watch Ultra 4', image: 'watch-ultra4-umber', note: '抬腕瞄一眼消息。', scenes: ['plan', 'shoot'] },
   { name: '妙控键盘', image: 'keyboard', note: '稿子就靠它慢慢敲。', scenes: ['plan', 'build'] },
   { name: '妙控板', image: 'trackpad', note: '两指一捏，放大看图。', scenes: ['plan', 'build'] },
   { name: 'Sony α7C II', image: 'sony', note: '出门扫街就带它。', scenes: ['shoot'], to: '/gallery', linkLabel: '看影像辑' },
-  { name: 'DJI Osmo Pocket 4', image: 'pocket', note: '边走边拍点视频。', scenes: ['shoot'] },
+  { name: 'Pocket 4', image: 'pocket', note: '边走边拍点视频。', scenes: ['shoot'] },
   { name: 'DJI Mic', image: 'dji-mic-kit', note: '夹在领口，录两句。', scenes: ['shoot'] },
   { name: '得到 AI 录音卡', image: 'dedao-recorder', note: '录下会议，回头理重点。', scenes: ['plan'] },
 ];
@@ -40,7 +40,7 @@ const hardware: Product[] = [
 const software: Product[] = [
   { name: 'Keynote', image: 'apps/keynote', note: '做方案，排案例。', scenes: ['plan'], to: '/works', linkLabel: '看相关作品' },
   { name: 'Notion', image: 'apps/notion', note: '本站的文章都在这儿写。', scenes: ['plan'], to: '/blog', linkLabel: '读先见档案' },
-  { name: 'ChatGPT', image: 'apps/chatgpt', note: '没想明白，找它聊聊。', scenes: ['plan', 'build'] },
+  { name: 'ChatGPT', image: 'apps/chatgpt', note: '我的主力AIAgent。', scenes: ['plan', 'build'] },
   { name: 'Gemini', image: 'apps/gemini', note: '丢份方案，让它挑挑刺。', scenes: ['plan'] },
   { name: 'Claude', image: 'apps/claude', note: '稿子写完，让它读读。', scenes: ['plan', 'build'] },
   { name: 'Typeless', image: 'typeless-full', note: '懒得打字，就用嘴写。', scenes: ['plan'] },
