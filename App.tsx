@@ -138,7 +138,9 @@ const App: React.FC = () => {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [aboutPage, setAboutPage] = useState<BlogPost | null>(null);
   const hasUsableDataRef = useRef(false);
-  const featuredGallery = photoGroups.length > 0 ? photoGroups.filter(g => g.featured).slice(0, 2) : [];
+  const homeGallery = photoGroups.filter(group => group.featured)
+    .concat(photoGroups.filter(group => !group.featured))
+    .slice(0, 4);
 
   const applyPortfolioData = (data: any) => {
     if (data.profile) setProfile(normalizeProfile(data.profile));
@@ -274,7 +276,7 @@ const App: React.FC = () => {
     <Routes>
       <Route path="/" element={
         <MainLayout isDemoMode={isDemoMode && !publishedHome} isHome>
-          <HomeFloatingNav navLinks={(publishedHome?.profile ?? profile).navLinks} hasGallery={featuredGallery.length > 0} />
+          <HomeFloatingNav navLinks={(publishedHome?.profile ?? profile).navLinks} hasGallery={homeGallery.length > 0} />
           <ProfileSection profile={publishedHome?.profile ?? profile} />
           <div className="flex flex-col gap-10">
             <div id="home-works" className="scroll-mt-16">
@@ -290,9 +292,9 @@ const App: React.FC = () => {
                 showViewAll={(publishedHome?.thoughts ?? thoughts).length > 0}
               />
             </div>
-            {featuredGallery.length > 0 && (
+            {homeGallery.length > 0 && (
               <div id="home-gallery" className="mt-2 scroll-mt-16">
-                <GalleryDiarySection title="纪实摄影" groups={featuredGallery} onViewAll={photoGroups.length > 0} />
+                <GalleryDiarySection title="纪实摄影" groups={homeGallery} onViewAll={photoGroups.length > 0} />
               </div>
             )}
             <div className="mt-4 scroll-mt-16">
