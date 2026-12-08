@@ -62,12 +62,12 @@
   mix-blend-mode: multiply;
 }
 .uses-hardware img {
-  width: 82%;
-  height: 85%;
+  width: 70%;
+  height: 72%;
   min-height: 0;
 }
 .uses-software img {
-  width: clamp(74px, 23vw, 94px);
+  width: clamp(66px, 20vw, 80px);
   aspect-ratio: 1;
 }
 .uses-caption {

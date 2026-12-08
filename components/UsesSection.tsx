@@ -4,29 +4,30 @@ import { InlineTicketNav } from './NavBar';
 import { Notch } from './TicketUI';
 import './UsesSection.css';
 
-type Product = { name: string; image: string; note?: string };
+type Product = { name: string; image: string; note: string };
 
 const hardware: Product[] = [
-  { name: 'MacBook Pro', image: 'macbook' },
-  { name: 'Mac mini', image: 'mini-full' },
-  { name: 'iPhone 16 Pro', image: 'iphone' },
-  { name: 'Apple Watch Ultra 4', image: 'watch' },
-  { name: '妙控键盘', image: 'keyboard' },
-  { name: '妙控板', image: 'trackpad' },
-  { name: 'Sony α7C II', image: 'sony' },
-  { name: 'DJI Osmo Pocket 4', image: 'pocket' },
-  { name: 'DJI Mic 2', image: 'mic' },
+  { name: 'MacBook Pro', image: 'macbook', note: '带出门改方案。' },
+  { name: 'Mac mini', image: 'mini-full', note: '留在桌上跑代码。' },
+  { name: 'iPhone 16 Pro', image: 'iphone', note: '路上碰见啥就拍啥。' },
+  { name: 'Apple Watch Ultra 4', image: 'watch', note: '抬腕瞄一眼消息。' },
+  { name: '妙控键盘', image: 'keyboard', note: '稿子就靠它慢慢敲。' },
+  { name: '妙控板', image: 'trackpad', note: '两指一捏，放大看图。' },
+  { name: 'Sony α7C II', image: 'sony', note: '出门扫街就带它。' },
+  { name: 'DJI Osmo Pocket 4', image: 'pocket', note: '边走边拍点视频。' },
+  { name: 'DJI Mic 2', image: 'mic2-transmitter', note: '夹在领口，录两句。' },
+  { name: '得到 AI 录音卡', image: 'dedao-recorder', note: '录下会议，回头理重点。' },
 ];
 
 const software: Product[] = [
-  { name: 'Keynote', image: 'keynote', note: '做方案，排案例。' },
-  { name: 'Notion', image: 'notion', note: '这个网站的文章就在这儿写。' },
-  { name: 'ChatGPT', image: 'chatgpt' },
-  { name: 'Gemini', image: 'gemini' },
-  { name: 'Claude', image: 'claude' },
-  { name: 'Typeless', image: 'typeless-full' },
-  { name: 'Xcode', image: 'xcode' },
-  { name: 'UU远程', image: 'uuremote' },
+  { name: 'Keynote', image: 'apps/keynote', note: '做方案，排案例。' },
+  { name: 'Notion', image: 'apps/notion', note: '本站的文章都在这儿写。' },
+  { name: 'ChatGPT', image: 'apps/chatgpt', note: '没想明白，找它聊聊。' },
+  { name: 'Gemini', image: 'apps/gemini', note: '丢份方案，让它挑挑刺。' },
+  { name: 'Claude', image: 'apps/claude', note: '稿子写完，让它读读。' },
+  { name: 'Typeless', image: 'typeless-full', note: '懒得打字，就用嘴写。' },
+  { name: 'Xcode', image: 'apps/xcode', note: '把写好的 App 跑一遍。' },
+  { name: 'UU远程', image: 'apps/uuremote', note: '人在外面，连回 Mac。' },
 ];
 
 export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?: NavLink[] }) {
@@ -57,7 +58,7 @@ export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?
                 </div>
                 <div className="uses-caption">
                   <span className="font-serif">{name}</span>
-                  {note && <p>{note}</p>}
+                  <p>{note}</p>
                 </div>
               </li>
             ))}
