@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
+import './GallerySection.css';
 import { Link } from 'react-router-dom';
 import { NavLink, PhotoGroup } from '../types';
 import { ArrowRight, MapPin } from 'lucide-react';
-import { optimizeImage } from '../utils/imageOptimizer';
 import { InlineTicketNav } from './NavBar';
 import { getGalleryPath } from '../utils/routes';
 
@@ -15,83 +15,54 @@ interface Props {
   navLinks?: NavLink[];
 }
 
-const formatDiaryDate = (date?: string) => {
-    if (!date) return { day: '--', meta: '日期未知' };
+const editions = new Map([
+  ['100个高速收费站', 'toll'],
+  ['到此一游', 'travel'],
+  ['有人放烟花', 'fireworks'],
+  ['瞬间', 'instant'],
+]);
 
-    const parsed = new Date(date.replace(/\./g, '-'));
-    if (Number.isNaN(parsed.getTime())) {
-        const parts = date.match(/(\d{1,2})$/);
-        return { day: parts?.[1] || '--', meta: date };
-    }
+function GalleryDiaryCard({ group, index }: { group: PhotoGroup; index: number }) {
+  const edition = editions.get(group.title);
+  const roll = group.ticketNumber?.match(/^P-(\d+)$/i);
+  const number = String(roll ? Number(roll[1]) : index + 1).padStart(2, '0');
+  const date = group.date?.replace(/\./g, '-');
+  const parsed = new Date(date);
+  const weekday = Number.isNaN(parsed.getTime()) ? '' : ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][parsed.getUTCDay()];
 
-    const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][parsed.getDay()];
-    return {
-        day: String(parsed.getDate()).padStart(2, '0'),
-        meta: `${parsed.getMonth() + 1}月 / ${week}`
-    };
-};
+  return (
+    <Link to={getGalleryPath(group)} className="film-card" data-edition={edition} aria-label={group.title}>
+      <div className="film-stage">
+        <div className="film-can" aria-hidden="true">
+          <span className="film-lid" /><span className="film-spindle" />
+          <span className="film-base" /><span className="film-gate" />
+        </div>
+        <div className="film-label">
+          <span className="film-number">ROLL {number}</span>
+          <h3 className={edition ? 'film-lettering' : 'film-plain-title'}>
+            <span className={edition ? 'sr-only' : undefined}>{group.title}</span>
+          </h3>
+          <span className="film-count">{group.count} SHOTS</span>
+        </div>
+        <div className="film-strip" aria-hidden="true">
+          <span className="film-index">{number}</span>
+          <div className="film-frame">
+            {group.coverUrl && <img src={group.coverUrl} alt="" loading="lazy" decoding="async" />}
+          </div>
+        </div>
+      </div>
+      <p className="film-note">{group.description || `${group.count} 张影像，记录一个现场。`}</p>
+      <div className="film-footer">
+        <div className="film-place">
+          {group.location && <><MapPin size={12} aria-hidden="true" /><span>{group.location.replace(/\+/g, '、')}</span></>}
+        </div>
+        {date && <time dateTime={weekday ? date : undefined}>{date.replace(/-/g, '.')}<small>{weekday}</small></time>}
+      </div>
+    </Link>
+  );
+}
 
-const GalleryDiaryCard: React.FC<{ group: PhotoGroup; index: number }> = ({ group, index }) => {
-    const [isLoaded, setIsLoaded] = useState(false);
-    const optimizedCover = optimizeImage(group.coverUrl, 720);
-    const date = formatDiaryDate(group.date);
-
-    return (
-        <Link
-            to={getGalleryPath(group)}
-            className="motion-card group block bg-paper"
-        >
-            <div className="grid grid-cols-[76px_minmax(0,1fr)] sm:grid-cols-[84px_minmax(0,1fr)]">
-                <div className="relative border-r border-dashed border-stone-200/80 px-3 pt-5">
-                    <div className="font-mono text-[2rem] leading-none tracking-[-0.04em] text-ink">
-                        {date.day}
-                    </div>
-                    <div className="mt-1 whitespace-nowrap font-mono text-[7px] leading-tight tracking-[0.04em] text-stone-400 sm:text-[8px]">
-                        {date.meta}
-                    </div>
-                    <div className="absolute left-1/2 top-[42%] h-3 w-3 -translate-x-1/2 rounded-full border border-stone-200 bg-bg" />
-                    <div className="absolute left-1/2 top-[57%] h-3 w-3 -translate-x-1/2 rounded-full border border-stone-200 bg-bg" />
-                </div>
-
-                <div className="min-w-0 px-4 py-4">
-                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-paper-dark">
-                        <img
-                            src={optimizedCover}
-                            alt={group.title}
-                            loading="lazy"
-                            decoding="async"
-                            onLoad={() => setIsLoaded(true)}
-                            className={`motion-card-media h-full w-full object-cover ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
-                        />
-                        <div className="absolute right-2 top-2 rounded-full border border-paper/60 bg-paper/65 px-1.5 py-0.5 font-mono text-[8px] tracking-widest text-stone-500">
-                            {String(index + 1).padStart(2, '0')}
-                        </div>
-                    </div>
-
-                    <div className="mt-3 border-t border-dashed border-stone-200/80 pt-3">
-                        <h3 className="font-serif text-[1rem] font-medium leading-snug text-ink transition-colors group-hover:text-brand-accent line-clamp-2">
-                            {group.title}
-                        </h3>
-                        <p className="mt-2 w-full line-clamp-2 font-serif text-xs leading-relaxed text-stone-500">
-                            {group.description || `${group.count} 张影像，记录一个现场。`}
-                        </p>
-                        <div className="mt-3 flex items-center justify-between gap-3 border-t border-stone-100/80 pt-2">
-                            <div className="shrink-0 font-mono text-[8px] tracking-widest text-stone-400">
-                                {group.count} SHOTS
-                            </div>
-                            <div className="flex min-w-0 items-center justify-end gap-1 font-mono text-[8px] tracking-wider text-stone-400">
-                                <MapPin size={9} className="shrink-0" />
-                                <span className="truncate">{group.location}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </Link>
-    );
-};
-
-export const GalleryDiarySection: React.FC<Props> = ({ groups, onViewAll, title = "影像辑", logoUrl, showPageNav, navLinks }) => {
+export const GalleryDiarySection: React.FC<Props> = ({ groups, onViewAll, title = "纪实摄影", logoUrl, showPageNav, navLinks }) => {
   if (!groups.length) return null;
 
   return (
@@ -112,15 +83,16 @@ export const GalleryDiarySection: React.FC<Props> = ({ groups, onViewAll, title 
             <h2 className="font-serif text-[1.35rem] font-medium leading-tight text-ink">{title}</h2>
             <span className="font-mono text-xs text-stone-500 mb-1">/ GALLERY</span>
          </div>
-         {onViewAll && (
-             <Link to="/gallery" className="inline-flex items-center gap-1 font-mono text-[10px] text-stone-400 hover:text-ink transition-colors pb-1">
-                 更多相册 <ArrowRight size={10} />
-             </Link>
-         )}
+         <span className="font-mono text-[10px] tracking-wider text-stone-500">{onViewAll && '精选 '}{String(groups.length).padStart(2, '0')} 卷</span>
       </div>
-      <div className="flex flex-col gap-6 w-full">
+      <div className="flex flex-col gap-5 w-full">
         {groups.map((group, idx) => <GalleryDiaryCard key={group.id} group={group} index={idx} />)}
       </div>
+      {onViewAll && (
+        <Link to="/gallery" className="mx-auto mt-5 flex w-fit items-center gap-1 text-sm text-stone-600 hover:text-ink">
+          查看全部相册 <ArrowRight size={14} />
+        </Link>
+      )}
     </section>
   );
 };
