@@ -18,7 +18,7 @@ interface HomeFloatingNavProps {
 export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ navLinks, hasGallery = true }) => {
   const [visible, setVisible] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [rulerExpanded, setRulerExpanded] = useState(false);
   const [activeId, setActiveId] = useState<string>('home-works');
   const menuId = useId();
   const navRef = useRef<HTMLDivElement>(null);
@@ -85,8 +85,6 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ navLinks, hasG
     }
   };
 
-  const activeSection = sections.find((s) => s.id === activeId) || sections[0];
-
   return (
     <>
       {/* 仅手机端保留：与画布同色的贴顶轻雾眉栏 */}
@@ -98,7 +96,7 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ navLinks, hasG
             : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
-        <div className="w-full border-b border-dashed border-stone-400/35 bg-[#e3e4e2]/82 backdrop-blur-md">
+        <div className="w-full border-b border-dashed border-stone-400/35 bg-bg/82 backdrop-blur-md">
           <div className="mx-auto flex max-w-[420px] items-center justify-between px-4 py-2">
             <button
               type="button"
@@ -150,7 +148,7 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ navLinks, hasG
             <nav
               id={menuId}
               aria-label="快速导航"
-              className="menu-paper-enter mt-2 ml-auto w-44 border border-stone-200/80 bg-paper shadow-[0_10px_24px_rgba(36,33,29,0.10)]"
+              className="menu-paper-enter mt-2 ml-auto w-44 border border-stone-200/80 bg-paper shadow-[0_10px_24px_rgba(36,33,29,0.12)]"
             >
               <div className="flex flex-col">
                 {links.map((link) => {
@@ -198,118 +196,103 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ navLinks, hasG
         )}
       </div>
 
-      {/* 电脑端：藏于屏幕最右侧边缘的探索式档案书签，鼠标靠近时平滑滑出 */}
+      {/* 电脑端：无色块、建筑感极细游标刻度尺，平时静浮最右侧边缘，鼠标靠近后向左优雅舒展 */}
       <aside
         aria-label="首页目录"
-        onMouseEnter={() => setDrawerOpen(true)}
-        onMouseLeave={() => setDrawerOpen(false)}
-        onFocus={() => setDrawerOpen(true)}
+        onMouseEnter={() => setRulerExpanded(true)}
+        onMouseLeave={() => setRulerExpanded(false)}
+        onFocus={() => setRulerExpanded(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
-            setDrawerOpen(false);
+            setRulerExpanded(false);
           }
         }}
-        className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 items-center md:flex"
+        className="fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end py-4 pl-6 pr-2 md:flex lg:right-5"
       >
-        <div
-          className={`flex items-stretch transition-transform duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] ${
-            drawerOpen ? 'translate-x-0' : 'translate-x-[calc(100%-26px)]'
-          }`}
-        >
-          {/* 露出屏幕边缘的极轻书签拉耳 */}
-          <button
-            type="button"
-            aria-label={drawerOpen ? '收起右侧目录' : '展开右侧目录'}
-            aria-expanded={drawerOpen}
-            onClick={() => setDrawerOpen((prev) => !prev)}
-            className="flex w-[26px] shrink-0 flex-col items-center justify-center gap-2.5 rounded-l-sm border border-r-0 border-stone-300/75 bg-paper/92 py-4 text-stone-400 shadow-[-4px_0_14px_rgba(17,18,18,0.05)] transition-colors hover:text-ink"
-          >
-            <span className="font-mono text-[8px] tracking-[0.2em] [writing-mode:vertical-rl]">
-              {activeSection?.no || '01'}
-            </span>
-            <span className="flex flex-col gap-1.5" aria-hidden="true">
-              {sections.map((section) => {
-                const isActive = activeId === section.id;
-                return (
+        <ul className="flex flex-col items-end">
+          {sections.map((section, idx) => {
+            const isActive = activeId === section.id;
+            return (
+              <li key={section.id} className="flex flex-col items-end">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection(section.id)}
+                  className="group/tick flex items-center gap-2.5 py-1.5 text-right focus-visible:outline-none"
+                >
+                  {/* 平时隐藏、探索展开时轻柔浮现的中文标题 */}
                   <span
-                    key={section.id}
-                    className={`block rounded-full transition-all duration-300 ${
+                    style={{ transitionDelay: rulerExpanded ? `${idx * 25}ms` : '0ms' }}
+                    className={`font-serif text-[12px] tracking-wide transition-all duration-300 ${
+                      rulerExpanded
+                        ? 'translate-x-0 opacity-100'
+                        : 'pointer-events-none translate-x-2 opacity-0'
+                    } ${
                       isActive
-                        ? 'h-3 w-1 bg-brand-accent'
-                        : 'h-1 w-1 bg-stone-400/50'
+                        ? 'font-medium text-ink'
+                        : 'text-stone-500 group-hover/tick:text-ink'
+                    }`}
+                  >
+                    {section.label}
+                  </span>
+
+                  {/* 编号：当前项始终微弱可见，展开时全部显现 */}
+                  <span
+                    className={`font-mono text-[9px] tracking-[0.14em] transition-all duration-300 ${
+                      isActive
+                        ? 'font-bold text-brand-accent opacity-100'
+                        : rulerExpanded
+                          ? 'text-stone-400 opacity-85 group-hover/tick:text-ink'
+                          : 'opacity-0'
+                    }`}
+                  >
+                    {section.no}
+                  </span>
+
+                  {/* 游标刻度短线（零色块，悬停/激活时精准伸长） */}
+                  <span
+                    aria-hidden="true"
+                    className={`block transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] ${
+                      isActive
+                        ? 'h-[1.5px] w-6 bg-brand-accent'
+                        : 'h-[1px] w-2.5 bg-stone-400/65 group-hover/tick:w-5 group-hover/tick:bg-ink'
                     }`}
                   />
-                );
-              })}
-            </span>
-          </button>
+                </button>
 
-          {/* 滑出展开的纸质目录存根 */}
-          <div className="w-[128px] border-y border-l border-dashed border-stone-300/85 bg-paper px-3.5 py-4 shadow-[-10px_8px_24px_rgba(17,18,18,0.08)]">
-            <div className="mb-3 flex items-center justify-between border-b border-dashed border-stone-300/70 pb-2">
-              <span className="font-mono text-[8px] uppercase tracking-[0.22em] text-stone-400">
-                Index
-              </span>
-              <span className="font-mono text-[8px] tracking-widest text-brand-accent">
-                {activeSection?.no} / 0{sections.length}
-              </span>
-            </div>
+                {/* 两个主刻度之间的精细毫米微刻度 */}
+                {idx < sections.length - 1 && (
+                  <div className="flex flex-col items-end gap-1.5 py-0.5 pr-0" aria-hidden="true">
+                    <span className="block h-[1px] w-1 bg-stone-400/35" />
+                    <span className="block h-[1px] w-1.5 bg-stone-400/30" />
+                    <span className="block h-[1px] w-1 bg-stone-400/35" />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
 
-            <ul className="flex flex-col gap-1.5">
-              {sections.map((section) => {
-                const isActive = activeId === section.id;
-                return (
-                  <li key={section.id}>
-                    <button
-                      type="button"
-                      onClick={() => scrollToSection(section.id)}
-                      className={`group flex w-full items-baseline justify-between rounded-sm px-1.5 py-1 text-left transition-colors ${
-                        isActive
-                          ? 'bg-white text-ink'
-                          : 'text-stone-500 hover:bg-white/60 hover:text-ink'
-                      }`}
-                    >
-                      <span className={`font-serif text-[12px] ${isActive ? 'font-medium text-ink' : ''}`}>
-                        {section.label}
-                      </span>
-                      <span
-                        className={`font-mono text-[9px] tracking-wider ${
-                          isActive ? 'font-bold text-brand-accent' : 'text-stone-400/80'
-                        }`}
-                      >
-                        {section.no}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <div className="mt-3 flex flex-col gap-1 border-t border-dashed border-stone-300/70 pt-2.5">
-              <Link
-                to="/uses"
-                className="flex items-center justify-between px-1.5 py-0.5 font-serif text-[11px] text-stone-500 transition-colors hover:text-brand-accent"
-              >
-                <span>在用</span>
-                <span className="font-mono text-[8px] uppercase tracking-wider text-stone-400">Uses</span>
-              </Link>
-              <Link
-                to="/aboutme"
-                className="flex items-center justify-between px-1.5 py-0.5 font-serif text-[11px] text-stone-500 transition-colors hover:text-brand-accent"
-              >
-                <span>说明书</span>
-                <span className="font-mono text-[8px] uppercase tracking-wider text-stone-400">Bio</span>
-              </Link>
-              <button
-                type="button"
-                onClick={scrollToTop}
-                className="mt-1 inline-flex items-center justify-between px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-stone-400 transition-colors hover:text-ink"
-              >
-                <span>Top</span>
-                <ArrowUp size={10} />
-              </button>
-            </div>
+        {/* 展开时在刻度尺下方浮现的轻量跨页快捷入口 */}
+        <div
+          className={`mt-3 flex flex-col items-end gap-1.5 border-t border-dashed border-stone-400/40 pt-2.5 transition-all duration-300 ${
+            rulerExpanded
+              ? 'translate-y-0 opacity-100'
+              : 'pointer-events-none translate-y-1 opacity-0'
+          }`}
+        >
+          <div className="flex items-center gap-2 font-serif text-[11px] text-stone-500">
+            <Link to="/uses" className="transition-colors hover:text-brand-accent">在用</Link>
+            <span className="opacity-35">·</span>
+            <Link to="/aboutme" className="transition-colors hover:text-brand-accent">说明书</Link>
           </div>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.18em] text-stone-400 transition-colors hover:text-ink"
+          >
+            <span>Top</span>
+            <ArrowUp size={9} />
+          </button>
         </div>
       </aside>
     </>

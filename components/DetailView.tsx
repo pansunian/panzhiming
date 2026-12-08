@@ -332,28 +332,26 @@ const GalleryLightbox: React.FC<{
                 </>
             )}
 
-            <figure className="flex max-h-[86vh] w-full max-w-[min(92vw,860px)] flex-col items-center" onClick={(e) => e.stopPropagation()}>
-                <div className="inline-flex max-w-full flex-col overflow-hidden bg-white shadow-2xl">
-                    <div className="flex items-center justify-center bg-[#181919]">
-                        <img
-                            src={fullSrc}
-                            alt={parsed.locationMain || '摄影作品'}
-                            className="max-h-[72vh] w-auto max-w-full object-contain"
-                        />
-                    </div>
-                    <figcaption className="flex items-start justify-between gap-6 bg-white px-5 pb-3.5 pt-4 text-ink sm:px-7">
+            <figure className="flex max-h-[86vh] max-w-[92vw] flex-col items-center" onClick={(e) => e.stopPropagation()}>
+                <div className="inline-flex w-fit max-w-full flex-col overflow-hidden bg-white">
+                    <img
+                        src={fullSrc}
+                        alt={parsed.locationMain || '摄影作品'}
+                        className="block max-h-[72vh] w-auto max-w-full object-contain"
+                    />
+                    <figcaption className="flex items-start justify-between gap-6 bg-white px-5 pb-3.5 pt-4 text-[#111212] sm:px-7">
                         <div className="flex flex-col text-left">
-                            <span className="font-sans font-normal text-[11px] text-ink uppercase tracking-tight leading-none">{parsed.device || 'Digital Camera'}</span>
-                            <span className="font-sans text-[10px] text-stone-400 mt-1">{parsed.date || 'Unknown Date'}</span>
+                            <span className="font-sans font-normal text-[11px] text-[#111212] uppercase tracking-tight leading-none">{parsed.device || 'Digital Camera'}</span>
+                            <span className="font-sans text-[10px] text-[#90948f] mt-1">{parsed.date || 'Unknown Date'}</span>
                         </div>
                         <div className="flex items-center gap-4">
                             <div className="flex items-center h-4">
                                 <BrandLabel deviceString={parsed.device || 'Digital'} />
                             </div>
-                            <div className="w-[1px] h-6 bg-stone-200"></div>
+                            <div className="w-[1px] h-6 bg-[#d1d3cf]"></div>
                             <div className="flex flex-col text-left">
-                                <span className="font-sans font-normal text-[11px] text-ink leading-none">{parsed.locationMain || 'Untitled'}</span>
-                                <span className="font-sans text-[10px] text-stone-400 mt-1 uppercase tracking-wide">
+                                <span className="font-sans font-normal text-[11px] text-[#111212] leading-none">{parsed.locationMain || 'Untitled'}</span>
+                                <span className="font-sans text-[10px] text-[#90948f] mt-1 uppercase tracking-wide">
                                     {parsed.locationSub || 'Global Location'}
                                 </span>
                             </div>

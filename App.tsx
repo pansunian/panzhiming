@@ -9,7 +9,7 @@ import { HomeWorksSection, WorksSection } from './components/WorksSection';
 import { BlogSection } from './components/BlogSection';
 import { ContactSection } from './components/ContactSection';
 import { HomeFloatingNav } from './components/HomeFloatingNav';
-import { FilmModeToggle } from './components/FilmModeToggle';
+import { DeskLampPullCord } from './components/DeskLampPullCord';
 import { DetailView } from './components/DetailView';
 import { Profile, PhotoGroup, Thought, BlogPost } from './types';
 import { Info, AlertCircle } from 'lucide-react';
@@ -163,17 +163,6 @@ const App: React.FC = () => {
   }, [forcePortfolioRefresh]);
 
   useEffect(() => {
-    const isHome = location.pathname === '/' || location.pathname === '';
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (isHome) {
-        document.body.style.backgroundColor = '#e3e4e2';
-        document.body.style.backgroundImage = 'var(--noise-url)';
-        if (meta) meta.setAttribute('content', '#e3e4e2');
-    } else {
-        document.body.style.backgroundColor = '#e3e4e2';
-        document.body.style.backgroundImage = 'var(--noise-url)';
-        if (meta) meta.setAttribute('content', '#e3e4e2');
-    }
     const workTicket = location.pathname.replace(/\/$/, '') === '/works' && document.getElementById(location.hash.slice(1));
     if (workTicket) workTicket.scrollIntoView({ block: 'start' });
     else window.scrollTo({ top: 0, behavior: 'instant' });
@@ -281,7 +270,7 @@ const App: React.FC = () => {
 
   return (
     <>
-    <FilmModeToggle />
+    <DeskLampPullCord />
     <Routes>
       <Route path="/" element={
         <MainLayout isDemoMode={isDemoMode && !publishedHome} isHome>
