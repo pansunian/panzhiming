@@ -14,13 +14,10 @@ function readInitialTheme(): 'day' | 'night' {
 
 function applyThemeToDom(next: 'day' | 'night') {
   const root = document.documentElement;
-  const meta = document.querySelector('meta[name="theme-color"]');
   if (next === 'night') {
     root.setAttribute('data-theme', 'night');
-    if (meta) meta.setAttribute('content', '#121314');
   } else {
     root.removeAttribute('data-theme');
-    if (meta) meta.setAttribute('content', '#e3e4e2');
   }
   try {
     localStorage.setItem(STORAGE_KEY, next);
@@ -252,17 +249,17 @@ export const DeskLampPullCord: React.FC = () => {
             height="3"
             rx="1"
             fill="currentColor"
-            className="text-ink/75"
+            className={isNight ? 'text-[#454a4d]' : 'text-[#2f3335]'}
           />
-          {/* 包豪斯半圆灯罩（日夜外观完全一致） */}
+          {/* 包豪斯半圆灯罩（日夜结构与材质完全一致） */}
           <path
             d="M8.5 25.5C8.5 18.6 14.1 13.5 21 13.5C27.9 13.5 33.5 18.6 33.5 25.5H8.5Z"
             fill="currentColor"
             className={`transition-colors duration-300 ${
-              isNight ? 'text-[#2f3335]' : 'text-[#2f3335] group-hover:text-ink'
+              isNight ? 'text-[#363b3e]' : 'text-[#2f3335] group-hover:text-ink'
             }`}
           />
-          {/* 灯罩下沿金属边 */}
+          {/* 灯罩下沿金属边（日夜同结构，白天哑光香槟金、夜晚亮暖金） */}
           <line
             x1="8"
             y1="25.5"
@@ -270,19 +267,17 @@ export const DeskLampPullCord: React.FC = () => {
             y2="25.5"
             stroke="currentColor"
             strokeWidth="1.2"
-            className={isNight ? 'text-[#f3cf95]/75' : 'text-[#2f3335]'}
+            className={isNight ? 'text-[#f3cf95]/80' : 'text-[#c9b48a]'}
           />
-          {/* 小灯泡：日夜同造型，白天为干净乳白配细边以便识别，夜晚亮暖金色 */}
+          {/* 小灯泡（日夜均为实心半圆，无黑线描边，仅切换灭灯哑光与开灯暖金） */}
           <path
             d="M17.5 25.5A3.5 3.5 0 0 0 24.5 25.5Z"
-            fill={isNight ? '#f6d598' : '#faf9f5'}
-            stroke={isNight ? '#f6d598' : '#4a4e4c'}
-            strokeWidth="0.9"
+            fill={isNight ? '#f6d598' : '#d6c297'}
             className="transition-colors duration-300"
           />
         </svg>
 
-        {/* 可拖拽下拉的细拉绳与小拉珠 */}
+        {/* 可拖拽下拉的细拉绳与实心小拉珠（日夜外观统一） */}
         <span
           className="-mt-[9px] flex flex-col items-center"
           style={{
@@ -296,14 +291,14 @@ export const DeskLampPullCord: React.FC = () => {
         >
           <span
             className={`block h-[26px] w-[1.2px] transition-colors ${
-              isNight ? 'bg-[#f3cf95]/70' : 'bg-stone-500/60 group-hover:bg-ink/80'
+              isNight ? 'bg-[#f3cf95]/70' : 'bg-[#8d8576]/75 group-hover:bg-ink/80'
             }`}
           />
           <span
-            className={`block h-2.5 w-2.5 rounded-full border transition-all duration-300 ${
+            className={`block h-2.5 w-2.5 rounded-full transition-all duration-300 ${
               isNight
-                ? 'border-[#f6d598] bg-[#f6d598] shadow-[0_0_12px_rgba(246,213,152,0.8)]'
-                : 'border-ink/65 bg-[#faf9f5] group-hover:border-brand-accent'
+                ? 'bg-[#f6d598] shadow-[0_0_12px_rgba(246,213,152,0.8)]'
+                : 'bg-[#c9b48a] group-hover:bg-[#b59c6c]'
             }`}
           />
         </span>
