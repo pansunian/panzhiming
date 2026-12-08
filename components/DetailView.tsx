@@ -82,7 +82,7 @@ const RichText: React.FC<{ content: any[] }> = ({ content }) => {
 // 品牌 Logo 组件，带加载失败回退
 const BrandLogo: React.FC<{ src: string, alt: string, hClass: string, fallback: string }> = ({ src, alt, hClass, fallback }) => {
     const [hasError, setHasError] = useState(false);
-    if (hasError) return <span className="font-sans font-bold italic text-[10px] text-ink">{fallback}</span>;
+    if (hasError) return <span className="font-sans font-bold italic text-[10px] text-[#111212]">{fallback}</span>;
     return (
         <img 
             src={src} 
@@ -106,12 +106,12 @@ const BrandLabel: React.FC<{ deviceString: string }> = ({ deviceString }) => {
     }
 
     // 其他品牌文字回退样式
-    if (s.includes('canon')) return <span className="font-sans font-normal italic text-[10px] text-ink">Canon</span>;
-    if (s.includes('nikon')) return <span className="font-sans font-normal italic tracking-tighter uppercase text-[11px] text-ink">NIKON</span>;
-    if (s.includes('fuji')) return <span className="font-sans font-normal uppercase tracking-widest text-[9px] text-ink">FUJIFILM</span>;
-    if (s.includes('leica')) return <span className="font-serif font-bold italic text-[11px] text-ink">Leica</span>;
+    if (s.includes('canon')) return <span className="font-sans font-normal italic text-[10px] text-[#111212]">Canon</span>;
+    if (s.includes('nikon')) return <span className="font-sans font-normal italic tracking-tighter uppercase text-[11px] text-[#111212]">NIKON</span>;
+    if (s.includes('fuji')) return <span className="font-sans font-normal uppercase tracking-widest text-[9px] text-[#111212]">FUJIFILM</span>;
+    if (s.includes('leica')) return <span className="font-serif font-bold italic text-[11px] text-[#111212]">Leica</span>;
     
-    return <span className="font-mono font-normal uppercase text-[9px] opacity-40">{deviceString.split(' ')[0] || 'SCAN'}</span>;
+    return <span className="font-mono font-normal uppercase text-[9px] text-[#737674]">{deviceString.split(' ')[0] || 'SCAN'}</span>;
 };
 
 const parseCaptionData = (caption: string) => {
@@ -390,20 +390,20 @@ const GalleryItem: React.FC<{ img: GalleryImage; onOpen: () => void }> = ({ img,
              </button>
 
              {/* 影像元数据与页面文字对齐，图片则通栏展示 */}
-             <figcaption className="flex items-start justify-between gap-4 bg-white px-6 pb-3 pt-4 sm:px-8">
+             <figcaption className="flex items-start justify-between gap-4 bg-white px-6 pb-3 pt-4 text-[#111212] sm:px-8">
                   <div className="flex flex-col">
-                      <span className="font-sans font-normal text-[10px] text-ink uppercase tracking-tight leading-none">{parsed.device || 'Digital Camera'}</span>
-                      <span className="font-sans text-[9px] text-stone-400 mt-1">{parsed.date || 'Unknown Date'}</span>
+                      <span className="font-sans font-normal text-[10px] text-[#111212] uppercase tracking-tight leading-none">{parsed.device || 'Digital Camera'}</span>
+                      <span className="font-sans text-[9px] text-[#737674] mt-1">{parsed.date || 'Unknown Date'}</span>
                   </div>
                   
                   <div className="flex items-center gap-4">
                       <div className="flex items-center h-4">
                           <BrandLabel deviceString={parsed.device || 'Digital'} />
                       </div>
-                      <div className="w-[1px] h-6 bg-stone-200"></div>
+                      <div className="w-[1px] h-6 bg-[#d1d3cf]"></div>
                       <div className="flex flex-col text-left"> 
-                          <span className="font-sans font-normal text-[10px] text-ink leading-none">{parsed.locationMain || 'Untitled'}</span>
-                          <span className="font-sans text-[9px] text-stone-400 mt-1 uppercase tracking-wide">
+                          <span className="font-sans font-normal text-[10px] text-[#111212] leading-none">{parsed.locationMain || 'Untitled'}</span>
+                          <span className="font-sans text-[9px] text-[#737674] mt-1 uppercase tracking-wide">
                               {parsed.locationSub || 'Global Location'}
                           </span>
                       </div>

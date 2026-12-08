@@ -39,7 +39,7 @@ const GalleryDiaryCard: React.FC<{ group: PhotoGroup; index: number }> = ({ grou
     return (
         <Link
             to={getGalleryPath(group)}
-            className="motion-card group block bg-paper border border-stone-200/45 hover:border-brand-accent/30"
+            className="motion-card group block bg-paper"
         >
             <div className="grid grid-cols-[76px_minmax(0,1fr)] sm:grid-cols-[84px_minmax(0,1fr)]">
                 <div className="relative border-r border-dashed border-stone-200/80 px-3 pt-5">

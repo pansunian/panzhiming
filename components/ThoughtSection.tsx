@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { NavLink, Thought } from '../types';
 import { BarcodeHorizontal } from './TicketUI';
@@ -14,10 +14,24 @@ interface Props {
   navLinks?: NavLink[];
 }
 
+const thoughtKey = (t: Thought, fallbackIndex: number) =>
+  t.id || `${t.date || ''}-${t.time || ''}-${t.content?.slice(0, 24) || fallbackIndex}`;
+
+function secureRandomInt(max: number) {
+  if (max <= 1) return 0;
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return buf[0] % max;
+  }
+  return Math.floor(Math.random() * max);
+}
+
 export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showViewAll, logoUrl, showPageNav, navLinks }) => {
   const [selectedTag, setSelectedTag] = useState<string>('ALL');
   const [printedThought, setPrintedThought] = useState<Thought | null>(null);
   const [printCount, setPrintCount] = useState(0);
+  const recentKeysRef = useRef<string[]>([]);
 
   const tags = useMemo(() => {
     const all = thoughts.flatMap((t) => t.tags || []).map((tag) => tag.trim()).filter(Boolean);
@@ -41,9 +55,16 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
       setPrintCount((c) => c + 1);
       return;
     }
-    const candidates = printedThought ? pool.filter((t) => t.id !== printedThought.id) : pool;
-    const picked = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
-    setPrintedThought(picked);
+    const keyed = pool.map((item, idx) => ({ item, key: thoughtKey(item, idx) }));
+    const lastKey = recentKeysRef.current[recentKeysRef.current.length - 1];
+    let unseen = keyed.filter((entry) => !recentKeysRef.current.includes(entry.key));
+    if (!unseen.length) {
+      recentKeysRef.current = lastKey ? [lastKey] : [];
+      unseen = keyed.filter((entry) => entry.key !== lastKey);
+    }
+    const chosen = unseen[secureRandomInt(unseen.length)] || keyed[secureRandomInt(keyed.length)];
+    recentKeysRef.current.push(chosen.key);
+    setPrintedThought(chosen.item);
     setPrintCount((c) => c + 1);
   };
 

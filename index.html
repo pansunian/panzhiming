@@ -486,8 +486,10 @@
       html[data-theme="night"] .bg-\[\#fcfcfa\] {
         background-color: #26292a !important;
       }
-      html[data-theme="night"] img[src*="logo-xianjian"].brightness-0 {
-        filter: brightness(0) invert(1) opacity(0.88);
+      html[data-theme="night"] img[src*="logo-xianjian"].brightness-0,
+      html[data-theme="night"] .brand-signature-img {
+        filter: brightness(0) invert(1) opacity(0.88) !important;
+        mix-blend-mode: normal !important;
       }
 
       .ticket-perf-x {
