@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import './GallerySection.css';
 import { Link } from 'react-router-dom';
 import { NavLink, PhotoGroup } from '../types';
@@ -58,7 +58,14 @@ function GalleryDiaryCard({ group, index, ticket }: { group: PhotoGroup; index: 
   const ticketDates = !!years?.length && <span className="film-years">{years.join('–')}</span>;
 
   return (
-    <Link to={getGalleryPath(group)} className={ticket ? 'film-card film-ticket' : 'film-card'} data-edition={edition} aria-label={group.title}>
+    <Link
+      to={getGalleryPath(group)}
+      className={ticket ? 'film-card film-ticket' : 'film-card'}
+      data-edition={edition}
+      data-reveal=""
+      style={{ '--reveal-delay': `${Math.min(index % 4, 3) * 50}ms` } as React.CSSProperties}
+      aria-label={group.title}
+    >
       {ticket ? (
         <>
           <div className="film-ticket-stub">{canister}</div>
@@ -84,10 +91,31 @@ function GalleryDiaryCard({ group, index, ticket }: { group: PhotoGroup; index: 
 }
 
 export const GalleryDiarySection: React.FC<Props> = ({ groups, onViewAll, title = "纪实摄影", logoUrl, showPageNav, navLinks }) => {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const container = sectionRef.current;
+    if (!container || typeof IntersectionObserver === 'undefined') return;
+    const cards = Array.from(container.querySelectorAll<HTMLElement>('.film-card'));
+    if (!cards.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle('is-in-view', entry.isIntersecting);
+        }
+      },
+      { rootMargin: '-14% 0px -18% 0px', threshold: 0.35 }
+    );
+
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [groups.length, showPageNav]);
+
   if (!groups.length) return null;
 
   return (
-    <section className="page-enter-soft scroll-mt-24 w-full">
+    <section ref={sectionRef} className="page-enter-soft scroll-mt-24 w-full">
       {showPageNav && (
         <div className="-mx-2 mb-10 sm:mx-0">
           <div className="relative z-40">

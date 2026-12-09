@@ -236,7 +236,12 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
               </div>
               <div className="space-y-8">
                   {filteredThoughts.map((thought, index) => (
-                      <div key={thought.id} className="motion-card group">
+                      <div
+                          key={thought.id}
+                          data-reveal=""
+                          style={{ '--reveal-delay': `${Math.min(index % 4, 3) * 45}ms` } as React.CSSProperties}
+                          className="motion-card group"
+                      >
                           <div className="flex justify-between items-baseline mb-2">
                               <span className="text-[10px] text-stone-300 font-[system-ui,sans-serif] tracking-widest">{String(index + 1).padStart(3, '0')}</span>
                               <span className="text-[9px] font-mono text-stone-400">{thought.date} {thought.time}</span>

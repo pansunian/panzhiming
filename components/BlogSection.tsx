@@ -31,6 +31,8 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
     return (
         <Link 
             to={getBlogPath(post)}
+            data-reveal=""
+            style={{ '--reveal-delay': `${Math.min(index % 4, 3) * 45}ms` } as React.CSSProperties}
             className="motion-card relative w-full h-32 group cursor-pointer block"
         >
             <div className="w-full h-full flex items-stretch">

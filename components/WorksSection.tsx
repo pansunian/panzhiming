@@ -70,10 +70,15 @@ function WorkCover({ work, first = false, className = '' }: { work: Work; first?
   );
 }
 
-function WorkTicket({ work, first, expanded }: { work: Work; first: boolean; expanded: boolean }) {
+function WorkTicket({ work, first, expanded, index }: { work: Work; first: boolean; expanded: boolean; index: number }) {
   const cover = <WorkCover work={work} first={first} className="motion-card-media" />;
   return (
-    <article id={work.cover} className="motion-card scroll-mt-3 grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 bg-paper text-ink sm:grid-cols-[76px_minmax(0,1fr)]">
+    <article
+      id={work.cover}
+      data-reveal=""
+      style={{ '--reveal-delay': `${Math.min(index % 4, 3) * 45}ms` } as React.CSSProperties}
+      className="motion-card scroll-mt-3 grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 bg-paper text-ink sm:grid-cols-[76px_minmax(0,1fr)]"
+    >
       <div aria-hidden="true" className="relative flex justify-center border-r border-dashed border-stone-300/85 px-2 pt-5">
         <img src={`/works/${work.image}.webp`} alt="" width={38} height={38} className={work.type.endsWith('App') ? 'h-fit w-full max-w-10 rounded-[20%]' : 'h-10 w-full object-contain'} />
         <div className="absolute inset-y-0 flex flex-col justify-center gap-4">
@@ -119,10 +124,11 @@ export function HomeWorksSection() {
         </Link>
       </header>
       <div className="grid grid-cols-2 items-stretch gap-3">
-        {works.slice(0, 4).map(work => {
+        {works.slice(0, 4).map((work, index) => {
           const externalUrl = work.storeUrl || work.url;
           const label = work.storeUrl ? 'App Store' : work.action;
           const cardStyle = 'motion-card group flex min-w-0 flex-col overflow-hidden rounded-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent';
+          const revealStyle = { '--reveal-delay': `${index * 45}ms` } as React.CSSProperties;
           const content = <>
             <div className="overflow-hidden">
               <WorkCover work={work} className="motion-card-media" />
@@ -150,8 +156,8 @@ export function HomeWorksSection() {
             </div>
           </>;
           return externalUrl
-            ? <a key={work.cover} href={externalUrl} target="_blank" rel="noopener noreferrer" className={cardStyle} aria-label={`${work.name} · ${label}`}>{content}</a>
-            : <Link key={work.cover} to={`/works#${work.cover}`} className={cardStyle} aria-label={`${work.name} · ${label}`}>{content}</Link>;
+            ? <a key={work.cover} href={externalUrl} target="_blank" rel="noopener noreferrer" data-reveal="" style={revealStyle} className={cardStyle} aria-label={`${work.name} · ${label}`}>{content}</a>
+            : <Link key={work.cover} to={`/works#${work.cover}`} data-reveal="" style={revealStyle} className={cardStyle} aria-label={`${work.name} · ${label}`}>{content}</Link>;
         })}
       </div>
     </section>
@@ -172,7 +178,7 @@ export function WorksSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks
         <span className="font-mono text-xs text-stone-500">/ WORKS</span>
       </header>
       <div className="flex flex-col gap-6">
-        {works.map((work, index) => <WorkTicket key={work.name} work={work} first={index === 0} expanded={hash === `#${work.cover}`} />)}
+        {works.map((work, index) => <WorkTicket key={work.name} work={work} first={index === 0} expanded={hash === `#${work.cover}`} index={index} />)}
       </div>
     </section>
   );

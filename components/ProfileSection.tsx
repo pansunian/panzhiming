@@ -122,6 +122,15 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                 className="absolute inset-0 w-full h-full object-cover"
                 style={{ objectPosition: '60% 74%' }}
             />
+            {/* 深夜模式彩蛋：点亮 MacBook 背面的苹果 Logo 灯 */}
+            <div
+                aria-hidden="true"
+                className="hero-macbook-glow pointer-events-none absolute z-10"
+                style={{ left: '72.59%', top: '74.21%' }}
+            >
+                <span className="hero-macbook-halo" />
+                <span className="hero-macbook-apple" />
+            </div>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-[#6f7c7e]/80 via-[#9dacad]/32 to-transparent" />
             <div className="absolute top-[calc(env(safe-area-inset-top,0px)+1.5rem)] sm:top-6 left-0 w-full text-center text-ink/65">
                 <p className="font-mono text-[9px] tracking-[0.55em] uppercase">Life Archives</p>
