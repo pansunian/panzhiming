@@ -64,7 +64,7 @@ const actionStyle = 'inline-flex min-h-10 items-center gap-1 text-xs text-brand-
 
 function WorkCover({ work, first = false, className = '' }: { work: Work; first?: boolean; className?: string }) {
   return (
-    <img src={`/works/covers/${work.cover}.webp?v=e5ec33f`} alt={work.coverAlt}
+    <img src={`/works/covers/${work.cover}.webp?v=41a6e77f`} alt={work.coverAlt}
       width={1440} height={810} loading={first ? 'eager' : 'lazy'} decoding="async"
       className={`block aspect-video h-auto w-full object-cover ${className}`} />
   );
