@@ -122,26 +122,23 @@ export function HomeWorksSection() {
         {works.slice(0, 4).map(work => {
           const externalUrl = work.storeUrl || work.url;
           const label = work.storeUrl ? 'App Store' : externalUrl ? work.action : '查看作品介绍';
-          const cardStyle = 'motion-card group flex min-w-0 flex-col overflow-hidden rounded-sm bg-paper text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent';
+          const cardStyle = 'motion-card group flex min-w-0 flex-col overflow-hidden rounded-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent';
           const content = <>
             <div className="overflow-hidden">
               <WorkCover work={work} className="motion-card-media" />
             </div>
-            <div aria-hidden="true" className="relative h-0">
-              <span className="pointer-events-none absolute -top-1.5 -left-1.5 h-3 w-3 rounded-full bg-texture" />
-              <span className="pointer-events-none absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full bg-texture" />
-            </div>
-            <div className="flex min-h-[148px] flex-1 flex-col px-3 pb-5 pt-4">
+            <div aria-hidden="true" className="home-work-perforation" />
+            <div className="flex min-h-[148px] flex-1 flex-col bg-paper px-3 pb-5 pt-3">
               <p className="font-mono text-[9px] uppercase tracking-wider text-stone-500">{work.type}</p>
               <h3 className="mt-1.5 font-serif text-[17px] font-medium leading-tight group-hover:text-brand-accent">{work.name}</h3>
               <p className="mt-2.5 font-serif text-[13px] leading-relaxed text-stone-600">{work.description}</p>
             </div>
-            <div aria-hidden="true" className="relative px-2.5">
+            <div aria-hidden="true" className="relative bg-paper px-2.5">
               <div className="ticket-perf-x w-full" />
               <span className="pointer-events-none absolute -top-[4.5px] -left-1.5 h-3 w-3 rounded-full bg-texture" />
               <span className="pointer-events-none absolute -top-[4.5px] -right-1.5 h-3 w-3 rounded-full bg-texture" />
             </div>
-            <div className="px-3 py-2.5 transition-colors duration-200 group-hover:bg-white">
+            <div className="bg-paper px-3 py-2.5 transition-colors duration-200 group-hover:bg-white">
               <span className="flex items-center justify-between text-xs text-brand-accent transition-colors group-hover:text-ink">
                 <span>{label}</span>
                 {externalUrl ? (

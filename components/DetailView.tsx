@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useParams, Navigate, useLocation } from 'react-router-dom';
 import { BlogPost, NavLink, PhotoGroup } from '../types';
-import { TicketBase, DashedLine, Notch, BarcodeVertical } from './TicketUI';
+import { TicketBase, DashedLine, Notch, TicketFooter } from './TicketUI';
 import { InlineTicketNav } from './NavBar';
 import { Clock, Camera, Loader2, Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, ExternalLink, FileText, X } from 'lucide-react';
 import { ArticleLink, describeLink, WebLinkMark } from './ArticleLinks';
@@ -705,18 +705,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                         )}
                     </div>
 
-                    <div className="bg-paper-dark p-6 sm:p-8 mt-12 relative">
-                        <Notch className="-left-4 top-0 -translate-y-1/2" />
-                        <Notch className="-right-4 top-0 -translate-y-1/2" />
-                        <div className="flex justify-between items-center opacity-30">
-                            <div className="w-8 h-10 overflow-hidden shrink-0"><BarcodeVertical /></div>
-                            <div className="flex flex-col gap-1 text-center px-4">
-                                <span className="font-serif text-[10px] font-bold tracking-[0.3em] whitespace-nowrap">先见志明</span>
-                                <span className="font-mono text-[7px] tracking-[0.4em] uppercase whitespace-nowrap">PANZHIMING.COM</span>
-                            </div>
-                            <div className="w-8 h-10 overflow-hidden shrink-0"><BarcodeVertical /></div>
-                        </div>
-                    </div>
+                    <TicketFooter />
                 </TicketBase>
                 <div className="h-4 w-full jagged-bottom bg-paper-dark"></div>
             </div>
