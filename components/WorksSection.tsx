@@ -23,7 +23,7 @@ const works: Work[] = [
     name: '策划柿', type: 'Mac App', image: 'cehuashi', cover: 'cehuashi',
     coverAlt: '旧方案经橙色柿子印记整理，成为一份新方案',
     description: '把做过的方案存起来，让 AI 从里面学，再帮你写下一份。',
-    action: '看它怎么用',
+    action: 'Coming Soon',
     detail: '导入旧 PPT、Keynote 或 PDF，拆出里面的洞察、创意和做法。下次收到 Brief，就能从自己的方法库起草方案，导出可编辑的 PPT。',
   },
   {
@@ -121,7 +121,7 @@ export function HomeWorksSection() {
       <div className="grid grid-cols-2 items-stretch gap-3">
         {works.slice(0, 4).map(work => {
           const externalUrl = work.storeUrl || work.url;
-          const label = work.storeUrl ? 'App Store' : externalUrl ? work.action : '查看作品介绍';
+          const label = work.storeUrl ? 'App Store' : work.action;
           const cardStyle = 'motion-card group flex min-w-0 flex-col overflow-hidden rounded-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent';
           const content = <>
             <div className="overflow-hidden">
