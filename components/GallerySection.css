@@ -277,9 +277,11 @@ html[data-theme="night"] .film-label {
   margin: 0;
   min-width: 0;
   font: inherit;
-  font-size: 16.5px;
+  font-size: 18.5px;
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: rgb(var(--c-ink));
 }
 .film-ticket-head .film-years {
   flex: none;
@@ -291,9 +293,10 @@ html[data-theme="night"] .film-label {
 }
 .film-ticket .film-note {
   margin: 7px 0 0;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.6;
-  color: rgb(var(--c-stone-700));
+  text-wrap: wrap;
+  color: rgb(var(--c-stone-600));
 }
 .film-ticket-foot {
   position: relative;
@@ -330,9 +333,9 @@ html[data-theme="night"] .film-label {
 }
 @media (max-width: 639px) {
   .film-ticket-info { padding: 13px clamp(10px, 3.3vw, 15px); }
-  .film-ticket-info h3 { font-size: 15.5px; }
+  .film-ticket-info h3 { font-size: 17.5px; line-height: 1.3; }
   .film-ticket-head .film-years { font-size: 10px; }
-  .film-ticket .film-note { margin-top: 6px; font-size: 13px; line-height: 1.58; }
+  .film-ticket .film-note { margin-top: 6px; font-size: 12.5px; line-height: 1.6; }
   .film-ticket-foot { padding-top: 10px; font-size: 10.5px; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
