@@ -122,11 +122,11 @@ const MainLayout: React.FC<{
       </div>
     )}
     <div className={`flex-grow w-full flex flex-col items-center ${isHome ? '' : 'bg-texture'}`}>
-      <main className={`w-full max-w-[420px] mx-auto px-2 sm:px-4 ${isList ? 'flex-1 pt-0' : isHome ? 'pt-0 pb-20 sm:pt-12' : 'pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-20 sm:pt-12'} shrink-0`}>
+      <main className={`ticket-page-width ${isList ? 'flex-1 pt-0' : isHome ? 'pt-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pt-12 sm:pb-20' : 'pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-20 sm:pt-12'} shrink-0`}>
         {children}
       </main>
       {isList && (
-        <div className="mt-10 w-full max-w-[420px] mx-auto px-0 sm:px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-8 shrink-0">
+        <div className="mt-10 ticket-page-width pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-8 shrink-0">
           <ListTicketFooter navLinks={navLinks} archiveLabel={archiveLabel} />
         </div>
       )}

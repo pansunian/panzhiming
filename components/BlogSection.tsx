@@ -90,7 +90,7 @@ export const BlogSection: React.FC<Props> = ({ posts, showViewAll, title = "æ–‡ç
   return (
     <section className="page-enter-soft scroll-mt-12 w-full">
       {showPageNav && (
-        <div className="-mx-2 mb-10 sm:mx-0">
+        <div className="mb-10">
           <div className="relative z-40">
             <div className="ticket-nav-sheet absolute inset-0 bg-paper sm:bg-paper/95 pointer-events-none" aria-hidden="true" />
             <div className="relative px-4 pt-4 pb-6">

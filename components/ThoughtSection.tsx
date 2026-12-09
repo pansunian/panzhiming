@@ -96,7 +96,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
   return (
     <section className="page-enter-soft flex flex-col items-center w-full scroll-mt-12">
       {showPageNav && (
-        <div className="-mx-2 w-[calc(100%+1rem)] pb-10 sm:mx-0 sm:w-full">
+        <div className="w-full pb-10">
           <div className="relative z-40">
             <div className="ticket-nav-sheet absolute inset-0 bg-paper sm:bg-paper/95 pointer-events-none" aria-hidden="true" />
             <div className="relative px-4 pt-4 pb-6">

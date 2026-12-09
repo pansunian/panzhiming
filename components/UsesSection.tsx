@@ -61,7 +61,7 @@ export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?
 
   return (
     <section className="uses-page page-enter-soft" aria-labelledby="uses-title">
-      <div className="uses-nav relative z-40 -mx-2 sm:mx-0">
+      <div className="uses-nav relative z-40">
         <div aria-hidden="true" className="ticket-nav-sheet pointer-events-none absolute inset-0 bg-paper" />
         <InlineTicketNav logoUrl={logoUrl} navLinks={navLinks} />
         <div className="relative mt-3 border-t border-dashed border-stone-300/70" />

@@ -108,11 +108,11 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
   const defaultAvatarSrc = optimizeImage(HERO_AVATAR_URL, 640, 70);
 
   return (
-    <div className="page-enter-soft flex justify-center w-full mb-12">
-      <TicketBase className="w-full rounded-2xl flex flex-col">
+    <div className="page-enter-soft flex justify-center w-full mb-6 sm:mb-12">
+      <TicketBase className="w-full rounded-b-2xl sm:rounded-2xl flex flex-col">
         {/* 顶部海报区 */}
         <div
-            className="hero-film-frame relative aspect-[5/6] w-full rounded-t-2xl overflow-hidden bg-paper"
+            className="hero-film-frame relative aspect-[5/6] w-full sm:rounded-t-2xl overflow-hidden bg-paper"
         >
             <img
                 src={defaultAvatarSrc}

@@ -168,7 +168,7 @@ export function WorksSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks
   const { hash } = useLocation();
   return (
     <section aria-labelledby="works-title" className="page-enter-soft w-full">
-      <div className="relative z-40 -mx-2 mb-8 px-4 pt-4 pb-6 sm:mx-0">
+      <div className="relative z-40 mb-8 px-4 pt-4 pb-6">
         <div aria-hidden="true" className="ticket-nav-sheet pointer-events-none absolute inset-0 bg-paper" />
         <InlineTicketNav logoUrl={logoUrl} navLinks={navLinks} />
         <div className="relative mt-3 border-t border-dashed border-stone-300/70" />

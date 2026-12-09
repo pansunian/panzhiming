@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .ticket-page-width {
+    @apply mx-auto w-full sm:max-w-[420px] sm:px-4;
+  }
+}
+
 :root {
   --c-bg: 227 228 226;
   --c-paper: 241 240 236;

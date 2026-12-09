@@ -642,8 +642,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
           style={{ transform: `scaleX(${readProgress})` }}
         />
       </div>
-      <div className="w-full max-w-[420px] mx-auto pb-24 pt-6 sm:pt-10">
-            <div className="px-2 sm:px-4">
+      <div className="ticket-page-width pb-24 pt-6 sm:pt-10">
                 <div className="h-4 w-full jagged-top bg-paper"></div>
                 <TicketBase className="rounded-none bg-paper min-h-[80vh]">
                     <div className="px-6 sm:px-8 pt-6 pb-6 relative">
@@ -708,7 +707,6 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                     <TicketFooter />
                 </TicketBase>
                 <div className="h-4 w-full jagged-bottom bg-paper-dark"></div>
-            </div>
       </div>
     </div>
   );
