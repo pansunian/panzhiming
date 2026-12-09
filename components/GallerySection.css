@@ -274,9 +274,9 @@ html[data-theme="night"] .film-label {
 .film-ticket-info h3 {
   margin: 0;
   min-width: 0;
-  font-family: 'MyCustomTitle', 'Songti SC', 'Noto Serif SC', serif;
+  font-family: 'MyCustomBody', 'PingFang SC', 'Noto Sans SC', sans-serif;
   font-size: 17.5px;
-  font-weight: 500;
+  font-weight: 400;
   font-synthesis: none;
   line-height: 1.3;
   letter-spacing: -0.01em;
@@ -334,10 +334,19 @@ html[data-theme="night"] .film-label {
   .film-ticket-stub { min-height: 126px; }
   .film-ticket .film-stage { width: 62px; }
   .film-ticket-info { padding: 14px clamp(11px, 3.5vw, 15px) 12px; }
-  .film-ticket-info h3 { font-size: 17px; line-height: 1.3; }
+  .film-ticket-info h3 {
+    font-family: 'MyCustomTitle', 'Songti SC', 'Noto Serif SC', serif;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
   .film-ticket-head .film-years { font-size: 10px; }
   .film-ticket .film-note { margin-top: 7px; font-size: 12.5px; line-height: 1.58; }
   .film-ticket-foot { padding-top: 10px; font-size: 10.5px; }
+}
+@media (hover: none), (pointer: coarse) {
+  .film-leader { transform: translateX(21px); }
+  .film-ticket .film-leader { transform: translateX(14px); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .film-ticket { transition: transform .28s ease, box-shadow .28s ease; }
