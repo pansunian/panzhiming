@@ -2,7 +2,7 @@ import React from 'react';
 import './GallerySection.css';
 import { Link } from 'react-router-dom';
 import { NavLink, PhotoGroup } from '../types';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import { InlineTicketNav } from './NavBar';
 import { getGalleryPath } from '../utils/routes';
 
@@ -53,8 +53,9 @@ function GalleryDiaryCard({ group, index, ticket }: { group: PhotoGroup; index: 
   );
   const caption = ticket ? group.description : (group.homeCaption || group.description);
   const note = caption && <p className="film-note">{caption}</p>;
-  const places = group.location?.replace(/\+/g, '、').match(/[^、｜]+[、｜]?/g) || [];
+  const locationText = group.location?.replace(/\+/g, '、').trim() || '';
   const dates = !!years?.length && <span className="film-years">{years.join('-')} 年</span>;
+  const ticketDates = !!years?.length && <span className="film-years">{years.join('–')}</span>;
 
   return (
     <Link to={getGalleryPath(group)} className={ticket ? 'film-card film-ticket' : 'film-card'} data-edition={edition} aria-label={group.title}>
@@ -62,15 +63,17 @@ function GalleryDiaryCard({ group, index, ticket }: { group: PhotoGroup; index: 
         <>
           <div className="film-ticket-stub">{canister}</div>
           <div className="film-ticket-info">
-            <h3>{group.title}</h3>
-            {note}
-            <div className="film-ticket-foot">
-              {places.slice(0, -1).map((place, i) => <span className="film-place" key={i}>{place}</span>)}
-              <span className="film-ticket-foot-end">
-                <span className="film-place">{places[places.length - 1]}</span>
-                {dates}
-              </span>
+            <div className="film-ticket-head">
+              <h3>{group.title}</h3>
+              {ticketDates}
             </div>
+            {note}
+            {locationText && (
+              <div className="film-ticket-foot">
+                <MapPin size={10.5} className="film-place-icon" aria-hidden="true" />
+                <span className="film-place" title={locationText}>{locationText}</span>
+              </div>
+            )}
           </div>
         </>
       ) : (
