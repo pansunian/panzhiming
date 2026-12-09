@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { Routes, Route, useLocation, Navigate, Link } from 'react-router-dom';
 import { ProfileSection } from './components/ProfileSection';
 import { GalleryDiarySection } from './components/GallerySection';
 import { ThoughtSection } from './components/ThoughtSection';
@@ -13,7 +13,7 @@ import { DeskLampPullCord } from './components/DeskLampPullCord';
 const UsesSection = lazy(() => import('./components/UsesSection').then((m) => ({ default: m.UsesSection })));
 const DetailView = lazy(() => import('./components/DetailView').then((m) => ({ default: m.DetailView })));
 import { Profile, PhotoGroup, Thought, BlogPost } from './types';
-import { Info, AlertCircle } from 'lucide-react';
+import { Info, AlertCircle, ArrowUpLeft } from 'lucide-react';
 import { mockProfile, mockGallery, mockThoughts, mockPosts, mockAbout } from './data/mockData';
 
 // --- 本地快照兜底：先显示上一次可用内容，再后台更新 ---
@@ -105,7 +105,25 @@ const fetchStaticVersion = async (signal?: AbortSignal) => {
 };
 
 // --- 布局组件 ---
-const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; isHome?: boolean; flushTop?: boolean; }> = ({ children, isDemoMode, isHome, flushTop }) => (
+function ListFooter() {
+  return (
+    <footer className="w-full max-w-[420px] px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
+      <div aria-hidden="true" className="ticket-perf-x [--ticket-perf-color:var(--c-stone-400)] opacity-60" />
+      <div className="mt-3 flex items-center justify-between gap-4">
+        <span className="font-serif text-base tracking-wider">先见志明</span>
+        <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 text-xs text-stone-700 hover:text-ink focus-visible:outline-brand-accent">
+          <ArrowUpLeft size={14} aria-hidden="true" />返回首页
+        </Link>
+      </div>
+      <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer"
+        className="inline-flex min-h-8 items-center font-mono text-[11px] text-stone-600 hover:text-ink focus-visible:outline-brand-accent">
+        陕ICP备2026004104号
+      </a>
+    </footer>
+  );
+}
+
+const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; isHome?: boolean; isList?: boolean; }> = ({ children, isDemoMode, isHome, isList }) => (
   <div className="min-h-screen flex flex-col text-ink font-sans selection:bg-ink selection:text-paper overflow-x-clip">
     {isDemoMode && (
       <div className="bg-amber-50/90 backdrop-blur-sm border-b border-amber-200 px-4 py-2 flex items-center justify-center gap-2 sticky top-0 z-[60]">
@@ -114,9 +132,10 @@ const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; i
       </div>
     )}
     <div className={`flex-grow w-full flex flex-col items-center ${isHome ? '' : 'bg-texture'}`}>
-      <main className={`w-full max-w-[420px] mx-auto px-2 sm:px-4 ${flushTop ? 'pt-0' : isHome ? 'pt-0 sm:pt-12' : 'pt-[calc(env(safe-area-inset-top,0px)+1rem)] sm:pt-12'} pb-20 shrink-0`}>
+      <main className={`w-full max-w-[420px] mx-auto px-2 sm:px-4 ${isList ? 'flex-1 pt-0 pb-8' : isHome ? 'pt-0 pb-20 sm:pt-12' : 'pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-20 sm:pt-12'} shrink-0`}>
         {children}
       </main>
+      {isList && <ListFooter />}
     </div>
   </div>
 );
@@ -305,16 +324,16 @@ const App: React.FC = () => {
           </div>
         </MainLayout>
       } />
-      <Route path="/uses" element={<MainLayout isDemoMode={isDemoMode} flushTop><UsesSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
-      <Route path="/works" element={<MainLayout isDemoMode={isDemoMode} flushTop><WorksSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
+      <Route path="/uses" element={<MainLayout isDemoMode={isDemoMode} isList><UsesSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
+      <Route path="/works" element={<MainLayout isDemoMode={isDemoMode} isList><WorksSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/gallery" element={
-        <MainLayout isDemoMode={isDemoMode} flushTop>
+        <MainLayout isDemoMode={isDemoMode} isList>
           <GalleryDiarySection groups={photoGroups} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} />
         </MainLayout>
       } />
       <Route path="/gallery/:id" element={<DetailView contentVersion={contentVersion} indexLoading={isLoading} items={photoGroups} type="gallery" logoUrl={profile.logoUrl} navLinks={profile.navLinks} />} />
-      <Route path="/thoughts" element={<MainLayout isDemoMode={isDemoMode} flushTop><ThoughtSection thoughts={thoughts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
-      <Route path="/blog" element={<MainLayout isDemoMode={isDemoMode} flushTop><BlogSection posts={posts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
+      <Route path="/thoughts" element={<MainLayout isDemoMode={isDemoMode} isList><ThoughtSection thoughts={thoughts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
+      <Route path="/blog" element={<MainLayout isDemoMode={isDemoMode} isList><BlogSection posts={posts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/blog/:id/index.html" element={<Navigate to={location.pathname.replace(/\/index\.html\/?$/, '') + location.search + location.hash} replace />} />
       <Route path="/blog/:id" element={<DetailView contentVersion={contentVersion} indexLoading={isLoading} items={posts} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />} />
       <Route path="/aboutme" element={

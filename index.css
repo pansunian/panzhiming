@@ -356,7 +356,7 @@ html[data-theme="night"] .brand-signature-img {
 
 .ticket-perf-x {
   height: 3px;
-  background-image: radial-gradient(circle, rgb(var(--c-bg)) 1.1px, transparent 1.25px);
+  background-image: radial-gradient(circle, rgb(var(--ticket-perf-color, var(--c-bg))) 1.1px, transparent 1.25px);
   background-size: 7px 3px;
   background-repeat: repeat-x;
   background-position: center;
