@@ -92,14 +92,12 @@ export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?
       {sections.map(({ label, id, unit, items }) => (
         <div key={id} className="uses-ticket-wrap">
           <section className={'uses-section uses-section-' + id} aria-labelledby={'uses-' + id}>
-            <header className="uses-section-title">
+            <header className="uses-section-title ticket-notch-b-sm">
               <h2 id={'uses-' + id} className="font-serif">{label}</h2>
               <span className="uses-kicker font-mono">{id}</span>
               <span className="uses-count font-mono">{items.length} {unit}</span>
-              <Notch className="-left-2 -bottom-2 !h-4 !w-4" />
-              <Notch className="-right-2 -bottom-2 !h-4 !w-4" />
             </header>
-            <ul className={'uses-grid uses-' + id}>
+            <ul className={'uses-grid ticket-notch-t-sm uses-' + id}>
               {items.map(({ name, image, note, to, linkLabel }, index) => {
                 const body = (
                   <>

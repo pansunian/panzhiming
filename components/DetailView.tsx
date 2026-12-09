@@ -644,8 +644,8 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
       </div>
       <div className="ticket-page-width pb-24 pt-6 sm:pt-10">
                 <div className="h-4 w-full jagged-top bg-paper"></div>
-                <TicketBase className="rounded-none bg-paper min-h-[80vh]">
-                    <div className="px-6 sm:px-8 pt-6 pb-6 relative">
+                <TicketBase color="bg-transparent" className="rounded-none min-h-[80vh]">
+                    <div className={`bg-paper px-6 sm:px-8 pt-6 pb-6 relative ${displayImage ? 'ticket-notch-b' : ''}`}>
                         <InlineTicketNav logoUrl={logoUrl} navLinks={navLinks} className="mb-8 border-b border-dashed border-stone-300/70 pb-4" />
                         <div className="flex justify-between items-center mb-10">
                             <div className="flex flex-col">
@@ -673,16 +673,12 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                     </div>
 
                     {displayImage && (
-                        <div className="relative w-full aspect-[16/9] bg-stone-100 overflow-visible">
-                            <Notch className="-left-4 top-0 -translate-y-1/2" />
-                            <Notch className="-right-4 top-0 -translate-y-1/2" />
+                        <div className="ticket-notch-tb relative w-full aspect-[16/9] bg-stone-100 overflow-hidden">
                             <img src={displayImage} className="w-full h-full object-cover" alt="Cover" />
-                            <Notch className="-left-4 bottom-0 translate-y-1/2" />
-                            <Notch className="-right-4 bottom-0 translate-y-1/2" />
                         </div>
                     )}
 
-                    <div className="px-6 sm:px-8 pb-8 pt-10 sm:pt-12">
+                    <div className={`bg-paper px-6 sm:px-8 pb-8 pt-10 sm:pt-12 ${displayImage ? 'ticket-notch-tb' : 'ticket-notch-b'}`}>
                         {loading ? (
                             <div className="flex flex-col items-center py-20 text-stone-300 font-mono text-[10px] tracking-widest"><Loader2 className="animate-spin mb-3" size={16} />LOADING CONTENT...</div>
                         ) : (

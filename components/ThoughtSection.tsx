@@ -190,14 +190,10 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                   {printedSlip && (
                     <div
                       key={`${printedSlip.thought.id}-${printSeq}`}
-                      className="page-enter-soft relative -mx-6 mt-5 bg-[#fcfcfa] px-6 py-4 text-left"
+                      className="page-enter-soft ticket-notch-tb-sm relative -mx-6 mt-5 bg-[#fcfcfa] px-6 py-4 text-left"
                     >
                       <div aria-hidden="true" className="ticket-perf-x absolute top-0 left-3 right-3 -translate-y-1/2" />
                       <div aria-hidden="true" className="ticket-perf-x absolute bottom-0 left-3 right-3 translate-y-1/2" />
-                      <span aria-hidden="true" className="pointer-events-none absolute -left-2 -top-2 h-4 w-4 rounded-full bg-texture" />
-                      <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-2 h-4 w-4 rounded-full bg-texture" />
-                      <span aria-hidden="true" className="pointer-events-none absolute -left-2 -bottom-2 h-4 w-4 rounded-full bg-texture" />
-                      <span aria-hidden="true" className="pointer-events-none absolute -right-2 -bottom-2 h-4 w-4 rounded-full bg-texture" />
                       <div className="mb-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-stone-500">
                         <span>DAILY SLIP · NO.{String(printedSlip.index + 1).padStart(3, '0')}</span>
                         <div className="flex items-center gap-2.5">

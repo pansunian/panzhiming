@@ -36,7 +36,7 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
             className="motion-card relative w-full h-32 group cursor-pointer block"
         >
             <div className="w-full h-full flex items-stretch">
-                <div className={`h-full relative overflow-hidden rounded-l-sm bg-stone-200 shrink-0 ${coverWidth}`}>
+                <div className={`ticket-notch-r-sm h-full relative overflow-hidden rounded-l-sm bg-stone-200 shrink-0 ${coverWidth}`}>
                     <img
                         src={coverSrc}
                         alt={post.title}
@@ -47,12 +47,7 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
                     />
                 </div>
                 
-                <div className="relative w-0 flex flex-col items-center z-20">
-                    <Notch className="!w-4 !h-4 -translate-x-1/2 -top-2 left-1/2" />
-                    <Notch className="!w-4 !h-4 -translate-x-1/2 -bottom-2 left-1/2" />
-                </div>
-                
-                <div className="min-w-0 flex-grow h-full bg-paper p-3 sm:p-4 flex flex-col relative jagged-right-round rounded-r-none border-r border-stone-200/50">
+                <div className="ticket-notch-l-jagged-r min-w-0 flex-grow h-full bg-paper p-3 sm:p-4 flex flex-col relative rounded-r-none border-r border-stone-200/50">
                     <div className="flex justify-between items-center mb-1">
                             <span className="font-mono text-[9px] text-stone-400 uppercase tracking-widest">#{post.category}</span>
                             <span className="font-mono text-[9px] text-stone-500 font-bold">{post.date}</span>

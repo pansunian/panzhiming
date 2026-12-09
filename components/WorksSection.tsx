@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { NavLink } from '../types';
@@ -70,6 +70,27 @@ function WorkCover({ work, first = false, className = '' }: { work: Work; first?
   );
 }
 
+function useWorkFocusInView(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const container = ref.current;
+    if (!container || typeof IntersectionObserver === 'undefined') return;
+    const cards = Array.from(container.querySelectorAll<HTMLElement>('.work-focus-card'));
+    if (!cards.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle('is-in-view', entry.isIntersecting);
+        }
+      },
+      { rootMargin: '-12% 0px -16% 0px', threshold: 0.45 }
+    );
+
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [ref]);
+}
+
 function WorkTicket({ work, first, expanded, index }: { work: Work; first: boolean; expanded: boolean; index: number }) {
   const cover = <WorkCover work={work} first={first} className="motion-card-media" />;
   return (
@@ -77,16 +98,12 @@ function WorkTicket({ work, first, expanded, index }: { work: Work; first: boole
       id={work.cover}
       data-reveal=""
       style={{ '--reveal-delay': `${Math.min(index % 4, 3) * 45}ms` } as React.CSSProperties}
-      className="motion-card scroll-mt-3 grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 bg-paper text-ink sm:grid-cols-[76px_minmax(0,1fr)]"
+      className="motion-card work-focus-card scroll-mt-3 grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 text-ink sm:grid-cols-[76px_minmax(0,1fr)]"
     >
-      <div aria-hidden="true" className="relative flex justify-center border-r border-dashed border-stone-300/85 px-2 pt-5">
+      <div aria-hidden="true" className="work-stub-holes relative flex justify-center border-r border-dashed border-stone-300/85 bg-paper px-2 pt-5">
         <img src={`/works/${work.image}.webp`} alt="" width={38} height={38} className={work.type.endsWith('App') ? 'h-fit w-full max-w-10 rounded-[20%]' : 'h-10 w-full object-contain'} />
-        <div className="absolute inset-y-0 flex flex-col justify-center gap-4">
-          <span className="h-3 w-3 rounded-full border border-stone-300/60 bg-texture" />
-          <span className="h-3 w-3 rounded-full border border-stone-300/60 bg-texture" />
-        </div>
       </div>
-      <div className="min-w-0 px-3 pt-3 sm:px-4 sm:pt-4">
+      <div className="min-w-0 bg-paper px-3 pt-3 sm:px-4 sm:pt-4">
         {work.url
           ? <a href={work.url} target="_blank" rel="noopener noreferrer" aria-label={`${work.name} · ${work.action}`} className="block overflow-hidden bg-paper-dark">{cover}</a>
           : <div className="overflow-hidden bg-paper-dark">{cover}</div>}
@@ -112,8 +129,11 @@ function WorkTicket({ work, first, expanded, index }: { work: Work; first: boole
 }
 
 export function HomeWorksSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  useWorkFocusInView(sectionRef);
+
   return (
-    <section aria-labelledby="home-works-title" className="w-full">
+    <section ref={sectionRef} aria-labelledby="home-works-title" className="w-full">
       <header className="mb-5 flex items-baseline justify-between gap-2 px-2">
         <div className="flex items-baseline gap-3">
           <h2 id="home-works-title" className="font-serif text-[1.35rem] font-medium leading-tight text-ink">我的作品</h2>
@@ -127,23 +147,19 @@ export function HomeWorksSection() {
         {works.slice(0, 4).map((work, index) => {
           const externalUrl = work.storeUrl || work.url;
           const label = work.storeUrl ? 'App Store' : work.action;
-          const cardStyle = 'motion-card group flex min-w-0 flex-col overflow-hidden rounded-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent';
+          const cardStyle = 'motion-card work-focus-card group flex min-w-0 flex-col overflow-hidden rounded-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent';
           const revealStyle = { '--reveal-delay': `${index * 45}ms` } as React.CSSProperties;
           const content = <>
             <div className="overflow-hidden">
               <WorkCover work={work} className="motion-card-media" />
             </div>
             <div aria-hidden="true" className="home-work-perforation" />
-            <div className="flex min-h-[148px] flex-1 flex-col bg-paper px-3 pb-5 pt-3">
+            <div className="flex min-h-[148px] flex-1 flex-col bg-paper px-3 pb-4 pt-3">
               <p className="font-mono text-[9px] uppercase tracking-wider text-stone-500">{work.type}</p>
               <h3 className="mt-1.5 font-serif text-[17px] font-medium leading-tight group-hover:text-brand-accent">{work.name}</h3>
               <p className="mt-2.5 font-serif text-[13px] leading-relaxed text-stone-600">{work.description}</p>
             </div>
-            <div aria-hidden="true" className="relative bg-paper px-2.5">
-              <div className="ticket-perf-x w-full" />
-              <span className="pointer-events-none absolute -top-[4.5px] -left-1.5 h-3 w-3 rounded-full bg-texture" />
-              <span className="pointer-events-none absolute -top-[4.5px] -right-1.5 h-3 w-3 rounded-full bg-texture" />
-            </div>
+            <div aria-hidden="true" className="home-work-perforation" />
             <div className="bg-paper px-3 py-2.5 transition-colors duration-200 group-hover:bg-white">
               <span className="flex items-center justify-between text-xs text-brand-accent transition-colors group-hover:text-ink">
                 <span>{label}</span>
@@ -166,8 +182,10 @@ export function HomeWorksSection() {
 
 export function WorksSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?: NavLink[] }) {
   const { hash } = useLocation();
+  const sectionRef = useRef<HTMLElement>(null);
+  useWorkFocusInView(sectionRef);
   return (
-    <section aria-labelledby="works-title" className="page-enter-soft w-full">
+    <section ref={sectionRef} aria-labelledby="works-title" className="page-enter-soft w-full">
       <div className="relative z-40 mb-8 px-4 pt-4 pb-6">
         <div aria-hidden="true" className="ticket-nav-sheet pointer-events-none absolute inset-0 bg-paper" />
         <InlineTicketNav logoUrl={logoUrl} navLinks={navLinks} />

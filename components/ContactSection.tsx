@@ -166,9 +166,9 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
       <div>
         <div className="h-3 w-full jagged-top bg-paper"></div>
         
-        <TicketBase className="rounded-none bg-paper">
+        <TicketBase color="bg-transparent" className="rounded-none">
             {/* Form Section */}
-            <div className="p-8 pb-12 relative max-[359px]:px-4">
+            <div className="ticket-notch-b bg-paper p-8 pb-12 relative max-[359px]:px-4">
                 <div className="-mt-5 -mr-3 mb-5 flex items-center justify-between gap-3 max-[359px]:mr-0 max-[359px]:gap-1.5">
                     <div className="min-w-0 flex-1">
                         <p className="font-serif text-[15px] leading-6 text-stone-600 max-[359px]:text-sm">
@@ -290,9 +290,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
             </div>
 
             {/* Slogan Stub (Bottom Section) */}
-            <div className="relative bg-paper-dark p-8 text-center text-ink">
-                 <Notch className="-left-4 top-0 -translate-y-1/2" />
-                 <Notch className="-right-4 top-0 -translate-y-1/2" />
+            <div className="ticket-notch-t relative bg-paper-dark p-8 text-center text-ink">
 
                  <div className="my-6">
                      {/* Updated: 字体改为 font-sans (XiXianTingMingTi), 字号改小一号 (text-lg sm:text-xl) */}

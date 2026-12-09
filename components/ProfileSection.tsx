@@ -109,10 +109,10 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
 
   return (
     <div className="page-enter-soft flex justify-center w-full mb-6 sm:mb-12">
-      <TicketBase className="w-full rounded-b-2xl sm:rounded-2xl flex flex-col">
+      <TicketBase color="bg-transparent" className="w-full rounded-b-2xl sm:rounded-2xl flex flex-col">
         {/* 顶部海报区 */}
         <div
-            className="hero-film-frame relative aspect-[5/6] w-full sm:rounded-t-2xl overflow-hidden bg-paper"
+            className="hero-film-frame ticket-notch-b relative aspect-[5/6] w-full sm:rounded-t-2xl overflow-hidden bg-paper"
         >
             <img
                 src={defaultAvatarSrc}
@@ -156,13 +156,11 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
 
         {/* 核心信息区 */}
         <div
-            className="relative bg-paper-dark text-ink px-7 py-6"
+            className="ticket-notch-tb relative bg-paper-dark text-ink px-7 py-6"
             style={{
                 backgroundImage: 'linear-gradient(145deg, rgba(255,255,255,0.18), rgba(174,201,217,0.08))',
             }}
         >
-             <Notch className="-left-4 top-0 -translate-y-1/2" />
-             <Notch className="-right-4 top-0 -translate-y-1/2" />
              
              <div className="mt-2">
                  <div className="flex justify-between items-end mb-4">
@@ -208,12 +206,11 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
              </div>
         </div>
 
-        {/* 社交链接与条形码（白色区域） */}
-        <div className="bg-paper px-7 py-5 relative rounded-b-2xl">
-             <Notch className="-left-4 top-0 -translate-y-1/2" />
-             <Notch className="-right-4 top-0 -translate-y-1/2" />
+        {/* 社交链接与条形码（白色区域，独立背景层镂空避免裁切弹出二维码） */}
+        <div className="px-7 py-5 relative rounded-b-2xl">
+             <div aria-hidden="true" className="ticket-notch-t pointer-events-none absolute inset-0 rounded-b-2xl bg-paper" />
              
-        <div className="mt-2 flex flex-col items-center gap-6">
+        <div className="relative z-10 mt-2 flex flex-col items-center gap-6">
   <div className="flex flex-wrap justify-center items-center gap-4 px-1">
     {profile.socials.map(social => {
       const { label, icon: Icon } = getSocialConfig(social.platform);

@@ -55,9 +55,7 @@ export const FooterSignature = () => (
 );
 
 export const TicketFooter = () => (
-    <footer className="bg-paper-dark p-6 sm:p-8 mt-12 relative">
-        <Notch className="-left-4 top-0 -translate-y-1/2" />
-        <Notch className="-right-4 top-0 -translate-y-1/2" />
+    <footer className="ticket-notch-t bg-paper-dark p-6 sm:p-8 mt-12 relative">
         <div className="flex justify-between items-center text-[10px] opacity-30">
             <div className="w-8 h-10 overflow-hidden shrink-0"><BarcodeVertical /></div>
             <FooterSignature />
