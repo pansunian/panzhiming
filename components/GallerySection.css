@@ -205,10 +205,11 @@ html[data-theme="night"] .film-label {
 }
 .film-leader {
   position: absolute;
-  top: 20%;
+  top: 13%;
   right: 1px;
   width: 28px;
-  height: 60%;
+  height: 74%;
+  transform: translateX(12px);
   border-radius: 0 3px 3px 0;
   background: linear-gradient(90deg, #372e2666, transparent 50%), linear-gradient(153deg, #a1906b 5%, #cca169 28%, #aa7654 56%, #705250 98%);
   clip-path: polygon(0 0, 65% 0, 73% 4%, 76% 22%, 82% 29%, 100% 30%, 100% 100%, 0 100%);
@@ -216,12 +217,9 @@ html[data-theme="night"] .film-label {
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .film-leader { transition: transform 320ms cubic-bezier(.2,.7,.2,1); }
-  .film-card:is(:hover, :focus-visible) .film-leader { transform: translateX(25px); }
+  .film-card:is(:hover, :focus-visible) .film-leader { transform: translateX(26px); }
   .film-can::before { transition: transform 300ms ease, opacity 300ms ease; }
   .film-card:is(:hover, :focus-visible) .film-can::before { transform: scale(1.06,1.1); opacity: .84; }
-}
-@media (hover: none), (pointer: coarse) {
-  .film-card:first-child .film-leader { transform: translateX(11px); }
 }
 
 .film-ticket-list {
@@ -261,6 +259,7 @@ html[data-theme="night"] .film-label {
   transform-origin: 50% 85%;
 }
 .film-ticket .film-number, .film-ticket .film-count { font-size: 5.5px; }
+.film-ticket .film-leader { transform: translateX(9px); }
 .film-ticket-info {
   display: flex;
   flex-direction: column;
@@ -345,5 +344,5 @@ html[data-theme="night"] .film-label {
   .film-ticket:is(:hover, :focus-visible) { transform: translateY(-2px); box-shadow: 0 4px 10px rgb(var(--c-ink) / .07); }
   .film-ticket .film-stage { transition: transform .32s ease-out; }
   .film-ticket:is(:hover, :focus-visible) .film-stage { transform: rotate(-2deg); }
-  .film-ticket:is(:hover, :focus-visible) .film-leader { transform: translateX(16px); }
+  .film-ticket:is(:hover, :focus-visible) .film-leader { transform: translateX(17px); }
 }
