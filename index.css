@@ -355,8 +355,7 @@ html[data-theme="night"] .brand-signature-img {
 }
 
 .ticket-perf-x,
-.home-work-perforation,
-.ticket-stub-perforation {
+.home-work-perforation {
   --perf-radius: 1.1px;
   --perf-edge: 1.25px;
   --perf-pitch: 7px;
@@ -370,8 +369,7 @@ html[data-theme="night"] .brand-signature-img {
   background-position: center;
 }
 
-.home-work-perforation,
-.ticket-stub-perforation {
+.home-work-perforation {
   height: 12px;
   flex: none;
   /* Remove paper at each end and punch through the strip to the page texture. */
@@ -380,13 +378,6 @@ html[data-theme="night"] .brand-signature-img {
     radial-gradient(circle at 100% 50%, transparent 5.5px, rgb(var(--c-paper)) 6px) right / 51% 100% no-repeat;
   -webkit-mask: radial-gradient(circle, transparent var(--perf-radius), #000 var(--perf-edge)) center / var(--perf-pitch) 100% repeat-x;
   mask: radial-gradient(circle, transparent var(--perf-radius), #000 var(--perf-edge)) center / var(--perf-pitch) 100% repeat-x;
-}
-
-.ticket-stub-teeth {
-  height: 3px;
-  background:
-    linear-gradient(135deg, rgb(var(--c-paper)) 25%, transparent 25%) center top / 6px 6px repeat-x,
-    linear-gradient(225deg, rgb(var(--c-paper)) 25%, transparent 25%) center top / 6px 6px repeat-x;
 }
 
 /* 针对 iOS Safari 的 100vh 修复 */
