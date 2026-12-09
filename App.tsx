@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
-import { Routes, Route, useLocation, Navigate, Link } from 'react-router-dom';
-import { FooterSignature } from './components/TicketUI';
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { ListTicketFooter } from './components/TicketUI';
 import { ProfileSection } from './components/ProfileSection';
 import { GalleryDiarySection } from './components/GallerySection';
 import { ThoughtSection } from './components/ThoughtSection';
@@ -13,7 +13,7 @@ import { DeskLampPullCord } from './components/DeskLampPullCord';
 
 const UsesSection = lazy(() => import('./components/UsesSection').then((m) => ({ default: m.UsesSection })));
 const DetailView = lazy(() => import('./components/DetailView').then((m) => ({ default: m.DetailView })));
-import { Profile, PhotoGroup, Thought, BlogPost } from './types';
+import { Profile, PhotoGroup, Thought, BlogPost, NavLink } from './types';
 import { Info, AlertCircle } from 'lucide-react';
 import { mockProfile, mockGallery, mockThoughts, mockPosts, mockAbout } from './data/mockData';
 
@@ -106,7 +106,14 @@ const fetchStaticVersion = async (signal?: AbortSignal) => {
 };
 
 // --- 布局组件 ---
-const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; isHome?: boolean; isList?: boolean; }> = ({ children, isDemoMode, isHome, isList }) => (
+const MainLayout: React.FC<{
+  children?: React.ReactNode;
+  isDemoMode?: boolean;
+  isHome?: boolean;
+  isList?: boolean;
+  navLinks?: NavLink[];
+  archiveLabel?: string;
+}> = ({ children, isDemoMode, isHome, isList, navLinks, archiveLabel }) => (
   <div className="min-h-screen flex flex-col text-ink font-sans selection:bg-ink selection:text-paper overflow-x-clip">
     {isDemoMode && (
       <div className="bg-amber-50/90 backdrop-blur-sm border-b border-amber-200 px-4 py-2 flex items-center justify-center gap-2 sticky top-0 z-[60]">
@@ -119,12 +126,9 @@ const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; i
         {children}
       </main>
       {isList && (
-        <footer className="mt-6 flex justify-center pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
-          <Link to="/" aria-label="先见志明，返回首页"
-            className="inline-flex min-h-11 items-center text-[13px] text-stone-600 hover:text-ink focus-visible:outline-brand-accent">
-            <FooterSignature />
-          </Link>
-        </footer>
+        <div className="mt-10 w-full max-w-[420px] mx-auto px-0 sm:px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-8 shrink-0">
+          <ListTicketFooter navLinks={navLinks} archiveLabel={archiveLabel} />
+        </div>
       )}
     </div>
   </div>
@@ -314,16 +318,21 @@ const App: React.FC = () => {
           </div>
         </MainLayout>
       } />
-      <Route path="/uses" element={<MainLayout isDemoMode={isDemoMode} isList><UsesSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
-      <Route path="/works" element={<MainLayout isDemoMode={isDemoMode} isList><WorksSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
+      <Route path="/uses" element={<MainLayout isDemoMode={isDemoMode} isList navLinks={profile.navLinks} archiveLabel="DAILY SETUP · USES"><UsesSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
+      <Route path="/works" element={<MainLayout isDemoMode={isDemoMode} isList navLinks={profile.navLinks} archiveLabel="06 WORKS · AI STUDIO"><WorksSection logoUrl={profile.logoUrl} navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/gallery" element={
-        <MainLayout isDemoMode={isDemoMode} isList>
+        <MainLayout
+          isDemoMode={isDemoMode}
+          isList
+          navLinks={profile.navLinks}
+          archiveLabel={photoGroups.length > 0 ? `${String(photoGroups.length).padStart(2, '0')} ROLLS · ${photoGroups.reduce((sum, g) => sum + (g.count || 0), 0)} SHOTS` : 'FILM ROLLS · ARCHIVE'}
+        >
           <GalleryDiarySection groups={photoGroups} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} />
         </MainLayout>
       } />
       <Route path="/gallery/:id" element={<DetailView contentVersion={contentVersion} indexLoading={isLoading} items={photoGroups} type="gallery" logoUrl={profile.logoUrl} navLinks={profile.navLinks} />} />
-      <Route path="/thoughts" element={<MainLayout isDemoMode={isDemoMode} isList><ThoughtSection thoughts={thoughts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
-      <Route path="/blog" element={<MainLayout isDemoMode={isDemoMode} isList><BlogSection posts={posts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
+      <Route path="/thoughts" element={<MainLayout isDemoMode={isDemoMode} isList navLinks={profile.navLinks} archiveLabel={thoughts.length > 0 ? `${String(thoughts.length).padStart(2, '0')} NOTES · ARCHIVE` : 'NOTES · ARCHIVE'}><ThoughtSection thoughts={thoughts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
+      <Route path="/blog" element={<MainLayout isDemoMode={isDemoMode} isList navLinks={profile.navLinks} archiveLabel={posts.length > 0 ? `${String(posts.length).padStart(2, '0')} ARTICLES · ARCHIVE` : 'ARTICLES · ARCHIVE'}><BlogSection posts={posts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/blog/:id/index.html" element={<Navigate to={location.pathname.replace(/\/index\.html\/?$/, '') + location.search + location.hash} replace />} />
       <Route path="/blog/:id" element={<DetailView contentVersion={contentVersion} indexLoading={isLoading} items={posts} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />} />
       <Route path="/aboutme" element={

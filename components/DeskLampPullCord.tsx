@@ -190,8 +190,8 @@ export const DeskLampPullCord: React.FC = () => {
 
   return (
     <>
-      {/* 深夜书桌台灯顶部暖光光晕 */}
-      <div className="desk-lamp-halo" aria-hidden="true" />
+      {/* 深夜书桌台灯顶部暖光光晕（仅桌面端显示，手机端保持顶部背景纯净通透） */}
+      <div className="desk-lamp-halo hidden md:block" aria-hidden="true" />
 
       {/* 电脑端：右上角包豪斯吊灯 + 物理拉绳开关（日夜造型完全一致，仅切换灯泡亮灭） */}
       <button

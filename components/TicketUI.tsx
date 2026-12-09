@@ -1,4 +1,7 @@
 import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { NavLink } from '../types';
+import { getDrawerNavLinks } from '../utils/navigation';
 
 // 扁平化半圆打孔，移除任何阴影，实现纯粹的切割感
 export const Notch = ({ className = "" }: { className?: string }) => (
@@ -62,3 +65,74 @@ export const TicketFooter = () => (
         </div>
     </footer>
 );
+
+interface ListTicketFooterProps {
+  navLinks?: NavLink[];
+  archiveLabel?: string;
+}
+
+export const ListTicketFooter: React.FC<ListTicketFooterProps> = ({ navLinks, archiveLabel }) => {
+  const location = useLocation();
+  const links = getDrawerNavLinks(navLinks);
+  const year = new Date().getFullYear();
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <footer className="ticket-footer-sheet relative bg-paper px-[18px] pt-5 pb-4 transition-colors">
+      <div className="flex items-center justify-between gap-2.5 border-b border-dashed border-stone-300/80 pb-3">
+        <nav aria-label="栏目快速跳转" className="flex flex-wrap items-center gap-x-[11px] gap-y-1.5 font-serif text-[12px]">
+          {links.map((link) => {
+            const isHome = link.path === '/';
+            const isActive = isHome
+              ? location.pathname === '/'
+              : location.pathname === link.path || location.pathname.startsWith(`${link.path}/`);
+            return (
+              <Link
+                key={link.id}
+                to={link.path}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative transition-colors ${
+                  isActive
+                    ? 'font-semibold text-ink after:absolute after:inset-x-0 after:-bottom-[3px] after:h-[1.5px] after:bg-brand-accent after:content-[""]'
+                    : 'text-stone-600 hover:text-brand-accent'
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <button
+          type="button"
+          onClick={scrollToTop}
+          aria-label="回到页面顶部"
+          className="shrink-0 py-0.5 font-mono text-[10.5px] tracking-[0.06em] text-stone-500 transition-all hover:-translate-y-0.5 hover:text-brand-accent"
+        >
+          ↑ TOP
+        </button>
+      </div>
+
+      <div className="flex items-end justify-between gap-3 pt-3.5">
+        <Link to="/" aria-label="先见志明，返回首页" className="group flex flex-col gap-0.5">
+          <span className="whitespace-nowrap font-serif text-[13px] font-semibold tracking-[0.28em] text-ink transition-colors group-hover:text-brand-accent">
+            先见志明
+          </span>
+          <span className="whitespace-nowrap font-mono text-[9px] tracking-[0.34em] text-stone-500">
+            PANZHIMING.COM
+          </span>
+        </Link>
+        <div className="flex flex-col items-end gap-1.5 font-mono leading-none">
+          {archiveLabel && (
+            <span className="text-[9.5px] tracking-[0.12em] text-stone-500 uppercase">
+              {archiveLabel}
+            </span>
+          )}
+          <span className="text-[9px] tracking-[0.1em] text-stone-400">© {year}</span>
+        </div>
+      </div>
+    </footer>
+  );
+};
