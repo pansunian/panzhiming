@@ -65,7 +65,7 @@ const actionStyle = 'inline-flex min-h-10 items-center gap-1 text-xs text-brand-
 
 function WorkTicket({ work, first, expanded }: { work: Work; first: boolean; expanded: boolean }) {
   const cover = (
-    <img src={`/works/covers/${work.cover}.webp`} alt={work.coverAlt}
+    <img src={`/works/covers/${work.cover}.webp?v=e5ec33f`} alt={work.coverAlt}
       width={960} height={540} loading={first ? 'eager' : 'lazy'} decoding="async"
       className="block aspect-video h-auto w-full object-cover" />
   );
