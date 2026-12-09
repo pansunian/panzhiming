@@ -73,6 +73,7 @@ const getSocialConfig = (platform: string) => {
 };
 
 const HERO_AVATAR_URL = '/renwu-cloud-dancer.webp';
+const HERO_AVATAR_NIGHT_URL = '/renwu-cloud-dancer-night.jpg';
 
 export const ProfileSection: React.FC<Props> = ({ profile }) => {
   const navLinks = normalizeNavLinks(profile.navLinks);
@@ -106,6 +107,7 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
 
   // 优化头像 URL
   const defaultAvatarSrc = optimizeImage(HERO_AVATAR_URL, 640, 70);
+  const nightAvatarSrc = optimizeImage(HERO_AVATAR_NIGHT_URL, 640, 70);
 
   return (
     <div className="page-enter-soft flex justify-center w-full mb-6 sm:mb-12">
@@ -122,15 +124,16 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                 className="absolute inset-0 w-full h-full object-cover"
                 style={{ objectPosition: '60% 74%' }}
             />
-            {/* 深夜模式彩蛋：点亮 MacBook 背面的苹果 Logo 灯 */}
-            <div
+            {/* 深夜模式：无缝切换为像素对齐的夜景实拍版（含 MacBook 背面点亮的苹果 Logo 灯） */}
+            <img
+                src={nightAvatarSrc}
+                alt=""
                 aria-hidden="true"
-                className="hero-macbook-glow pointer-events-none absolute z-10"
-                style={{ left: '72.59%', top: '74.21%' }}
-            >
-                <span className="hero-macbook-halo" />
-                <span className="hero-macbook-apple" />
-            </div>
+                loading="eager"
+                decoding="async"
+                className="hero-night-portrait pointer-events-none absolute inset-0 w-full h-full object-cover"
+                style={{ objectPosition: '60% 74%' }}
+            />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-[#6f7c7e]/80 via-[#9dacad]/32 to-transparent" />
             <div className="absolute top-[calc(env(safe-area-inset-top,0px)+1.5rem)] sm:top-6 left-0 w-full text-center text-ink/65">
                 <p className="font-mono text-[9px] tracking-[0.55em] uppercase">Life Archives</p>
