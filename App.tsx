@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
-import { TicketFooter } from './components/TicketUI';
+import { Routes, Route, useLocation, Navigate, Link } from 'react-router-dom';
+import { FooterSignature } from './components/TicketUI';
 import { ProfileSection } from './components/ProfileSection';
 import { GalleryDiarySection } from './components/GallerySection';
 import { ThoughtSection } from './components/ThoughtSection';
@@ -119,10 +119,12 @@ const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; i
         {children}
       </main>
       {isList && (
-        <div className="w-full max-w-[420px] overflow-hidden px-2 pb-8 sm:px-4">
-          <TicketFooter />
-          <div aria-hidden="true" className="h-4 w-full jagged-bottom bg-paper-dark" />
-        </div>
+        <footer className="mt-6 flex justify-center pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+          <Link to="/" aria-label="先见志明，返回首页"
+            className="inline-flex min-h-11 items-center text-[13px] text-stone-600 hover:text-ink focus-visible:outline-brand-accent">
+            <FooterSignature />
+          </Link>
+        </footer>
       )}
     </div>
   </div>
