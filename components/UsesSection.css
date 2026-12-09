@@ -48,7 +48,9 @@
 }
 .uses-ticket-wrap {
   width: 100%;
-  margin-bottom: 24px;
+}
+.uses-ticket-wrap + .uses-ticket-wrap {
+  margin-top: 24px;
 }
 .uses-section {
   position: relative;

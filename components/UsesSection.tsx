@@ -89,7 +89,7 @@ export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?
         })}
       </div>
 
-      {sections.map(({ label, id, unit, items }) => (
+      {sections.map(({ label, id, unit, items }, sectionIndex) => (
         <div key={id} className="uses-ticket-wrap">
           <section className={'uses-section uses-section-' + id} aria-labelledby={'uses-' + id}>
             <header className="uses-section-title">
@@ -137,7 +137,7 @@ export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?
               })}
             </ul>
           </section>
-          <div className="h-2.5 w-full jagged-bottom bg-paper" aria-hidden="true" />
+          {sectionIndex < sections.length - 1 && <div className="h-2.5 w-full jagged-bottom bg-paper" aria-hidden="true" />}
         </div>
       ))}
     </section>

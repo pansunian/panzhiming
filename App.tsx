@@ -14,7 +14,7 @@ import { DeskLampPullCord } from './components/DeskLampPullCord';
 const UsesSection = lazy(() => import('./components/UsesSection').then((m) => ({ default: m.UsesSection })));
 const DetailView = lazy(() => import('./components/DetailView').then((m) => ({ default: m.DetailView })));
 import { Profile, PhotoGroup, Thought, BlogPost } from './types';
-import { Info, AlertCircle } from 'lucide-react';
+import { Info, AlertCircle, ArrowUpRight } from 'lucide-react';
 import { mockProfile, mockGallery, mockThoughts, mockPosts, mockAbout } from './data/mockData';
 
 // --- 本地快照兜底：先显示上一次可用内容，再后台更新 ---
@@ -115,15 +115,20 @@ const MainLayout: React.FC<{ children?: React.ReactNode; isDemoMode?: boolean; i
       </div>
     )}
     <div className={`flex-grow w-full flex flex-col items-center ${isHome ? '' : 'bg-texture'}`}>
-      <main className={`w-full max-w-[420px] mx-auto px-2 sm:px-4 ${isList ? 'flex-1 pt-0' : isHome ? 'pt-0 pb-20 sm:pt-12' : 'pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-20 sm:pt-12'} shrink-0`}>
+      <main className={`w-full max-w-[420px] mx-auto px-2 sm:px-4 ${isList ? 'pt-0' : isHome ? 'pt-0 pb-20 sm:pt-12' : 'pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-20 sm:pt-12'} shrink-0`}>
         {children}
       </main>
       {isList && (
-        <footer className="mt-6 flex justify-center pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+        <footer className="w-full max-w-[420px] px-2 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:px-4">
+          <div aria-hidden="true" className="ticket-stub-perforation" />
           <Link to="/" aria-label="先见志明，返回首页"
-            className="inline-flex min-h-11 items-center text-[13px] text-stone-600 hover:text-ink focus-visible:outline-brand-accent">
-            <FooterSignature />
+            className="group flex min-h-11 items-stretch justify-between bg-paper text-stone-600 hover:text-ink focus-visible:outline-brand-accent">
+            <span className="flex items-center text-[11px]"><FooterSignature /></span>
+            <span className="my-2 flex items-center gap-2 border-l border-dashed border-stone-300 px-4 font-serif text-xs">
+              返回首页<ArrowUpRight size={13} aria-hidden="true" />
+            </span>
           </Link>
+          <div aria-hidden="true" className="ticket-stub-teeth" />
         </footer>
       )}
     </div>
