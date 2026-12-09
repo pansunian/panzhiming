@@ -190,7 +190,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                   {printedSlip && (
                     <div
                       key={`${printedSlip.thought.id}-${printSeq}`}
-                      className="page-enter-soft ticket-notch-tb-sm relative -mx-6 mt-5 bg-[#fcfcfa] px-6 py-4 text-left"
+                      className="receipt-print-enter ticket-notch-tb-sm relative -mx-6 mt-5 bg-[#fcfcfa] px-6 py-4 text-left"
                     >
                       <div aria-hidden="true" className="ticket-perf-x absolute top-0 left-3 right-3 -translate-y-1/2" />
                       <div aria-hidden="true" className="ticket-perf-x absolute bottom-0 left-3 right-3 translate-y-1/2" />
@@ -234,9 +234,9 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                   {filteredThoughts.map((thought, index) => (
                       <div
                           key={thought.id}
-                          data-reveal=""
-                          style={{ '--reveal-delay': `${Math.min(index % 4, 3) * 45}ms` } as React.CSSProperties}
-                          className="motion-card group"
+                          data-reveal="receipt"
+                          style={{ '--reveal-delay': `${Math.min(index % 4, 3) * 55}ms` } as React.CSSProperties}
+                          className="motion-card receipt-reveal-item group"
                       >
                           <div className="flex justify-between items-baseline mb-2">
                               <span className="text-[10px] text-stone-300 font-[system-ui,sans-serif] tracking-widest">{String(index + 1).padStart(3, '0')}</span>

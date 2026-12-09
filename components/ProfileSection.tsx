@@ -73,7 +73,7 @@ const getSocialConfig = (platform: string) => {
 };
 
 const HERO_AVATAR_URL = '/renwu-cloud-dancer.webp';
-const HERO_AVATAR_NIGHT_URL = '/renwu-cloud-dancer-night.jpg';
+const HERO_AVATAR_NIGHT_URL = '/renwu-cloud-dancer-night.jpg?v=2';
 
 export const ProfileSection: React.FC<Props> = ({ profile }) => {
   const navLinks = normalizeNavLinks(profile.navLinks);
@@ -110,11 +110,11 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
   const nightAvatarSrc = optimizeImage(HERO_AVATAR_NIGHT_URL, 640, 70);
 
   return (
-    <div className="page-enter-soft flex justify-center w-full mb-6 sm:mb-12">
-      <TicketBase color="bg-transparent" className="w-full rounded-b-2xl sm:rounded-2xl flex flex-col">
+    <div className="page-enter-soft flex justify-center w-full mb-6 px-2.5 pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] sm:mb-12 sm:px-0 sm:pt-0">
+      <TicketBase color="bg-transparent" className="w-full rounded-2xl flex flex-col">
         {/* 顶部海报区 */}
         <div
-            className="hero-film-frame ticket-notch-b relative aspect-[5/6] w-full sm:rounded-t-2xl overflow-hidden bg-paper"
+            className="hero-film-frame ticket-notch-b relative aspect-[4/4.35] sm:aspect-[5/6] w-full rounded-t-2xl overflow-hidden bg-paper ring-1 ring-inset ring-ink/[0.08]"
         >
             <img
                 src={defaultAvatarSrc}
@@ -122,7 +122,7 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                 loading="eager"
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover"
-                style={{ objectPosition: '60% 74%' }}
+                style={{ objectPosition: '60% 75%' }}
             />
             {/* 深夜模式：无缝切换为像素对齐的夜景实拍版（含 MacBook 背面点亮的苹果 Logo 灯） */}
             <img
@@ -132,13 +132,15 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                 loading="eager"
                 decoding="async"
                 className="hero-night-portrait pointer-events-none absolute inset-0 w-full h-full object-cover"
-                style={{ objectPosition: '60% 74%' }}
+                style={{ objectPosition: '60% 75%' }}
             />
+            {/* 浅色模式右上微压暗过渡，避免主图石灰色块与浅色页面背景融为一体 */}
+            <div aria-hidden="true" className="hero-light-top-scrim pointer-events-none absolute inset-0" />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-[#6f7c7e]/80 via-[#9dacad]/32 to-transparent" />
-            <div className="absolute top-[calc(env(safe-area-inset-top,0px)+1.5rem)] sm:top-6 left-0 w-full text-center text-ink/65">
+            <div className="absolute top-4 sm:top-6 left-0 w-full text-center text-ink/65">
                 <p className="font-mono text-[9px] tracking-[0.55em] uppercase">Life Archives</p>
             </div>
-            <MobileLampButton variant="hero" className="absolute top-[calc(env(safe-area-inset-top,0px)+1rem)] sm:top-4 right-4 z-20" />
+            <MobileLampButton variant="hero" className="absolute top-3.5 sm:top-4 right-3.5 sm:right-4 z-20" />
             <div className="absolute bottom-8 left-7 right-7 text-white drop-shadow-[0_1px_8px_rgba(17,18,18,0.2)]">
                  <h2 className="mb-0.5 font-serif text-[10px] tracking-[0.18em] opacity-75">一个营销人的 AI Studio</h2>
                  <img

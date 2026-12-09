@@ -80,6 +80,15 @@ export function useDeskLampTheme() {
       }).catch(() => {});
     } else {
       commit();
+      if (!reduced && originX !== undefined && originY !== undefined) {
+        const wave = document.createElement('div');
+        wave.setAttribute('aria-hidden', 'true');
+        wave.className = `lamp-wave-fallback ${next === 'night' ? 'is-night' : 'is-day'}`;
+        wave.style.setProperty('--wave-x', `${originX}px`);
+        wave.style.setProperty('--wave-y', `${originY}px`);
+        document.body.appendChild(wave);
+        window.setTimeout(() => wave.remove(), 560);
+      }
     }
   };
 
@@ -105,10 +114,10 @@ export const MobileLampButton: React.FC<{ variant?: 'nav' | 'hero'; className?: 
         onClick={handleClick}
         aria-pressed={isNight}
         aria-label={isNight ? '切回日间模式' : '切换深夜模式'}
-        className={`flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-sm transition-colors md:hidden ${
+        className={`flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-sm transition-all duration-150 active:scale-90 md:hidden ${
           isNight
             ? 'border-[#f6d598]/45 bg-[#181a1b]/50 text-[#f6d598]'
-            : 'border-ink/15 bg-paper/65 text-ink/70 hover:text-ink'
+            : 'border-ink/15 bg-paper/75 text-ink/75 hover:text-ink'
         } ${className}`}
       >
         {isNight ? <Sun size={13} strokeWidth={1.7} /> : <Moon size={13} strokeWidth={1.7} />}
@@ -123,7 +132,7 @@ export const MobileLampButton: React.FC<{ variant?: 'nav' | 'hero'; className?: 
       aria-pressed={isNight}
       aria-label={isNight ? '切回日间模式' : '切换深夜模式'}
       title={isNight ? '日间模式' : '深夜模式'}
-      className={`flex h-8 w-8 items-center justify-center transition-colors md:hidden ${
+      className={`flex h-8 w-8 items-center justify-center transition-all duration-150 active:scale-90 md:hidden ${
         isNight ? 'text-[#f3cf95]' : 'text-stone-500 hover:text-ink'
       } ${className}`}
     >

@@ -229,51 +229,6 @@ const App: React.FC = () => {
     };
   }, [location.pathname]);
 
-  // 卡片随滚动轻柔摊开：监听所有 [data-reveal] 元素进入视口后一次性展开
-  useEffect(() => {
-    const revealAllNow = () => {
-      document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
-        el.setAttribute('data-reveal', 'visible');
-      });
-    };
-
-    if (
-      typeof IntersectionObserver === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      revealAllNow();
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.setAttribute('data-reveal', 'visible');
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { rootMargin: '0px 0px -5% 0px', threshold: 0.06 }
-    );
-
-    const observePending = () => {
-      document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-reveal="visible"])').forEach((el) => {
-        observer.observe(el);
-      });
-    };
-
-    observePending();
-
-    const mutationObserver = new MutationObserver(() => observePending());
-    mutationObserver.observe(document.body, { childList: true, subtree: true });
-
-    return () => {
-      observer.disconnect();
-      mutationObserver.disconnect();
-    };
-  }, [location.pathname]);
-
   useEffect(() => {
     if (location.pathname.replace(/\/$/, '') === '/uses') {
       document.title = '在用｜先见志明';

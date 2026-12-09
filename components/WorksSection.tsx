@@ -98,9 +98,9 @@ function WorkTicket({ work, first, expanded, index }: { work: Work; first: boole
       id={work.cover}
       data-reveal=""
       style={{ '--reveal-delay': `${Math.min(index % 4, 3) * 45}ms` } as React.CSSProperties}
-      className="motion-card work-focus-card scroll-mt-3 grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 text-ink sm:grid-cols-[76px_minmax(0,1fr)]"
+      className="motion-card work-focus-card work-tear-card scroll-mt-3 grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 text-ink sm:grid-cols-[76px_minmax(0,1fr)]"
     >
-      <div aria-hidden="true" className="work-stub-holes relative flex justify-center border-r border-dashed border-stone-300/85 bg-paper px-2 pt-5">
+      <div aria-hidden="true" className="work-stub-holes work-ticket-stub relative flex justify-center border-r border-dashed border-stone-300/85 bg-paper px-2 pt-5">
         <img src={`/works/${work.image}.webp`} alt="" width={38} height={38} className={work.type.endsWith('App') ? 'h-fit w-full max-w-10 rounded-[20%]' : 'h-10 w-full object-contain'} />
       </div>
       <div className="min-w-0 bg-paper px-3 pt-3 sm:px-4 sm:pt-4">
@@ -147,7 +147,7 @@ export function HomeWorksSection() {
         {works.slice(0, 4).map((work, index) => {
           const externalUrl = work.storeUrl || work.url;
           const label = work.storeUrl ? 'App Store' : work.action;
-          const cardStyle = 'motion-card work-focus-card group flex min-w-0 flex-col overflow-hidden rounded-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent';
+          const cardStyle = 'motion-card work-focus-card work-tear-card group flex min-w-0 flex-col overflow-hidden rounded-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent';
           const revealStyle = { '--reveal-delay': `${index * 45}ms` } as React.CSSProperties;
           const content = <>
             <div className="overflow-hidden">
@@ -160,7 +160,7 @@ export function HomeWorksSection() {
               <p className="mt-2.5 font-serif text-[13px] leading-relaxed text-stone-600">{work.description}</p>
             </div>
             <div aria-hidden="true" className="home-work-perforation" />
-            <div className="bg-paper px-3 py-2.5 transition-colors duration-200 group-hover:bg-white">
+            <div className="work-ticket-stub-bottom bg-paper px-3 py-2.5 transition-colors duration-200 group-hover:bg-white">
               <span className="flex items-center justify-between text-xs text-brand-accent transition-colors group-hover:text-ink">
                 <span>{label}</span>
                 {externalUrl ? (

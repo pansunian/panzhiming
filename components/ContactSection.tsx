@@ -14,6 +14,7 @@ function postmarkDate(now: Date) {
 
 function ContactPostmark({ delivered }: { delivered: boolean }) {
   const [date, setDate] = useState(() => postmarkDate(new Date()));
+  const [stampCount, setStampCount] = useState(0);
 
   useEffect(() => {
     let midnightTimer: number;
@@ -35,9 +36,21 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
     };
   }, [delivered]);
 
+  const isStamped = delivered || stampCount > 0;
+
   return (
-    <svg viewBox="0 0 162 126" role="img" aria-label={`先见志明留言邮戳，西宁东收费站，${date}`}
-      className={`block w-24 shrink-0 -rotate-3 sm:w-[104px] transition-colors ${delivered ? 'postmark-stamp text-brand-accent' : 'text-[#596b6e]'}`}>
+    <button
+      type="button"
+      onClick={() => setStampCount((c) => c + 1)}
+      title="轻点盖一枚西宁东邮戳"
+      aria-label={`先见志明留言邮戳，西宁东收费站，${date}，点击重新盖印`}
+      className="group shrink-0 cursor-pointer border-0 bg-transparent p-0 transition-transform duration-150 active:scale-95 focus-visible:outline-none"
+    >
+    <svg
+      key={stampCount}
+      viewBox="0 0 162 126"
+      aria-hidden="true"
+      className={`block w-24 -rotate-3 sm:w-[104px] transition-colors ${isStamped ? 'postmark-stamp' : ''} ${delivered || stampCount % 2 === 1 ? 'text-brand-accent' : 'text-[#596b6e]'}`}>
       <defs>
         <clipPath id="contact-stamp-scenery"><circle cx="98" cy="62" r="54" /></clipPath>
         <mask id="contact-stamp-wordmark" x="52" y="58" width="92" height="26" maskUnits="userSpaceOnUse">
@@ -92,6 +105,7 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
         <textPath href="#contact-stamp-date" startOffset="50%">{date}</textPath>
       </text>
     </svg>
+    </button>
   );
 }
 

@@ -4,7 +4,7 @@ import { Link, useParams, Navigate, useLocation } from 'react-router-dom';
 import { BlogPost, NavLink, PhotoGroup } from '../types';
 import { TicketBase, DashedLine, Notch, TicketFooter } from './TicketUI';
 import { InlineTicketNav } from './NavBar';
-import { Clock, Camera, Loader2, Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, ExternalLink, FileText, X } from 'lucide-react';
+import { ArrowUp, Clock, Camera, Loader2, Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, ExternalLink, FileText, X } from 'lucide-react';
 import { ArticleLink, describeLink, WebLinkMark } from './ArticleLinks';
 import { ArticleComments } from './ArticleComments';
 import { ManualContact, readManualContact } from './ManualContact';
@@ -256,7 +256,10 @@ const GalleryLightbox: React.FC<{
     const current = images[activeIndex];
     const parsed = parseCaptionData(current?.caption || '');
     const fullSrc = optimizeImage(current?.url || '', 1800);
-    const touchStartX = useRef<number | null>(null);
+    const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+    const dragAxisRef = useRef<'x' | 'y' | null>(null);
+    const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+    const [isDragging, setIsDragging] = useState(false);
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;
@@ -279,25 +282,69 @@ const GalleryLightbox: React.FC<{
 
     if (!current) return null;
 
+    const downProgress = Math.min(1, Math.max(0, dragOffset.y) / 260);
+    const backdropOpacity = Math.max(0.28, 0.94 - downProgress * 0.66);
+    const figureScale = 1 - downProgress * 0.14;
+
     return createPortal(
         <div
             role="dialog"
             aria-modal="true"
             aria-label="全屏查看摄影作品"
-            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#111212]/94 p-4 backdrop-blur-sm sm:p-8"
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-4 backdrop-blur-sm touch-none sm:p-8"
+            style={{
+                backgroundColor: `rgba(17, 18, 18, ${backdropOpacity})`,
+                transition: isDragging ? 'none' : 'background-color 260ms ease',
+            }}
             onClick={onClose}
-            onTouchStart={(e) => { touchStartX.current = e.touches[0]?.clientX ?? null; }}
-            onTouchEnd={(e) => {
-                if (touchStartX.current === null || images.length <= 1) return;
-                const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
-                const delta = endX - touchStartX.current;
-                touchStartX.current = null;
-                if (Math.abs(delta) > 45) {
-                    onChange(delta > 0 ? (activeIndex - 1 + images.length) % images.length : (activeIndex + 1) % images.length);
+            onTouchStart={(e) => {
+                if (e.touches.length !== 1) return;
+                touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                dragAxisRef.current = null;
+                setIsDragging(true);
+            }}
+            onTouchMove={(e) => {
+                const start = touchStartRef.current;
+                if (!start || e.touches.length !== 1) return;
+                const dx = e.touches[0].clientX - start.x;
+                const dy = e.touches[0].clientY - start.y;
+                if (!dragAxisRef.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+                    dragAxisRef.current = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
+                }
+                if (dragAxisRef.current === 'y') {
+                    const dampedY = dy > 0 ? dy : dy * 0.25;
+                    setDragOffset({ x: 0, y: dampedY });
+                } else if (dragAxisRef.current === 'x' && images.length > 1) {
+                    setDragOffset({ x: dx * 0.62, y: 0 });
                 }
             }}
+            onTouchEnd={() => {
+                const axis = dragAxisRef.current;
+                const { x, y } = dragOffset;
+                touchStartRef.current = null;
+                dragAxisRef.current = null;
+                setIsDragging(false);
+                if (axis === 'y' && y > 92) {
+                    onClose();
+                    return;
+                }
+                if (axis === 'x' && images.length > 1 && Math.abs(x) > 42) {
+                    onChange(x > 0 ? (activeIndex - 1 + images.length) % images.length : (activeIndex + 1) % images.length);
+                }
+                setDragOffset({ x: 0, y: 0 });
+            }}
+            onTouchCancel={() => {
+                touchStartRef.current = null;
+                dragAxisRef.current = null;
+                setIsDragging(false);
+                setDragOffset({ x: 0, y: 0 });
+            }}
         >
-            <div className="fixed top-4 left-5 right-5 flex items-center justify-between text-paper/75" onClick={(e) => e.stopPropagation()}>
+            <div
+                className="fixed top-4 left-5 right-5 flex items-center justify-between text-paper/75 transition-opacity duration-200"
+                style={{ opacity: Math.max(0.2, 1 - downProgress * 1.4) }}
+                onClick={(e) => e.stopPropagation()}
+            >
                 <span className="font-mono text-[11px] tracking-[0.2em]">
                     {String(activeIndex + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
                 </span>
@@ -317,7 +364,7 @@ const GalleryLightbox: React.FC<{
                         type="button"
                         aria-label="上一张"
                         onClick={(e) => { e.stopPropagation(); onChange((activeIndex - 1 + images.length) % images.length); }}
-                        className="fixed left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-paper transition-colors hover:bg-white/15 sm:left-6"
+                        className="fixed left-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-paper transition-colors hover:bg-white/15 sm:left-6 sm:flex"
                     >
                         <ChevronLeft size={20} />
                     </button>
@@ -325,19 +372,27 @@ const GalleryLightbox: React.FC<{
                         type="button"
                         aria-label="下一张"
                         onClick={(e) => { e.stopPropagation(); onChange((activeIndex + 1) % images.length); }}
-                        className="fixed right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-paper transition-colors hover:bg-white/15 sm:right-6"
+                        className="fixed right-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-paper transition-colors hover:bg-white/15 sm:right-6 sm:flex"
                     >
                         <ChevronRight size={20} />
                     </button>
                 </>
             )}
 
-            <figure className="flex max-h-[86vh] max-w-[92vw] flex-col items-center" onClick={(e) => e.stopPropagation()}>
-                <div className="inline-flex w-fit max-w-full flex-col overflow-hidden bg-white">
+            <figure
+                className="flex max-h-[86vh] max-w-[92vw] flex-col items-center will-change-transform"
+                style={{
+                    transform: `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) scale(${figureScale})`,
+                    transition: isDragging ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+                onClick={(e) => e.stopPropagation()}
+            >
+                <div className="inline-flex w-fit max-w-full flex-col overflow-hidden bg-white shadow-2xl">
                     <img
                         src={fullSrc}
                         alt={parsed.locationMain || '摄影作品'}
-                        className="block max-h-[72vh] w-auto max-w-full object-contain"
+                        className="block max-h-[72vh] w-auto max-w-full object-contain select-none"
+                        draggable={false}
                     />
                     <figcaption className="flex items-start justify-between gap-6 bg-white px-5 pb-3.5 pt-4 text-[#111212] sm:px-7">
                         <div className="flex flex-col text-left">
@@ -359,6 +414,13 @@ const GalleryLightbox: React.FC<{
                     </figcaption>
                 </div>
             </figure>
+
+            <p
+                className="fixed bottom-6 font-mono text-[10px] tracking-[0.2em] text-paper/45 sm:hidden"
+                style={{ opacity: Math.max(0, 1 - downProgress * 2.2) }}
+            >
+                {images.length > 1 ? '下滑关闭 · 左右切图' : '下滑关闭'}
+            </p>
         </div>,
         document.body
     );
@@ -704,6 +766,21 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                 </TicketBase>
                 <div className="h-4 w-full jagged-bottom bg-paper-dark"></div>
       </div>
+
+      {/* 移动端详情页返回顶部纸质浮钮 */}
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label="返回页面顶部"
+        className={`fixed right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40 flex h-9 items-center gap-1 rounded-full border border-stone-300/80 bg-paper/92 px-3 font-mono text-[10px] tracking-[0.14em] text-ink/80 shadow-sm backdrop-blur-md transition-all duration-300 active:scale-95 md:hidden ${
+          readProgress > 0.22
+            ? 'translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-3 opacity-0'
+        }`}
+      >
+        <ArrowUp size={11} />
+        <span>TOP</span>
+      </button>
     </div>
   );
 };
