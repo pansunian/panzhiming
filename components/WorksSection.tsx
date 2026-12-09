@@ -71,9 +71,9 @@ function WorkCover({ work, first = false, className = '' }: { work: Work; first?
 }
 
 function WorkTicket({ work, first, expanded }: { work: Work; first: boolean; expanded: boolean }) {
-  const cover = <WorkCover work={work} first={first} />;
+  const cover = <WorkCover work={work} first={first} className="motion-card-media" />;
   return (
-    <article id={work.cover} className="scroll-mt-3 grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 bg-paper text-ink sm:grid-cols-[76px_minmax(0,1fr)]">
+    <article id={work.cover} className="motion-card scroll-mt-3 grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 bg-paper text-ink sm:grid-cols-[76px_minmax(0,1fr)]">
       <div aria-hidden="true" className="relative flex justify-center border-r border-dashed border-stone-300/85 px-2 pt-5">
         <img src={`/works/${work.image}.webp`} alt="" width={38} height={38} className={work.type.endsWith('App') ? 'h-fit w-full max-w-10 rounded-[20%]' : 'h-10 w-full object-contain'} />
         <div className="absolute inset-y-0 flex flex-col justify-center gap-4">
