@@ -354,10 +354,17 @@ html[data-theme="night"] .brand-signature-img {
   mix-blend-mode: normal !important;
 }
 
+.ticket-perf-x,
+.home-work-perforation {
+  --perf-radius: 1.1px;
+  --perf-edge: 1.25px;
+  --perf-pitch: 7px;
+}
+
 .ticket-perf-x {
   height: 3px;
-  background-image: radial-gradient(circle, rgb(var(--c-bg)) 1.1px, transparent 1.25px);
-  background-size: 7px 3px;
+  background-image: radial-gradient(circle, rgb(var(--c-bg)) var(--perf-radius), transparent var(--perf-edge));
+  background-size: var(--perf-pitch) 3px;
   background-repeat: repeat-x;
   background-position: center;
 }
@@ -369,8 +376,8 @@ html[data-theme="night"] .brand-signature-img {
   background:
     radial-gradient(circle at 0 50%, transparent 5.5px, rgb(var(--c-paper)) 6px) left / 51% 100% no-repeat,
     radial-gradient(circle at 100% 50%, transparent 5.5px, rgb(var(--c-paper)) 6px) right / 51% 100% no-repeat;
-  -webkit-mask: radial-gradient(circle, transparent 2.2px, #000 2.8px) center / 12px 100% repeat-x;
-  mask: radial-gradient(circle, transparent 2.2px, #000 2.8px) center / 12px 100% repeat-x;
+  -webkit-mask: radial-gradient(circle, transparent var(--perf-radius), #000 var(--perf-edge)) center / var(--perf-pitch) 100% repeat-x;
+  mask: radial-gradient(circle, transparent var(--perf-radius), #000 var(--perf-edge)) center / var(--perf-pitch) 100% repeat-x;
 }
 
 /* 针对 iOS Safari 的 100vh 修复 */
