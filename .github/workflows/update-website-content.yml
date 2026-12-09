@@ -1,6 +1,8 @@
 name: Update Website Content
 
 on:
+  schedule:
+    - cron: '0 */2 * * *'
   workflow_dispatch:
     inputs:
       article_slug:
@@ -42,7 +44,8 @@ jobs:
       ALIYUN_OSS_ENDPOINT: ${{ vars.ALIYUN_OSS_ENDPOINT || 'oss-cn-shanghai.aliyuncs.com' }}
       STATIC_BASE_URL: ${{ vars.STATIC_BASE_URL || 'https://panzhiming.com' }}
       ARTICLE_SLUG: ${{ github.event.inputs.article_slug }}
-      UPDATE_MODE: ${{ github.event.inputs.update_mode || 'full' }}
+      UPDATE_MODE: ${{ github.event.inputs.update_mode || 'smart' }}
+      CODE_ONLY_DEPLOY: ${{ github.event_name == 'push' && '1' || '0' }}
 
     steps:
       - name: Checkout repository
@@ -52,14 +55,18 @@ jobs:
         shell: bash
         run: |
           required=(
-            NOTION_API_KEY
-            NOTION_PROFILE_DB_ID
-            NOTION_GALLERY_DB_ID
-            NOTION_THOUGHTS_DB_ID
-            NOTION_BLOG_DB_ID
             ALIYUN_ACCESS_KEY_ID
             ALIYUN_ACCESS_KEY_SECRET
           )
+          if [ "$CODE_ONLY_DEPLOY" != "1" ]; then
+            required+=(
+              NOTION_API_KEY
+              NOTION_PROFILE_DB_ID
+              NOTION_GALLERY_DB_ID
+              NOTION_THOUGHTS_DB_ID
+              NOTION_BLOG_DB_ID
+            )
+          fi
           for name in "${required[@]}"; do
             if [ -z "${!name}" ]; then
               echo "::error title=Missing secret::$name is not set."
@@ -75,36 +82,54 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm install --include=optional
+          npm ci --include=optional || npm install --include=optional
           npm install --no-save @rollup/rollup-linux-x64-gnu@4.60.4
 
-      - name: Build static site from Notion
-        if: env.ARTICLE_SLUG == ''
-        run: npm run build
-
-      - name: Sync selected article from Notion
-        if: env.ARTICLE_SLUG != ''
-        run: |
-          export ARTICLE_OUTPUT_DIR="$(mktemp -d)"
-          echo "ARTICLE_OUTPUT_DIR=$ARTICLE_OUTPUT_DIR" >> "$GITHUB_ENV"
-          npm run sync:notion
+      - name: Cache ossutil
+        id: cache-ossutil
+        uses: actions/cache@v4
+        with:
+          path: ./ossutil64
+          key: ossutil-1.7.19-linux-amd64
 
       - name: Install ossutil
         shell: bash
         run: |
-          curl -L -o ossutil.zip https://gosspublic.alicdn.com/ossutil/1.7.19/ossutil-v1.7.19-linux-amd64.zip
-          unzip -q ossutil.zip
-          OSSUTIL_BIN="$(find . -type f \( -name 'ossutil64' -o -name 'ossutil' \) | head -n 1)"
-          cp "$OSSUTIL_BIN" ./ossutil64
-          chmod +x ossutil64
+          if [ ! -x ./ossutil64 ]; then
+            curl -L -o ossutil.zip https://gosspublic.alicdn.com/ossutil/1.7.19/ossutil-v1.7.19-linux-amd64.zip
+            unzip -q ossutil.zip
+            OSSUTIL_BIN="$(find . -type f \( -name 'ossutil64' -o -name 'ossutil' \) | head -n 1)"
+            cp "$OSSUTIL_BIN" ./ossutil64
+            chmod +x ossutil64
+          fi
           ./ossutil64 config \
             -e "$ALIYUN_OSS_ENDPOINT" \
             -i "$ALIYUN_ACCESS_KEY_ID" \
             -k "$ALIYUN_ACCESS_KEY_SECRET" \
             -L CH
 
+      - name: Fast frontend build (push to main)
+        if: env.CODE_ONLY_DEPLOY == '1'
+        shell: bash
+        run: |
+          npx vite build
+          mkdir -p dist/data
+          ./ossutil64 cp -f "oss://$ALIYUN_OSS_BUCKET/data/portfolio.json" dist/data/portfolio.json || true
+          node scripts/write-static-route-manifest.js
+
+      - name: Build static site from Notion (scheduled or manual)
+        if: env.CODE_ONLY_DEPLOY != '1' && env.ARTICLE_SLUG == ''
+        run: npm run build
+
+      - name: Sync selected article from Notion
+        if: env.CODE_ONLY_DEPLOY != '1' && env.ARTICLE_SLUG != ''
+        run: |
+          export ARTICLE_OUTPUT_DIR="$(mktemp -d)"
+          echo "ARTICLE_OUTPUT_DIR=$ARTICLE_OUTPUT_DIR" >> "$GITHUB_ENV"
+          npm run sync:notion
+
       - name: Refresh selected article share card
-        if: env.ARTICLE_SLUG != ''
+        if: env.CODE_ONLY_DEPLOY != '1' && env.ARTICLE_SLUG != ''
         run: |
           ./ossutil64 cp -f "oss://$ALIYUN_OSS_BUCKET/index.html" "$RUNNER_TEMP/published-index.html"
           node scripts/write-static-route-manifest.js "$RUNNER_TEMP/published-index.html"
@@ -128,5 +153,6 @@ jobs:
             echo ""
             echo "- Bucket: \`$ALIYUN_OSS_BUCKET\`"
             echo "- Endpoint: \`$ALIYUN_OSS_ENDPOINT\`"
-            echo "- Source: Notion static sync"
+            echo "- Trigger: \`${{ github.event_name }}\`"
+            echo "- Mode: \`$([ "$CODE_ONLY_DEPLOY" = "1" ] && echo "code-only fast deploy" || echo "$UPDATE_MODE")\`"
           } >> "$GITHUB_STEP_SUMMARY"

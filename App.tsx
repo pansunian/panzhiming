@@ -1,16 +1,17 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { ProfileSection } from './components/ProfileSection';
 import { GalleryDiarySection } from './components/GallerySection';
 import { ThoughtSection } from './components/ThoughtSection';
 import { latestHomeItems } from './utils/homeFeed.mjs';
-import { UsesSection } from './components/UsesSection';
 import { HomeWorksSection, WorksSection } from './components/WorksSection';
 import { BlogSection } from './components/BlogSection';
 import { ContactSection } from './components/ContactSection';
 import { HomeFloatingNav } from './components/HomeFloatingNav';
 import { DeskLampPullCord } from './components/DeskLampPullCord';
-import { DetailView } from './components/DetailView';
+
+const UsesSection = lazy(() => import('./components/UsesSection').then((m) => ({ default: m.UsesSection })));
+const DetailView = lazy(() => import('./components/DetailView').then((m) => ({ default: m.DetailView })));
 import { Profile, PhotoGroup, Thought, BlogPost } from './types';
 import { Info, AlertCircle } from 'lucide-react';
 import { mockProfile, mockGallery, mockThoughts, mockPosts, mockAbout } from './data/mockData';
@@ -273,6 +274,7 @@ const App: React.FC = () => {
   return (
     <>
     <DeskLampPullCord />
+    <Suspense fallback={<div className="min-h-screen bg-texture" aria-hidden="true" />}>
     <Routes>
       <Route path="/" element={
         <MainLayout isDemoMode={isDemoMode && !publishedHome} isHome>
@@ -330,6 +332,7 @@ const App: React.FC = () => {
       } />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
     </>
   );
 };

@@ -21,14 +21,14 @@ type Work = {
 const works: Work[] = [
   {
     name: '策划柿', type: 'Mac App', image: 'cehuashi', cover: 'cehuashi',
-    coverAlt: '暖橙色的策划柿桌面工作台',
+    coverAlt: 'PPT、PDF 和 Keynote 格式的旧方案通过策划柿生成新提案',
     description: '把做过的方案存起来，让 AI 从里面学，再帮你写下一份。',
     action: '看它怎么用',
     detail: '导入旧 PPT、Keynote 或 PDF，拆出里面的洞察、创意和做法。下次收到 Brief，就能从自己的方法库起草方案，导出可编辑的 PPT。',
   },
   {
     name: '闻案', type: 'iPhone App', image: 'wenan-typewriter', cover: 'wenan',
-    coverAlt: '闻案手机界面与文案小票',
+    coverAlt: '奶白色打字机里伸出一张文案小票',
     url: 'https://wenan.ink/', storeUrl: 'https://apps.apple.com/cn/app/id6788441191',
     description: '每天印一张文案小票。读到喜欢的句子，还能看看它好在哪儿。',
     action: '闻案官网',
@@ -36,25 +36,25 @@ const works: Work[] = [
   },
   {
     name: 'caseboard-ppt', type: 'Codex Skill', image: 'caseboard-editable', cover: 'caseboard',
-    coverAlt: '可编辑图标与分层的天猫案例板',
+    coverAlt: '天猫案例的舞台画面旁，毕业晚会四个字正被编辑选框选中',
     description: '把项目照片和数据排成一页案例板，交付的 PPT 能改字、换图。',
     action: 'GitHub', url: 'https://github.com/pansunian/caseboard-ppt', example: '/blog/poster-first-ppt',
   },
   {
     name: 'ThinkPPT', type: '网站', image: 'thinkppt', cover: 'thinkppt',
-    coverAlt: '印有 ThinkPPT 标识的方案册',
+    coverAlt: '黑红双色 ThinkPPT 字标，下方列出品牌和 IP 两种方案索引',
     description: '写方案前找找参考，按品牌或 IP 翻看我收集的营销方案。',
     action: '逛方案库', url: 'https://www.thinkppt.com',
   },
   {
     name: 'ZipArt', type: 'Mac App', image: 'zipart', cover: 'zipart',
-    coverAlt: 'ZipArt 的文件打包工作台',
+    coverAlt: 'ZipArt 展开设计项目.zip，文件树中可勾选要解压的内容',
     description: '把素材打成一个包，也能解开别人发来的 ZIP、RAR 和 7Z。',
     action: 'App Store', url: 'https://apps.apple.com/cn/app/zipart/id6749040206',
   },
   {
     name: 'PDFit', type: 'Mac App', image: 'pdfit', cover: 'pdfit',
-    coverAlt: 'PDFit 的压缩界面与纸张',
+    coverAlt: '两条长度不同的色带示意 PDF 压缩前后的文件大小',
     description: '方案导出的 PDF 太大？在 Mac 上压小一点再发，文件留在本机。',
     action: 'App Store', url: 'https://apps.apple.com/cn/app/pdfit/id6748875907',
   },

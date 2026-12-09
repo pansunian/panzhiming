@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 
 const rootDir = process.cwd();
 const singleArticle = Boolean(process.env.ARTICLE_SLUG);
+const codeOnlyDeploy = process.env.CODE_ONLY_DEPLOY === '1';
 const distDir = singleArticle ? process.env.ARTICLE_OUTPUT_DIR : path.join(rootDir, 'dist');
 if (!distDir) throw new Error('ARTICLE_OUTPUT_DIR is required for single-article upload.');
 const ossutilPath = path.join(rootDir, 'ossutil64');
@@ -26,6 +27,26 @@ if (!fs.existsSync(ossutilPath)) {
 }
 
 const remoteUrl = (key) => `oss://${bucket}/${key}`;
+
+const cacheControlForKey = (key, kind) => {
+  if (kind === 'route' || key.endsWith('.html')) {
+    return 'public, max-age=0, must-revalidate';
+  }
+  if (key === 'data/build.json' || key === 'data/static-routes.json') {
+    return 'public, max-age=0, must-revalidate';
+  }
+  if (key.startsWith('data/')) {
+    return 'public, max-age=60, must-revalidate';
+  }
+  if (
+    key.startsWith('assets/') ||
+    key.startsWith('fonts/') ||
+    key.startsWith('notion-assets/')
+  ) {
+    return 'public, max-age=31536000, immutable';
+  }
+  return 'public, max-age=2592000';
+};
 
 const runOssutil = (args, { allowFailure = false, capture = false } = {}) => {
   const result = spawnSync(ossutilPath, args, {
@@ -66,10 +87,12 @@ const parseRemoteStat = (text) => {
   const etag = value.match(/(?:^|\n)ETag\s*:\s*"?([a-f\d-]+)"?/i)?.[1]?.toLowerCase();
   const size = value.match(/(?:^|\n)Content-Length\s*:\s*(\d+)/i)?.[1];
   const contentType = value.match(/(?:^|\n)Content-Type\s*:\s*([^\r\n]+)/i)?.[1]?.trim().toLowerCase();
+  const cacheControl = value.match(/(?:^|\n)Cache-Control\s*:\s*([^\r\n]+)/i)?.[1]?.trim();
   return {
     etag: etag || null,
     size: size ? Number(size) : null,
     contentType: contentType || null,
+    cacheControl: cacheControl || null,
   };
 };
 
@@ -101,7 +124,11 @@ const sources = {};
 
 for (const absolutePath of walkFiles(distDir).sort()) {
   const relativePath = path.relative(distDir, absolutePath).split(path.sep).join('/');
-  const file = { ...fingerprint(absolutePath), kind: 'file' };
+  const file = {
+    ...fingerprint(absolutePath),
+    kind: 'file',
+    cacheControl: cacheControlForKey(relativePath, 'file'),
+  };
   entries[relativePath] = file;
   sources[relativePath] = absolutePath;
 
@@ -109,7 +136,11 @@ for (const absolutePath of walkFiles(distDir).sort()) {
   if (/^blog\/[^/]+\/index\.html$/.test(relativePath)) {
     const route = path.posix.dirname(relativePath);
     file.contentType = 'text/html';
-    entries[route] = { ...file, kind: 'route' };
+    entries[route] = {
+      ...file,
+      kind: 'route',
+      cacheControl: cacheControlForKey(route, 'route'),
+    };
     sources[route] = absolutePath;
   }
 }
@@ -128,10 +159,15 @@ if (fs.existsSync(indexPath) && fs.existsSync(routeManifestPath)) {
       ...indexFingerprint,
       kind: 'route',
       contentType: 'text/html',
+      cacheControl: cacheControlForKey(key, 'route'),
     };
     sources[key] = indexPath;
     // Keep existing section/gallery URLs working when directory indexes are enabled.
-    entries[key + '/index.html'] = { ...entries[key], kind: 'file' };
+    entries[key + '/index.html'] = {
+      ...entries[key],
+      kind: 'file',
+      cacheControl: cacheControlForKey(key + '/index.html', 'file'),
+    };
     sources[key + '/index.html'] = indexPath;
   }
 }
@@ -146,7 +182,7 @@ let metadataUpdated = 0;
 let skipped = 0;
 
 console.log(
-  `[deploy] Comparing ${Object.keys(entries).length} objects (${bootstrapFromRemote ? 'remote bootstrap' : 'manifest mode'}).`,
+  `[deploy] Comparing ${Object.keys(entries).length} objects (${bootstrapFromRemote ? 'remote bootstrap' : codeOnlyDeploy ? 'code-only manifest mode' : 'manifest mode'}).`,
 );
 
 // Publish the HTML only after all files it references are in the bucket.
@@ -158,6 +194,7 @@ const uploadOrder = [...sortedKeys.filter(key => !pages.has(key) && !indexKeys.i
 if (singleArticle) {
   uploadOrder.sort((a, b) => Number(!a.startsWith('notion-assets/')) - Number(!b.startsWith('notion-assets/')));
 }
+
 for (const key of uploadOrder) {
   const current = entries[key];
   const previous = previousEntries[key];
@@ -165,7 +202,8 @@ for (const key of uploadOrder) {
     && previous.md5 === current.md5
     && previous.size === current.size
     && previous.kind === current.kind
-    && (previous.contentType || null) === (current.contentType || null);
+    && (previous.contentType || null) === (current.contentType || null)
+    && (previous.cacheControl || null) === (current.cacheControl || null);
 
   if (sameAsManifest) {
     skipped += 1;
@@ -173,36 +211,50 @@ for (const key of uploadOrder) {
   }
 
   let remote = null;
-  if (bootstrapFromRemote || !previous) remote = statRemote(key);
+  if (bootstrapFromRemote || !previous || (previous.md5 === current.md5 && previous.size === current.size)) {
+    remote = statRemote(key);
+  }
 
   const sameContentOnRemote = remote
     && remote.etag === current.md5
     && remote.size === current.size;
   const needsHtmlMetadata = current.contentType === 'text/html'
     && remote?.contentType !== 'text/html';
+  const needsCacheMetadata = Boolean(current.cacheControl)
+    && remote?.cacheControl !== current.cacheControl;
 
-  if (sameContentOnRemote && !needsHtmlMetadata) {
+  if (sameContentOnRemote && !needsHtmlMetadata && !needsCacheMetadata) {
     skipped += 1;
     continue;
   }
 
+  const metaParts = [];
+  if (current.contentType === 'text/html') metaParts.push('Content-Type:text/html');
+  if (current.cacheControl) metaParts.push(`Cache-Control:${current.cacheControl}`);
+  const metaHeader = metaParts.join('#');
+
   if (!sameContentOnRemote) {
     console.log(`[deploy] Uploading ${key}`);
-    runOssutil(['cp', '-f', sources[key], remoteUrl(key)]);
+    const cpArgs = ['cp', '-f', sources[key], remoteUrl(key)];
+    if (metaHeader) cpArgs.push('--meta', metaHeader);
+    runOssutil(cpArgs);
     uploaded += 1;
-  }
-
-  if (current.contentType === 'text/html') {
-    runOssutil(['set-meta', remoteUrl(key), 'Content-Type:text/html', '--update']);
+  } else if (metaHeader) {
+    console.log(`[deploy] Updating metadata for ${key}`);
+    runOssutil(['set-meta', remoteUrl(key), metaHeader, '--update']);
     metadataUpdated += 1;
   }
 }
+
+const mergedEntries = (singleArticle || codeOnlyDeploy)
+  ? { ...previousEntries, ...entries }
+  : entries;
 
 const currentManifest = {
   version: 1,
   generatedAt: new Date().toISOString(),
   commit: process.env.GITHUB_SHA || null,
-  entries: singleArticle ? { ...previousEntries, ...entries } : entries,
+  entries: mergedEntries,
 };
 
 fs.writeFileSync(currentManifestPath, `${JSON.stringify(currentManifest, null, 2)}\n`);
@@ -218,10 +270,11 @@ if (process.env.GITHUB_STEP_SUMMARY) {
       '',
       '### Incremental upload',
       '',
+      `- Mode: ${codeOnlyDeploy ? 'code-only fast deploy' : singleArticle ? 'single-article' : 'full/smart sync'}`,
       `- Uploaded: ${uploaded}`,
       `- Skipped unchanged: ${skipped}`,
       `- Metadata updates: ${metadataUpdated}`,
-      `- Total objects: ${summary.total}`,
+      `- Total objects checked: ${summary.total}`,
       '',
     ].join('\n'),
   );
