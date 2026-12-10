@@ -54,8 +54,6 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: rgb(var(--c-paper));
-  transition: background-color 420ms ease;
 }
 .uses-section-title {
   position: relative;
@@ -79,6 +77,8 @@
   margin: 0;
   padding: 22px 10px 26px;
   list-style: none;
+  background: rgb(var(--c-paper));
+  transition: background-color 420ms ease;
 }
 .uses-grid li {
   min-width: 0;
@@ -119,6 +119,10 @@ html[data-theme="night"] .uses-image {
   width: 70%;
   height: 72%;
   min-height: 0;
+  filter: brightness(1.015) contrast(1.01);
+}
+html[data-theme="night"] .uses-hardware img {
+  filter: none;
 }
 .uses-software img {
   width: clamp(66px, 20vw, 80px);

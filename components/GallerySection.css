@@ -358,14 +358,8 @@ html[data-theme="night"] .film-label {
   .film-card.is-in-view .film-leader {
     transform: translateX(25px);
   }
-  .film-ticket .film-stage {
-    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
   .film-ticket .film-leader {
     transform: translateX(8px);
-  }
-  .film-ticket.is-in-view .film-stage {
-    transform: rotate(-1.8deg);
   }
   .film-ticket.is-in-view .film-leader {
     transform: translateX(18px);
@@ -374,7 +368,5 @@ html[data-theme="night"] .film-label {
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .film-ticket { transition: transform .28s ease, box-shadow .28s ease; }
   .film-ticket:is(:hover, :focus-visible) { transform: translateY(-2px); box-shadow: 0 4px 10px rgb(var(--c-ink) / .07); }
-  .film-ticket .film-stage { transition: transform .32s ease-out; }
-  .film-ticket:is(:hover, :focus-visible) .film-stage { transform: rotate(-2deg); }
   .film-ticket:is(:hover, :focus-visible) .film-leader { transform: translateX(17px); }
 }

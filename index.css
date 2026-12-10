@@ -183,6 +183,26 @@ body {
     radial-gradient(circle at 100% 100%, transparent 7.5px, #000 8.2px);
   mask-composite: intersect;
 }
+.ticket-notch-t-xs {
+  -webkit-mask-image:
+    radial-gradient(circle at 0 0, transparent 5.5px, #000 6.1px),
+    radial-gradient(circle at 100% 0, transparent 5.5px, #000 6.1px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle at 0 0, transparent 5.5px, #000 6.1px),
+    radial-gradient(circle at 100% 0, transparent 5.5px, #000 6.1px);
+  mask-composite: intersect;
+}
+.ticket-notch-b-xs {
+  -webkit-mask-image:
+    radial-gradient(circle at 0 100%, transparent 5.5px, #000 6.1px),
+    radial-gradient(circle at 100% 100%, transparent 5.5px, #000 6.1px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle at 0 100%, transparent 5.5px, #000 6.1px),
+    radial-gradient(circle at 100% 100%, transparent 5.5px, #000 6.1px);
+  mask-composite: intersect;
+}
 .ticket-notch-tb-sm {
   -webkit-mask-image:
     radial-gradient(circle at 0 0, transparent 7.5px, #000 8.2px),
