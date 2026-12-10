@@ -568,7 +568,7 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
             const optimizedContentImg = optimizeImage(block.src, 960);
             return (
                 <div className="my-10 first:mt-0">
-                    <div className="rounded-sm overflow-hidden bg-stone-100">
+                    <div className="rounded-sm overflow-hidden bg-paper">
                         <img src={optimizedContentImg} className="w-full h-auto" alt="Embedded" />
                     </div>
                     {block.caption && <p className="text-center mt-3 font-sans text-[10px] text-stone-400 tracking-wide uppercase"><RichText content={block.caption} /></p>}
