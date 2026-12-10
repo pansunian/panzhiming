@@ -466,41 +466,6 @@ a.content-link:focus-visible {
   transform: scaleY(1);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .motion-card:hover {
-    transform: translateY(-4px);
-  }
-
-  .motion-card:hover .motion-card-media {
-    transform: scale(1.024);
-  }
-
-  .profile-nav-link:hover {
-    transform: translateY(-2px);
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  .motion-card:active {
-    transform: scale(0.986);
-    transition-duration: 110ms;
-  }
-
-  .profile-nav-link:active {
-    transform: scale(0.96);
-    background-color: rgb(var(--c-paper) / 0.32);
-  }
-
-  .work-focus-card .motion-card-media {
-    transform: scale(1);
-    transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .work-focus-card.is-in-view .motion-card-media {
-    transform: scale(1.045);
-  }
-}
-
 /* 卡片随滚动轻柔摊开 */
 [data-reveal] {
   opacity: 0;
@@ -569,17 +534,15 @@ html[data-theme="night"] .hero-night-portrait {
   background: radial-gradient(circle, rgba(255, 255, 250, 0.45) 0%, rgba(243, 242, 238, 0.16) 45%, transparent 72%);
 }
 
-/* 碎碎念：热敏小票自上而下吐纸入场 */
+/* 碎碎念：热敏小票自上而下吐纸入场（仅做 clip-path 与透明度动画，避免 animation-fill-mode 锁死 hover 的 transform） */
 @keyframes receiptPrintUnroll {
   from {
     opacity: 0.4;
     clip-path: inset(0 0 100% 0);
-    transform: translateY(-6px);
   }
   to {
     opacity: 1;
     clip-path: inset(0 0 0 0);
-    transform: translateY(0);
   }
 }
 
@@ -589,11 +552,55 @@ html[data-theme="night"] .hero-night-portrait {
 
 [data-reveal="receipt"] {
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translateY(0);
+  transition:
+    transform 260ms cubic-bezier(0.19, 1, 0.22, 1),
+    border-color 260ms ease,
+    background-color 260ms ease,
+    opacity 260ms ease;
 }
 
 [data-reveal="receipt"][data-revealed="true"] {
+  opacity: 1;
   animation: receiptPrintUnroll 460ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .motion-card:hover,
+  [data-reveal][data-revealed="true"].motion-card:hover {
+    transform: translateY(-4px);
+    transition-duration: 260ms;
+    transition-delay: 0ms;
+  }
+
+  .motion-card:hover .motion-card-media {
+    transform: scale(1.024);
+  }
+
+  .profile-nav-link:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .motion-card:active {
+    transform: scale(0.986);
+    transition-duration: 110ms;
+  }
+
+  .profile-nav-link:active {
+    transform: scale(0.96);
+    background-color: rgb(var(--c-paper) / 0.32);
+  }
+
+  .work-focus-card .motion-card-media {
+    transform: scale(1);
+    transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .work-focus-card.is-in-view .motion-card-media {
+    transform: scale(1.045);
+  }
 }
 
 /* 作品票根点击：沿虚线撕票微错位反馈 */
