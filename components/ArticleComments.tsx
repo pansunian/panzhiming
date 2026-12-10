@@ -66,7 +66,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
         <h2 id="reader-notes-title" className="mt-1 font-serif text-lg font-medium leading-tight text-ink">读者留言</h2>
       </div>
       <button type="button" disabled={sending} aria-controls="reader-note-form" aria-expanded={open}
-        className="inline-flex items-center gap-2 border border-stone-300 rounded-full px-4 py-2 text-sm hover:bg-white/70"
+        className="inline-flex items-center gap-2 border border-stone-300 rounded-full px-4 py-2 text-sm hover:bg-paper-dark/80 transition-colors"
         onClick={() => { setOpen(!open); setFeedback(''); }}>
         <PenLine size={14} aria-hidden="true" />{open ? '收起' : '写张便签'}
       </button>
@@ -74,8 +74,8 @@ export function ArticleComments({ articleId }: { articleId: string }) {
     <form id="reader-note-form" hidden={!open} onSubmit={submit} className="mt-4">
       <label className="block text-sm">怎么称呼你<input required autoComplete="nickname" maxLength={24} value={nickname} onChange={e => setNickname(e.target.value)} className={lineFieldStyle} /></label>
       <label className="block mt-2 sm:mt-4 text-sm">自媒体链接<span className="ml-1 text-xs text-stone-600">（选填）</span><input type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} maxLength={2000} value={website} onChange={e => setWebsite(e.target.value)} className={lineFieldStyle} /></label>
-      <label className="block mt-2.5 sm:mt-4 text-sm">想说的话<textarea required rows={3} maxLength={600} value={message} onChange={e => setMessage(e.target.value)} className={fieldStyle + ' resize-y rounded-md border border-stone-300 bg-white/40 px-3 py-2 focus:border-stone-500 focus:outline-none'} /></label>
-      <button disabled={sending || !nickname.trim() || !message.trim()} className="mt-2 px-4 py-2 bg-stone-800 text-white text-sm rounded-full disabled:opacity-50">{sending ? '正在寄出…' : '寄出便签'}</button>
+      <label className="block mt-2.5 sm:mt-4 text-sm">想说的话<textarea required rows={3} maxLength={600} value={message} onChange={e => setMessage(e.target.value)} className={fieldStyle + ' resize-y rounded-md border border-stone-300 bg-stone-50/60 px-3 py-2 focus:border-stone-500 focus:outline-none'} /></label>
+      <button disabled={sending || !nickname.trim() || !message.trim()} className="mt-2 px-4 py-2 bg-ink text-paper text-sm rounded-full transition-colors hover:bg-brand-accent disabled:opacity-50">{sending ? '正在寄出…' : '寄出便签'}</button>
     </form>
     <p role="status" className={feedback ? 'mt-3 text-sm text-stone-700' : ''}>{feedback}</p>
     {busy && !page.cursor && <p role="status" className="mt-3 text-xs text-stone-500">正在读取留言…</p>}

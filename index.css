@@ -667,6 +667,76 @@ html[data-theme="night"] .brand-signature-img {
   filter: brightness(0) invert(1) opacity(0.88) !important;
   mix-blend-mode: normal !important;
 }
+html[data-theme="night"] .mix-blend-multiply {
+  mix-blend-mode: normal !important;
+}
+
+/* Notion 文章详情页富文本、Callout 与代码块日夜自适应配色 */
+.notion-inline-code { color: #e03e3e; }
+.notion-code-block { background-color: #f4f4f1; }
+
+.notion-text-brown { color: #976d47; }
+.notion-text-orange { color: #df730c; }
+.notion-text-yellow { color: #dfab01; }
+.notion-text-green { color: #0f7b6c; }
+.notion-text-blue { color: #0b6e99; }
+.notion-text-purple { color: #6940a5; }
+.notion-text-pink { color: #ad1a72; }
+.notion-text-red { color: #e03e3e; }
+
+.notion-bg-gray { background-color: rgb(var(--c-stone-100)); }
+.notion-bg-brown { background-color: #f4eeee; }
+.notion-bg-orange { background-color: #fbe4cf; }
+.notion-bg-yellow { background-color: #fbf3db; }
+.notion-bg-green { background-color: #ddedea; }
+.notion-bg-blue { background-color: #ddebf1; }
+.notion-bg-purple { background-color: #eae4f2; }
+.notion-bg-pink { background-color: #f4dfeb; }
+.notion-bg-red { background-color: #fbe4e4; }
+
+.notion-callout-default { background-color: #f7f6f3; }
+.notion-callout-gray { background-color: #f1f1ef; }
+.notion-callout-brown { background-color: #f4eeee; }
+.notion-callout-orange { background-color: #faebdd; }
+.notion-callout-yellow { background-color: #fbf3db; }
+.notion-callout-green { background-color: #edf3ec; }
+.notion-callout-blue { background-color: #e7f3f8; }
+.notion-callout-purple { background-color: #f6f3f8; }
+.notion-callout-pink { background-color: #f9f2f5; }
+.notion-callout-red { background-color: #faecec; }
+
+html[data-theme="night"] .notion-inline-code { color: #f28b82; }
+html[data-theme="night"] .notion-code-block { background-color: #232627; }
+
+html[data-theme="night"] .notion-text-brown { color: #cfa27e; }
+html[data-theme="night"] .notion-text-orange { color: #f2a154; }
+html[data-theme="night"] .notion-text-yellow { color: #e8c766; }
+html[data-theme="night"] .notion-text-green { color: #6ec4b4; }
+html[data-theme="night"] .notion-text-blue { color: #7dbbe0; }
+html[data-theme="night"] .notion-text-purple { color: #b99ee8; }
+html[data-theme="night"] .notion-text-pink { color: #e58fbc; }
+html[data-theme="night"] .notion-text-red { color: #f28b82; }
+
+html[data-theme="night"] .notion-bg-gray { background-color: rgba(148, 152, 150, 0.22); }
+html[data-theme="night"] .notion-bg-brown { background-color: rgba(151, 109, 71, 0.26); }
+html[data-theme="night"] .notion-bg-orange { background-color: rgba(223, 115, 12, 0.24); }
+html[data-theme="night"] .notion-bg-yellow { background-color: rgba(223, 171, 1, 0.22); }
+html[data-theme="night"] .notion-bg-green { background-color: rgba(15, 123, 108, 0.26); }
+html[data-theme="night"] .notion-bg-blue { background-color: rgba(11, 110, 153, 0.28); }
+html[data-theme="night"] .notion-bg-purple { background-color: rgba(105, 64, 165, 0.28); }
+html[data-theme="night"] .notion-bg-pink { background-color: rgba(173, 26, 114, 0.26); }
+html[data-theme="night"] .notion-bg-red { background-color: rgba(224, 62, 62, 0.25); }
+
+html[data-theme="night"] .notion-callout-default { background-color: #252829; }
+html[data-theme="night"] .notion-callout-gray { background-color: #272a2b; }
+html[data-theme="night"] .notion-callout-brown { background-color: #2f2824; }
+html[data-theme="night"] .notion-callout-orange { background-color: #322820; }
+html[data-theme="night"] .notion-callout-yellow { background-color: #312d21; }
+html[data-theme="night"] .notion-callout-green { background-color: #222d29; }
+html[data-theme="night"] .notion-callout-blue { background-color: #212c32; }
+html[data-theme="night"] .notion-callout-purple { background-color: #2b2632; }
+html[data-theme="night"] .notion-callout-pink { background-color: #31252c; }
+html[data-theme="night"] .notion-callout-red { background-color: #332425; }
 
 .ticket-perf-x,
 .home-work-perforation {

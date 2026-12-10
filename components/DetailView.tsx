@@ -29,26 +29,26 @@ interface GalleryImage {
     caption: string;
 }
 
-// Notion 颜色映射
+// Notion 颜色映射（语义类名，配合 index.css 自动适配日夜模式）
 const COLOR_MAP: Record<string, string> = {
     'gray': 'text-stone-400',
-    'brown': 'text-[#976d47]',
-    'orange': 'text-[#df730c]',
-    'yellow': 'text-[#dfab01]',
-    'green': 'text-[#0f7b6c]',
-    'blue': 'text-[#0b6e99]',
-    'purple': 'text-[#6940a5]',
-    'pink': 'text-[#ad1a72]',
-    'red': 'text-[#e03e3e]',
-    'gray_background': 'bg-stone-100 px-1 rounded-sm',
-    'brown_background': 'bg-[#f4eeee] px-1 rounded-sm',
-    'orange_background': 'bg-[#fbe4cf] px-1 rounded-sm',
-    'yellow_background': 'bg-[#fbf3db] px-1 rounded-sm',
-    'green_background': 'bg-[#ddedea] px-1 rounded-sm',
-    'blue_background': 'bg-[#ddebf1] px-1 rounded-sm',
-    'purple_background': 'bg-[#eae4f2] px-1 rounded-sm',
-    'pink_background': 'bg-[#f4dfeb] px-1 rounded-sm',
-    'red_background': 'bg-[#fbe4e4] px-1 rounded-sm',
+    'brown': 'notion-text-brown',
+    'orange': 'notion-text-orange',
+    'yellow': 'notion-text-yellow',
+    'green': 'notion-text-green',
+    'blue': 'notion-text-blue',
+    'purple': 'notion-text-purple',
+    'pink': 'notion-text-pink',
+    'red': 'notion-text-red',
+    'gray_background': 'notion-bg-gray px-1 rounded-sm',
+    'brown_background': 'notion-bg-brown px-1 rounded-sm',
+    'orange_background': 'notion-bg-orange px-1 rounded-sm',
+    'yellow_background': 'notion-bg-yellow px-1 rounded-sm',
+    'green_background': 'notion-bg-green px-1 rounded-sm',
+    'blue_background': 'notion-bg-blue px-1 rounded-sm',
+    'purple_background': 'notion-bg-purple px-1 rounded-sm',
+    'pink_background': 'notion-bg-pink px-1 rounded-sm',
+    'red_background': 'notion-bg-red px-1 rounded-sm',
 };
 
 
@@ -65,7 +65,7 @@ const RichText: React.FC<{ content: any[] }> = ({ content }) => {
                 if (annotations.italic) className += " italic";
                 if (annotations.underline && !url) className += " underline";
                 if (annotations.strikethrough) className += " line-through";
-                if (annotations.code) className += " font-mono bg-stone-100 text-[#e03e3e] px-1.5 py-0.5 rounded text-[0.9em]";
+                if (annotations.code) className += " notion-inline-code font-mono bg-stone-100 px-1.5 py-0.5 rounded text-[0.9em]";
                 if (annotations.color && COLOR_MAP[annotations.color]) className += ` ${COLOR_MAP[annotations.color]}`;
 
                 const element = url ? (
@@ -135,7 +135,7 @@ const LinkPreviewCard: React.FC<{ url: string; caption?: any[]; variant?: 'bookm
     const label = !title && !link.brand && link.host ? link.host : link.label;
     return (
         <figure className="my-5 first:mt-0">
-            <a href={url} target="_blank" rel="noopener noreferrer" className="content-link flex items-center gap-3 rounded-md border border-ink/15 bg-white/50 px-3 py-2.5 hover:border-ink/35">
+            <a href={url} target="_blank" rel="noopener noreferrer" className="content-link flex items-center gap-3 rounded-md border border-ink/15 bg-paper-dark/50 px-3 py-2.5 hover:border-ink/35 hover:bg-paper-dark/80">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center text-base" aria-hidden="true">
                     {link.isWeb && (link.brand || variant !== 'file') ? <WebLinkMark brand={link.brand} /> : <Icon size={15} />}
                 </span>
@@ -152,18 +152,18 @@ const LinkPreviewCard: React.FC<{ url: string; caption?: any[]; variant?: 'bookm
 
 const getNotionCalloutBg = (color?: string) => {
     const backgrounds: Record<string, string> = {
-        gray_background: 'bg-[#f1f1ef]',
-        brown_background: 'bg-[#f4eeee]',
-        orange_background: 'bg-[#faebdd]',
-        yellow_background: 'bg-[#fbf3db]',
-        green_background: 'bg-[#edf3ec]',
-        blue_background: 'bg-[#e7f3f8]',
-        purple_background: 'bg-[#f6f3f8]',
-        pink_background: 'bg-[#f9f2f5]',
-        red_background: 'bg-[#faecec]',
+        gray_background: 'notion-callout-gray',
+        brown_background: 'notion-callout-brown',
+        orange_background: 'notion-callout-orange',
+        yellow_background: 'notion-callout-yellow',
+        green_background: 'notion-callout-green',
+        blue_background: 'notion-callout-blue',
+        purple_background: 'notion-callout-purple',
+        pink_background: 'notion-callout-pink',
+        red_background: 'notion-callout-red',
     };
 
-    return backgrounds[color || ''] || 'bg-[#f7f6f3]';
+    return backgrounds[color || ''] || 'notion-callout-default';
 };
 
 const isAboutLikePost = (post?: BlogPost) => {
@@ -223,7 +223,7 @@ const RelatedPosts: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
                 {posts.map((post, index) => {
                     const coverSrc = post.imageUrl ? optimizeImage(post.imageUrl, 360) : '';
                     return (
-                        <Link key={post.id} to={getBlogPath(post)} className="motion-card group flex min-h-[86px] overflow-hidden border border-stone-200/80 bg-paper-dark hover:bg-[#e7e8e5]">
+                        <Link key={post.id} to={getBlogPath(post)} className="motion-card group flex min-h-[86px] overflow-hidden border border-stone-200/80 bg-paper-dark hover:bg-stone-100">
                             <div className="w-[88px] shrink-0 bg-stone-100">
                                 {coverSrc ? (
                                     <img src={coverSrc} alt={post.title} loading="lazy" decoding="async" className="motion-card-media h-full w-full object-cover" />
@@ -527,12 +527,18 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
             );
         case 'toggle':
             return (
-                <details className="group mb-4 bg-stone-50/30 rounded-md border border-stone-100/50 first:mt-0">
-                    <summary className="cursor-pointer list-none p-4 flex items-center gap-3 font-sans font-bold text-sm text-ink/80 hover:bg-stone-50/50 transition-colors">
-                        <ChevronRight size={14} className="text-stone-300 transition-transform group-open:rotate-90" />
-                        <RichText content={block.content} />
+                <details className="group mb-4 bg-stone-50/40 rounded-md border border-stone-200/60 first:mt-0">
+                    <summary className="cursor-pointer list-none p-4 flex items-center gap-3 font-sans font-bold text-sm text-ink/85 hover:bg-stone-100/60 transition-colors [&::-webkit-details-marker]:hidden">
+                        <ChevronRight size={14} className="shrink-0 text-stone-400 transition-transform group-open:rotate-90" />
+                        <span className="min-w-0 flex-1"><RichText content={block.content} /></span>
                     </summary>
-                    {block.hasChildren && <div className="px-11 pb-4 pt-1 opacity-80"><p className="text-xs font-mono text-stone-300 italic">Content inside Notion Toggle...</p></div>}
+                    {block.children?.length > 0 && (
+                        <div className="px-9 pb-4 pt-1 [&_p]:mb-2 [&_p:last-child]:mb-0">
+                            {block.children.map((child: any, idx: number) => (
+                                <NotionBlock key={idx} block={child} isGallery={isGallery} isManual={isManual} />
+                            ))}
+                        </div>
+                    )}
                 </details>
             );
         case 'bookmark':
@@ -545,7 +551,7 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
             return <LinkPreviewCard url={block.url} caption={block.caption} variant="file" title={block.name} />;
         case 'code':
             return (
-                <div className="my-8 overflow-hidden rounded-lg border border-stone-200 bg-[#f4f4f1] first:mt-0">
+                <div className="notion-code-block my-8 overflow-hidden rounded-lg border border-stone-200 first:mt-0">
                     <div className="flex items-center justify-between border-b border-stone-200/70 px-4 py-2">
                         <span className="font-mono text-[9px] uppercase tracking-widest text-stone-400">{block.language || 'code'}</span>
                     </div>
