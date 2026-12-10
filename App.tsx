@@ -184,11 +184,11 @@ const App: React.FC = () => {
     else window.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname, location.hash]);
 
-  // 卡片随滚动轻柔摊开：监听所有 [data-reveal] 元素进入视口后一次性展开
+  // 卡片随滚动轻柔摊开：使用独立 data-revealed 属性避免 React 重渲染时覆盖状态
   useEffect(() => {
     const revealAllNow = () => {
       document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
-        el.setAttribute('data-reveal', 'visible');
+        el.setAttribute('data-revealed', 'true');
       });
     };
 
@@ -204,16 +204,16 @@ const App: React.FC = () => {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            entry.target.setAttribute('data-reveal', 'visible');
+            entry.target.setAttribute('data-revealed', 'true');
             observer.unobserve(entry.target);
           }
         }
       },
-      { rootMargin: '0px 0px -5% 0px', threshold: 0.06 }
+      { rootMargin: '0px 0px -4% 0px', threshold: 0.02 }
     );
 
     const observePending = () => {
-      document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-reveal="visible"])').forEach((el) => {
+      document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-revealed="true"])').forEach((el) => {
         observer.observe(el);
       });
     };
