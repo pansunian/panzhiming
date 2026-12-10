@@ -713,31 +713,34 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
       <div className="ticket-page-width pb-24 pt-6 sm:pt-10">
                 <div className="h-4 w-full jagged-top bg-paper"></div>
                 <TicketBase color="bg-transparent" className="rounded-none min-h-[80vh]">
-                    <div className={`bg-paper px-6 sm:px-8 pt-6 pb-6 relative ${displayImage ? 'ticket-notch-b' : ''}`}>
-                        <InlineTicketNav logoUrl={logoUrl} navLinks={navLinks} className="mb-8 border-b border-dashed border-stone-300/70 pb-4" />
-                        <div className="flex justify-between items-center mb-10">
-                            <div className="flex flex-col">
-                                <span className="font-mono text-[9px] text-stone-400 uppercase tracking-[0.2em]">{isBlog ? (blogPost?.category || 'Blog') : 'GALLERY'}</span>
-                                <div className="h-[1.5px] w-6 bg-stone-100 mt-1"></div>
+                    <div className="relative z-30 px-6 sm:px-8 pt-6 pb-6">
+                        <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-paper ${displayImage ? 'ticket-notch-b' : ''}`} />
+                        <div className="relative z-10">
+                            <InlineTicketNav logoUrl={logoUrl} navLinks={navLinks} className="mb-8 border-b border-dashed border-stone-300/70 pb-4" />
+                            <div className="flex justify-between items-center mb-10">
+                                <div className="flex flex-col">
+                                    <span className="font-mono text-[9px] text-stone-400 uppercase tracking-[0.2em]">{isBlog ? (blogPost?.category || 'Blog') : 'GALLERY'}</span>
+                                    <div className="h-[1.5px] w-6 bg-stone-100 mt-1"></div>
+                                </div>
+                                <div className="border border-stone-200 rounded-sm px-2 py-0.5 flex items-center gap-1.5 opacity-60">
+                                    {isBlog ? <Clock size={10} className="text-stone-400" /> : <Camera size={10} className="text-stone-400" />}
+                                    <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-ink">{isBlog ? blogPost?.readTime : `${photoGroup?.count} SHOTS`}</span>
+                                </div>
                             </div>
-                            <div className="border border-stone-200 rounded-sm px-2 py-0.5 flex items-center gap-1.5 opacity-60">
-                                {isBlog ? <Clock size={10} className="text-stone-400" /> : <Camera size={10} className="text-stone-400" />}
-                                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-ink">{isBlog ? blogPost?.readTime : `${photoGroup?.count} SHOTS`}</span>
+                            <h1 className={`font-serif font-medium md:text-xl text-ink leading-snug mb-2 ${isArticle ? 'text-[clamp(1.375rem,5.9vw,1.5rem)] max-sm:tracking-[-0.015em] max-sm:[text-wrap:balance] max-sm:[overflow-wrap:anywhere] sm:text-2xl sm:pr-4' : 'text-2xl pr-4'}`}>
+                                {isArticle && item?.title
+                                    ? item.title.match(/[^，；：！？。｜]*[，；：！？。｜]+|[^，；：！？。｜]+/g)?.map((phrase, i) =>
+                                        <span key={i} className="max-sm:inline-block max-sm:max-w-full">{phrase}</span>)
+                                    : item?.title || (loading ? 'Loading...' : 'Untitled')}
+                            </h1>
+                            <div className="flex items-center gap-3 mb-8 text-[9px] font-mono text-stone-400 uppercase tracking-widest">
+                                <span>{item?.date || (loading ? 'Retrieving' : 'Unknown Date')}</span>
+                                {!isBlog && photoGroup?.location && (
+                                    <><span className="opacity-30">/</span><span>{photoGroup.location}</span></>
+                                )}
                             </div>
+                            <DashedLine className="opacity-10" />
                         </div>
-                        <h1 className={`font-serif font-medium md:text-xl text-ink leading-snug mb-2 ${isArticle ? 'text-[clamp(1.375rem,5.9vw,1.5rem)] max-sm:tracking-[-0.015em] max-sm:[text-wrap:balance] max-sm:[overflow-wrap:anywhere] sm:text-2xl sm:pr-4' : 'text-2xl pr-4'}`}>
-                            {isArticle && item?.title
-                                ? item.title.match(/[^，；：！？。｜]*[，；：！？。｜]+|[^，；：！？。｜]+/g)?.map((phrase, i) =>
-                                    <span key={i} className="max-sm:inline-block max-sm:max-w-full">{phrase}</span>)
-                                : item?.title || (loading ? 'Loading...' : 'Untitled')}
-                        </h1>
-                        <div className="flex items-center gap-3 mb-8 text-[9px] font-mono text-stone-400 uppercase tracking-widest">
-                            <span>{item?.date || (loading ? 'Retrieving' : 'Unknown Date')}</span>
-                            {!isBlog && photoGroup?.location && (
-                                <><span className="opacity-30">/</span><span>{photoGroup.location}</span></>
-                            )}
-                        </div>
-                        <DashedLine className="opacity-10" />
                     </div>
 
                     {displayImage && (
