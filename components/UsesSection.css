@@ -113,16 +113,11 @@ html[data-theme="night"] .uses-image {
 .uses-image img {
   display: block;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 .uses-hardware img {
   width: 70%;
   height: 72%;
   min-height: 0;
-  filter: brightness(1.015) contrast(1.01);
-}
-html[data-theme="night"] .uses-hardware img {
-  filter: none;
 }
 .uses-software img {
   width: clamp(66px, 20vw, 80px);
