@@ -128,9 +128,14 @@ function WorkTicket({ work, first, expanded, index }: { work: Work; first: boole
   );
 }
 
+const HOME_WORK_KEYS = ['pdfit', 'zipart', 'wenan', 'thinkppt'] as const;
+
 export function HomeWorksSection() {
   const sectionRef = useRef<HTMLElement>(null);
   useWorkFocusInView(sectionRef);
+  const homeWorks = HOME_WORK_KEYS
+    .map((key) => works.find((work) => work.cover === key))
+    .filter((work): work is Work => Boolean(work));
 
   return (
     <section ref={sectionRef} aria-labelledby="home-works-title" className="w-full">
@@ -144,7 +149,7 @@ export function HomeWorksSection() {
         </Link>
       </header>
       <div className="grid grid-cols-2 items-stretch gap-3">
-        {works.slice(0, 4).map((work, index) => {
+        {homeWorks.map((work, index) => {
           const externalUrl = work.storeUrl || work.url;
           const label = work.storeUrl ? 'App Store' : work.action;
           const cardStyle = 'motion-card work-focus-card work-tear-card group flex min-w-0 flex-col overflow-hidden rounded-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent';
