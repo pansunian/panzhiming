@@ -341,7 +341,7 @@ const GalleryLightbox: React.FC<{
             }}
         >
             <div
-                className="fixed top-4 left-5 right-5 flex items-center justify-between text-paper/75 transition-opacity duration-200"
+                className="fixed top-[calc(env(safe-area-inset-top,0px)+1rem)] left-5 right-5 flex items-center justify-between text-paper/75 transition-opacity duration-200"
                 style={{ opacity: Math.max(0.2, 1 - downProgress * 1.4) }}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -704,13 +704,13 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
 
   return (
     <div className={`page-enter-soft min-h-screen w-full flex flex-col bg-texture overflow-x-hidden ${isArticle ? 'max-sm:[--article-copy-size:18px]' : ''}`}>
-      <div aria-hidden="true" className="pointer-events-none fixed top-0 left-0 right-0 z-[70] h-[2px] bg-transparent">
+      <div aria-hidden="true" className="pointer-events-none fixed top-[env(safe-area-inset-top,0px)] left-0 right-0 z-[70] h-[2px] bg-transparent">
         <div
           className="h-full origin-left bg-brand-accent/85 transition-transform duration-100 ease-out"
           style={{ transform: `scaleX(${readProgress})` }}
         />
       </div>
-      <div className="ticket-page-width pb-24 pt-6 sm:pt-10">
+      <div className="ticket-page-width pb-24 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:pt-10">
                 <div className="h-4 w-full jagged-top bg-paper"></div>
                 <TicketBase color="bg-transparent" className="rounded-none min-h-[80vh]">
                     <div className="relative z-30 px-6 sm:px-8 pt-6 pb-6">
