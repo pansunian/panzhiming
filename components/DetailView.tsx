@@ -727,11 +727,8 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                                     <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-ink">{isBlog ? blogPost?.readTime : `${photoGroup?.count} SHOTS`}</span>
                                 </div>
                             </div>
-                            <h1 className={`font-serif font-medium md:text-xl text-ink leading-snug mb-2 ${isArticle ? 'text-[clamp(1.375rem,5.9vw,1.5rem)] max-sm:tracking-[-0.015em] max-sm:[text-wrap:balance] max-sm:[overflow-wrap:anywhere] sm:text-2xl sm:pr-4' : 'text-2xl pr-4'}`}>
-                                {isArticle && item?.title
-                                    ? item.title.match(/[^，；：！？。｜]*[，；：！？。｜]+|[^，；：！？。｜]+/g)?.map((phrase, i) =>
-                                        <span key={i} className="max-sm:inline-block max-sm:max-w-full">{phrase}</span>)
-                                    : item?.title || (loading ? 'Loading...' : 'Untitled')}
+                            <h1 className={`font-serif font-medium text-ink mb-2 ${isArticle ? 'text-[22px] leading-[1.42] [line-break:strict] [overflow-wrap:break-word] sm:text-2xl sm:leading-snug sm:pr-4 md:text-xl' : 'text-2xl leading-snug pr-4 md:text-xl'}`}>
+                                {item?.title || (loading ? 'Loading...' : 'Untitled')}
                             </h1>
                             <div className="flex items-center gap-3 mb-8 text-[9px] font-mono text-stone-400 uppercase tracking-widest">
                                 <span>{item?.date || (loading ? 'Retrieving' : 'Unknown Date')}</span>
