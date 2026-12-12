@@ -4,7 +4,7 @@ import { Link, useParams, Navigate, useLocation } from 'react-router-dom';
 import { BlogPost, NavLink, PhotoGroup } from '../types';
 import { TicketBase, DashedLine, Notch, TicketFooter } from './TicketUI';
 import { InlineTicketNav } from './NavBar';
-import { ArrowUp, Clock, Camera, Loader2, Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, ExternalLink, FileText, X } from 'lucide-react';
+import { ArrowUp, Clock, Camera, Loader2, Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, ExternalLink, FileText, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { ArticleLink, describeLink, WebLinkMark } from './ArticleLinks';
 import { ArticleComments } from './ArticleComments';
 import { ManualContact, readManualContact } from './ManualContact';
@@ -482,14 +482,30 @@ const GalleryLightbox: React.FC<{
                         </button>
                     )}
                 </div>
-                <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="关闭大图"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/30 text-[#f1f0ec] transition-colors hover:bg-white/15"
-                >
-                    <X size={18} />
-                </button>
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (isZoomed) resetZoom();
+                            else {
+                                setZoomScale(2.2);
+                                setPanOffset({ x: 0, y: 0 });
+                            }
+                        }}
+                        aria-label={isZoomed ? '还原图片尺寸' : '放大查看细节'}
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/30 text-[#f1f0ec] transition-colors hover:bg-white/15"
+                    >
+                        {isZoomed ? <ZoomOut size={17} /> : <ZoomIn size={17} />}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="关闭大图"
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/30 text-[#f1f0ec] transition-colors hover:bg-white/15"
+                    >
+                        <X size={18} />
+                    </button>
+                </div>
             </div>
 
             {images.length > 1 && (
@@ -532,8 +548,15 @@ const GalleryLightbox: React.FC<{
                         onTouchEnd={(e) => {
                             if (e.changedTouches.length !== 1 || dragAxisRef.current || pinchRef.current) return;
                             const now = Date.now();
-                            if (now - lastTapRef.current < 280) {
+                            if (now - lastTapRef.current < 300) {
                                 lastTapRef.current = 0;
+                                e.stopPropagation();
+                                touchStartRef.current = null;
+                                panStartRef.current = null;
+                                dragAxisRef.current = null;
+                                setIsDragging(false);
+                                setIsPanning(false);
+                                setDragOffset({ x: 0, y: 0 });
                                 toggleZoomAtPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
                             } else {
                                 lastTapRef.current = now;
