@@ -28,7 +28,7 @@ const hardware: Product[] = [
   { name: 'MacBook Pro', image: 'macbook-v2', note: '带出门改方案。', scenes: ['plan', 'build'] },
   { name: 'Mac mini', image: 'mini-full', note: '留在桌上跑代码。', scenes: ['build'] },
   { name: 'iPhone 16 Pro', image: 'iphone16pro-single-v2', note: '路上碰见啥就拍啥。', scenes: ['shoot'] },
-  { name: 'Watch Ultra 4', image: 'watch-ultra4-umber-v2', note: '抬腕瞄一眼消息。', scenes: ['plan', 'shoot'] },
+  { name: 'Watch Ultra 4', image: 'watch-ultra4-umber-v3', note: '抬腕瞄一眼消息。', scenes: ['plan', 'shoot'] },
   { name: '妙控键盘', image: 'keyboard-v2', note: '稿子就靠它慢慢敲。', scenes: ['plan', 'build'] },
   { name: '妙控板', image: 'trackpad-v2', note: '两指一捏，放大看图。', scenes: ['plan', 'build'] },
   { name: 'Sony α7C II', image: 'sony-v2', note: '出门扫街就带它。', scenes: ['shoot'], to: '/gallery', linkLabel: '看影像辑' },
