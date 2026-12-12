@@ -103,7 +103,7 @@ export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?
                   <>
                     <div className="uses-image">
                       <img
-                        src={'/uses/' + image + '.webp?v=3'}
+                        src={'/uses/' + image + '.webp?v=4'}
                         alt=""
                         loading={id === 'hardware' && index < 3 ? 'eager' : 'lazy'}
                         decoding="async"

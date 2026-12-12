@@ -258,14 +258,63 @@ const GalleryLightbox: React.FC<{
     const fullSrc = optimizeImage(current?.url || '', 1800);
     const touchStartRef = useRef<{ x: number; y: number } | null>(null);
     const dragAxisRef = useRef<'x' | 'y' | null>(null);
+    const pinchRef = useRef<{ dist: number; startScale: number } | null>(null);
+    const panStartRef = useRef<{ x: number; y: number; origX: number; origY: number } | null>(null);
+    const lastTapRef = useRef<number>(0);
+    const imgStageRef = useRef<HTMLDivElement | null>(null);
     const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
+    const [zoomScale, setZoomScale] = useState(1);
+    const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
+    const [isPanning, setIsPanning] = useState(false);
+
+    const clampPan = (x: number, y: number, scale: number) => {
+        const rect = imgStageRef.current?.getBoundingClientRect();
+        if (!rect || scale <= 1) return { x: 0, y: 0 };
+        const maxX = ((scale - 1) * rect.width) / 2;
+        const maxY = ((scale - 1) * rect.height) / 2;
+        return {
+            x: Math.max(-maxX, Math.min(maxX, x)),
+            y: Math.max(-maxY, Math.min(maxY, y)),
+        };
+    };
+
+    const resetZoom = () => {
+        setZoomScale(1);
+        setPanOffset({ x: 0, y: 0 });
+        setIsPanning(false);
+    };
+
+    const toggleZoomAtPoint = (clientX: number, clientY: number) => {
+        if (zoomScale > 1.05) {
+            resetZoom();
+            return;
+        }
+        const nextScale = 2.2;
+        const rect = imgStageRef.current?.getBoundingClientRect();
+        if (rect) {
+            const relX = clientX - (rect.left + rect.width / 2);
+            const relY = clientY - (rect.top + rect.height / 2);
+            setZoomScale(nextScale);
+            setPanOffset(clampPan(-relX * (nextScale - 1), -relY * (nextScale - 1), nextScale));
+        } else {
+            setZoomScale(nextScale);
+            setPanOffset({ x: 0, y: 0 });
+        }
+    };
+
+    useEffect(() => {
+        resetZoom();
+    }, [activeIndex]);
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') onClose();
+            if (event.key === 'Escape') {
+                if (zoomScale > 1.05) resetZoom();
+                else onClose();
+            }
             if (event.key === 'ArrowLeft' && images.length > 1) {
                 onChange((activeIndex - 1 + images.length) % images.length);
             }
@@ -278,7 +327,7 @@ const GalleryLightbox: React.FC<{
             document.body.style.overflow = previousOverflow;
             document.removeEventListener('keydown', onKeyDown);
         };
-    }, [activeIndex, images.length, onChange, onClose]);
+    }, [activeIndex, images.length, onChange, onClose, zoomScale]);
 
     useEffect(() => {
         if (images.length <= 1) return;
@@ -297,6 +346,7 @@ const GalleryLightbox: React.FC<{
 
     if (!current) return null;
 
+    const isZoomed = zoomScale > 1.05;
     const downProgress = Math.min(1, Math.max(0, dragOffset.y) / 260);
     const backdropOpacity = Math.max(0.28, 0.94 - downProgress * 0.66);
     const figureScale = 1 - downProgress * 0.14;
@@ -306,21 +356,63 @@ const GalleryLightbox: React.FC<{
             role="dialog"
             aria-modal="true"
             aria-label="全屏查看摄影作品"
-            className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-4 backdrop-blur-sm touch-none sm:p-8"
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-0 backdrop-blur-sm touch-none sm:p-6"
             style={{
                 backgroundColor: `rgba(17, 18, 18, ${backdropOpacity})`,
                 transition: isDragging ? 'none' : 'background-color 260ms ease',
             }}
-            onClick={onClose}
+            onClick={() => {
+                if (isZoomed) resetZoom();
+                else onClose();
+            }}
             onTouchStart={(e) => {
+                if (e.touches.length === 2) {
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    pinchRef.current = { dist, startScale: zoomScale };
+                    touchStartRef.current = null;
+                    panStartRef.current = null;
+                    setIsDragging(false);
+                    setIsPanning(true);
+                    return;
+                }
                 if (e.touches.length !== 1) return;
+                if (isZoomed) {
+                    panStartRef.current = {
+                        x: e.touches[0].clientX,
+                        y: e.touches[0].clientY,
+                        origX: panOffset.x,
+                        origY: panOffset.y,
+                    };
+                    setIsPanning(true);
+                    return;
+                }
                 touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
                 dragAxisRef.current = null;
                 setIsDragging(true);
             }}
             onTouchMove={(e) => {
+                if (e.touches.length === 2 && pinchRef.current) {
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const nextScale = Math.max(1, Math.min(3, pinchRef.current.startScale * (dist / Math.max(1, pinchRef.current.dist))));
+                    setZoomScale(nextScale);
+                    setPanOffset((prev) => clampPan(prev.x, prev.y, nextScale));
+                    return;
+                }
+                if (e.touches.length !== 1) return;
+                if (isZoomed && panStartRef.current) {
+                    const dx = e.touches[0].clientX - panStartRef.current.x;
+                    const dy = e.touches[0].clientY - panStartRef.current.y;
+                    setPanOffset(clampPan(panStartRef.current.origX + dx, panStartRef.current.origY + dy, zoomScale));
+                    return;
+                }
                 const start = touchStartRef.current;
-                if (!start || e.touches.length !== 1) return;
+                if (!start) return;
                 const dx = e.touches[0].clientX - start.x;
                 const dy = e.touches[0].clientY - start.y;
                 if (!dragAxisRef.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
@@ -333,7 +425,20 @@ const GalleryLightbox: React.FC<{
                     setDragOffset({ x: dx * 0.62, y: 0 });
                 }
             }}
-            onTouchEnd={() => {
+            onTouchEnd={(e) => {
+                if (pinchRef.current) {
+                    if (e.touches.length < 2) {
+                        pinchRef.current = null;
+                        setIsPanning(false);
+                        if (zoomScale < 1.08) resetZoom();
+                    }
+                    return;
+                }
+                if (panStartRef.current) {
+                    panStartRef.current = null;
+                    setIsPanning(false);
+                    return;
+                }
                 const axis = dragAxisRef.current;
                 const { x, y } = dragOffset;
                 touchStartRef.current = null;
@@ -349,25 +454,39 @@ const GalleryLightbox: React.FC<{
                 setDragOffset({ x: 0, y: 0 });
             }}
             onTouchCancel={() => {
+                pinchRef.current = null;
+                panStartRef.current = null;
                 touchStartRef.current = null;
                 dragAxisRef.current = null;
                 setIsDragging(false);
+                setIsPanning(false);
                 setDragOffset({ x: 0, y: 0 });
             }}
         >
             <div
-                className="fixed top-[calc(env(safe-area-inset-top,0px)+1rem)] left-5 right-5 flex items-center justify-between text-paper/75 transition-opacity duration-200"
+                className="fixed top-[calc(env(safe-area-inset-top,0px)+0.85rem)] left-4 right-4 z-20 flex items-center justify-between text-[#f1f0ec]/85 transition-opacity duration-200 sm:left-6 sm:right-6"
                 style={{ opacity: Math.max(0.2, 1 - downProgress * 1.4) }}
                 onClick={(e) => e.stopPropagation()}
             >
-                <span className="font-mono text-[11px] tracking-[0.2em]">
-                    {String(activeIndex + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
-                </span>
+                <div className="flex items-center gap-3">
+                    <span className="font-mono text-[11px] tracking-[0.2em]">
+                        {String(activeIndex + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
+                    </span>
+                    {isZoomed && (
+                        <button
+                            type="button"
+                            onClick={resetZoom}
+                            className="rounded-full border border-white/20 bg-black/35 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#f1f0ec]/90 transition-colors hover:bg-white/15"
+                        >
+                            {zoomScale.toFixed(1)}× · 还原
+                        </button>
+                    )}
+                </div>
                 <button
                     type="button"
                     onClick={onClose}
                     aria-label="关闭大图"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-paper transition-colors hover:bg-white/15"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/30 text-[#f1f0ec] transition-colors hover:bg-white/15"
                 >
                     <X size={18} />
                 </button>
@@ -379,7 +498,7 @@ const GalleryLightbox: React.FC<{
                         type="button"
                         aria-label="上一张"
                         onClick={(e) => { e.stopPropagation(); onChange((activeIndex - 1 + images.length) % images.length); }}
-                        className="fixed left-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-paper transition-colors hover:bg-white/15 sm:left-6 sm:flex"
+                        className="fixed left-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-[#f1f0ec] transition-colors hover:bg-white/15 sm:left-5 sm:flex"
                     >
                         <ChevronLeft size={20} />
                     </button>
@@ -387,7 +506,7 @@ const GalleryLightbox: React.FC<{
                         type="button"
                         aria-label="下一张"
                         onClick={(e) => { e.stopPropagation(); onChange((activeIndex + 1) % images.length); }}
-                        className="fixed right-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-paper transition-colors hover:bg-white/15 sm:right-6 sm:flex"
+                        className="fixed right-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-[#f1f0ec] transition-colors hover:bg-white/15 sm:right-5 sm:flex"
                     >
                         <ChevronRight size={20} />
                     </button>
@@ -395,22 +514,72 @@ const GalleryLightbox: React.FC<{
             )}
 
             <figure
-                className="flex max-h-[86vh] max-w-[92vw] flex-col items-center will-change-transform"
+                className="flex max-h-[92dvh] w-screen max-w-none flex-col items-center will-change-transform sm:max-h-[92vh] sm:w-auto sm:max-w-[94vw]"
                 style={{
                     transform: `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) scale(${figureScale})`,
                     transition: isDragging ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="inline-flex w-fit max-w-full flex-col overflow-hidden bg-white shadow-2xl">
-                    <img
-                        key={activeIndex}
-                        src={fullSrc}
-                        alt={parsed.locationMain || '摄影作品'}
-                        className="lightbox-image-fade block max-h-[72vh] w-auto max-w-full object-contain select-none"
-                        draggable={false}
-                    />
-                    <figcaption className="flex items-start justify-between gap-6 bg-white px-5 pb-3.5 pt-4 text-[#111212] sm:px-7">
+                <div className="flex w-full flex-col overflow-hidden bg-white shadow-2xl sm:inline-flex sm:w-fit sm:max-w-full">
+                    <div
+                        ref={imgStageRef}
+                        className={`relative w-full overflow-hidden bg-[#111212] ${isZoomed ? (isPanning ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'}`}
+                        onDoubleClick={(e) => {
+                            e.stopPropagation();
+                            toggleZoomAtPoint(e.clientX, e.clientY);
+                        }}
+                        onTouchEnd={(e) => {
+                            if (e.changedTouches.length !== 1 || dragAxisRef.current || pinchRef.current) return;
+                            const now = Date.now();
+                            if (now - lastTapRef.current < 280) {
+                                lastTapRef.current = 0;
+                                toggleZoomAtPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+                            } else {
+                                lastTapRef.current = now;
+                            }
+                        }}
+                        onMouseDown={(e) => {
+                            if (!isZoomed) return;
+                            e.preventDefault();
+                            panStartRef.current = {
+                                x: e.clientX,
+                                y: e.clientY,
+                                origX: panOffset.x,
+                                origY: panOffset.y,
+                            };
+                            setIsPanning(true);
+                        }}
+                        onMouseMove={(e) => {
+                            if (!isZoomed || !panStartRef.current) return;
+                            const dx = e.clientX - panStartRef.current.x;
+                            const dy = e.clientY - panStartRef.current.y;
+                            setPanOffset(clampPan(panStartRef.current.origX + dx, panStartRef.current.origY + dy, zoomScale));
+                        }}
+                        onMouseUp={() => {
+                            if (!panStartRef.current) return;
+                            panStartRef.current = null;
+                            setIsPanning(false);
+                        }}
+                        onMouseLeave={() => {
+                            if (!panStartRef.current) return;
+                            panStartRef.current = null;
+                            setIsPanning(false);
+                        }}
+                    >
+                        <img
+                            key={activeIndex}
+                            src={fullSrc}
+                            alt={parsed.locationMain || '摄影作品'}
+                            className="lightbox-image-fade block w-full max-h-[78dvh] object-contain select-none will-change-transform sm:w-auto sm:max-h-[82vh] sm:max-w-[94vw]"
+                            style={{
+                                transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) scale(${zoomScale})`,
+                                transition: isPanning ? 'none' : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+                            }}
+                            draggable={false}
+                        />
+                    </div>
+                    <figcaption className="flex items-start justify-between gap-4 bg-white px-5 pb-3.5 pt-3.5 text-[#111212] sm:gap-6 sm:px-7 sm:pt-4">
                         <div className="flex flex-col text-left">
                             <span className="font-sans font-normal text-[11px] text-[#111212] uppercase tracking-tight leading-none">{parsed.device || 'Digital Camera'}</span>
                             <span className="font-sans text-[10px] text-[#90948f] mt-1">{parsed.date || 'Unknown Date'}</span>
@@ -432,10 +601,10 @@ const GalleryLightbox: React.FC<{
             </figure>
 
             <p
-                className="fixed bottom-6 font-mono text-[10px] tracking-[0.2em] text-paper/45 sm:hidden"
+                className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] font-mono text-[10px] tracking-[0.16em] text-[#f1f0ec]/60 sm:hidden"
                 style={{ opacity: Math.max(0, 1 - downProgress * 2.2) }}
             >
-                {images.length > 1 ? '下滑关闭 · 左右切图' : '下滑关闭'}
+                {isZoomed ? '拖动看细节 · 双击还原' : (images.length > 1 ? '双击放大 · 左右切图 · 下滑关闭' : '双击放大 · 下滑关闭')}
             </p>
         </div>,
         document.body
