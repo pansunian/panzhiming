@@ -17,6 +17,29 @@ interface Props {
 const thoughtKey = (t: Thought, fallbackIndex: number) =>
   t.id || `${t.date || ''}-${t.time || ''}-${t.content?.slice(0, 24) || fallbackIndex}`;
 
+function renderThoughtText(content: string): React.ReactNode {
+  const normalized = content.replace(/([。，！？；：、》」』】）])[ \t]+/g, '$1');
+  const tokens = normalized.split(/([A-Za-z][A-Za-z'-]{4,}|\/)/g);
+  return tokens.map((token, idx) => {
+    if (!token) return null;
+    if (token === '/') {
+      return (
+        <React.Fragment key={idx}>
+          /<wbr />
+        </React.Fragment>
+      );
+    }
+    if (/^[A-Za-z][A-Za-z'-]{4,}$/.test(token)) {
+      return (
+        <span key={idx} lang="en" className="thought-en-word">
+          {token}
+        </span>
+      );
+    }
+    return <React.Fragment key={idx}>{token}</React.Fragment>;
+  });
+}
+
 function secureRandomInt(max: number) {
   if (max <= 1) return 0;
   if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
@@ -220,7 +243,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                           </button>
                         </div>
                       </div>
-                      <p className="font-serif text-[14.5px] leading-7 text-ink text-left break-words">{printedSlip.thought.content}</p>
+                      <p className="thought-copy font-serif text-[14.5px] leading-7 text-ink">{renderThoughtText(printedSlip.thought.content)}</p>
                       <div className="mt-2.5 flex items-center justify-between text-[9px] font-mono text-stone-500">
                         <span>{printedSlip.thought.date}</span>
                         <div className="flex gap-1.5">
@@ -246,7 +269,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                               <span className="text-[10px] text-stone-300 font-[system-ui,sans-serif] tracking-widest">{String(index + 1).padStart(3, '0')}</span>
                               <span className="text-[9px] font-mono text-stone-400">{thought.date} {thought.time}</span>
                           </div>
-                          <p className="font-serif text-ink text-[15px] leading-7 text-left break-words mb-2">{thought.content}</p>
+                          <p className="thought-copy font-serif text-ink text-[15px] leading-7 mb-2">{renderThoughtText(thought.content)}</p>
                           <div className="flex justify-start gap-2 opacity-60">
                                {thought.tags.map(tag => <span key={tag} className="text-[9px] text-stone-500 border border-stone-200 px-1 rounded-sm font-[system-ui,sans-serif]">#{tag}</span>)}
                           </div>

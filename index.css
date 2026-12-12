@@ -779,6 +779,21 @@ html[data-theme="night"] .notion-callout-red { background-color: #332425; }
   mask: radial-gradient(circle, transparent var(--perf-radius), #000 var(--perf-edge)) center / var(--perf-pitch) 100% repeat-x;
 }
 
+/* 灵感商店中英混排：英文长词按音节连字符断行 + 两端齐平，兼顾右侧齐整与自然字距 */
+.thought-copy {
+  text-align: justify;
+  text-justify: inter-character;
+  text-autospace: normal;
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+
+.thought-en-word {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 2;
+}
+
 /* 针对 iOS Safari 的 100vh 修复 */
 .min-h-screen {
   min-height: 100vh;
