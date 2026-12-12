@@ -66,7 +66,7 @@ function WorkCover({ work, first = false, className = '' }: { work: Work; first?
   return (
     <img src={`/works/covers/${work.cover}.webp?v=41a6e77f`} alt={work.coverAlt}
       width={1440} height={810} loading={first ? 'eager' : 'lazy'} decoding="async"
-      className={`block aspect-video h-auto w-full object-cover ${className}`} />
+      className={`night-paper-illustration block aspect-video h-auto w-full object-cover ${className}`} />
   );
 }
 

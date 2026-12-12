@@ -652,6 +652,21 @@ html[data-theme="night"] .motion-card-media {
     filter: brightness(1);
   }
 }
+/* 纸底三色手绘插画与作品封面（#F1F0EC）：深夜模式下翻转为暗纸版画感，保留点缀色色相并消除白底贴片割裂 */
+html[data-theme="night"] .night-paper-illustration {
+  filter: invert(0.925) hue-rotate(180deg) saturate(1.12);
+  transition: filter 320ms ease, transform 420ms cubic-bezier(0.19, 1, 0.22, 1), opacity 420ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="night"] .motion-card:hover .night-paper-illustration {
+    filter: invert(0.915) hue-rotate(180deg) saturate(1.18) brightness(1.04);
+  }
+}
+/* 正文普通照片/截图：深夜模式仅柔和降眩，不反色 */
+html[data-theme="night"] .night-article-photo {
+  filter: brightness(0.92);
+  transition: filter 320ms ease;
+}
 html[data-theme="night"] .profile-nav-track::after {
   background: rgba(236, 234, 228, 0.55);
   box-shadow: 0 0 0 1px rgba(29, 31, 32, 0.4);

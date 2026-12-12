@@ -129,7 +129,11 @@ export const GalleryDiarySection: React.FC<Props> = ({ groups, onViewAll, title 
       )}
       <div className="flex items-end justify-between mb-6 px-2">
          <div className="flex items-end gap-3">
-            <h2 className="font-serif text-[1.35rem] font-medium leading-tight text-ink">{title}</h2>
+            {showPageNav ? (
+              <h1 className="font-serif text-[1.35rem] font-medium leading-tight text-ink">{title}</h1>
+            ) : (
+              <h2 className="font-serif text-[1.35rem] font-medium leading-tight text-ink">{title}</h2>
+            )}
             <span className="font-mono text-xs text-stone-500 mb-1">/ GALLERY</span>
          </div>
          {onViewAll ? (

@@ -132,8 +132,8 @@ for (const absolutePath of walkFiles(distDir).sort()) {
   entries[relativePath] = file;
   sources[relativePath] = absolutePath;
 
-  // OSS uses the directory index for /blog/slug/ and a separate object for /blog/slug.
-  if (/^blog\/[^/]+\/index\.html$/.test(relativePath)) {
+  // OSS uses the directory index for /route/ and a separate object for /route.
+  if (/^(?:blog|gallery)\/[^/]+\/index\.html$|^(?:works|uses|blog|thoughts|gallery|aboutme)\/index\.html$/.test(relativePath)) {
     const route = path.posix.dirname(relativePath);
     file.contentType = 'text/html';
     entries[route] = {

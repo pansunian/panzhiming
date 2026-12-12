@@ -563,17 +563,27 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
             );
         case 'divider':
             return <DashedLine className="my-4 border-stone-400/70 first:mt-0" />;
-        case 'image':
+        case 'image': {
             // 博客内嵌图片优化
             const optimizedContentImg = optimizeImage(block.src, 960);
+            const rawSrc = String(block.src || '');
+            const isPaperIllustration = /\.svg(\?|$)/i.test(rawSrc) || /\/blog-illustrations\//i.test(rawSrc);
+            const altText = Array.isArray(block.caption)
+                ? block.caption.map((part: any) => part?.text || '').join('').trim()
+                : '';
             return (
                 <div className="my-10 first:mt-0">
                     <div className="rounded-sm overflow-hidden bg-paper">
-                        <img src={optimizedContentImg} className="w-full h-auto" alt="Embedded" />
+                        <img
+                            src={optimizedContentImg}
+                            className={`w-full h-auto ${isPaperIllustration ? 'night-paper-illustration' : 'night-article-photo'}`}
+                            alt={altText || '文章配图'}
+                        />
                     </div>
                     {block.caption && <p className="text-center mt-3 font-sans text-[10px] text-stone-400 tracking-wide uppercase"><RichText content={block.caption} /></p>}
                 </div>
             );
+        }
         default:
             return null;
     }
@@ -710,7 +720,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
           style={{ transform: `scaleX(${readProgress})` }}
         />
       </div>
-      <div className="ticket-page-width pb-24 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:pt-10">
+      <main className="ticket-page-width pb-24 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:pt-10">
                 <div className="h-4 w-full jagged-top bg-paper"></div>
                 <TicketBase color="bg-transparent" className="rounded-none min-h-[80vh]">
                     <div className="relative z-30 px-6 sm:px-8 pt-6 pb-6">
@@ -771,7 +781,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                     <TicketFooter />
                 </TicketBase>
                 <div className="h-4 w-full jagged-bottom bg-paper-dark"></div>
-      </div>
+      </main>
 
       {/* 移动端详情页返回顶部纸质浮钮 */}
       <button

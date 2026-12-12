@@ -17,6 +17,7 @@ interface HomeFloatingNavProps {
 export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = true }) => {
   const [rulerExpanded, setRulerExpanded] = useState(false);
   const [activeId, setActiveId] = useState<string>('home-works');
+  const [showMobileTop, setShowMobileTop] = useState(false);
 
   const sections: HomeSectionAnchor[] = [
     { id: 'home-works', no: '01', label: '作品' },
@@ -28,6 +29,7 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
 
   useEffect(() => {
     const onScroll = () => {
+      setShowMobileTop(window.scrollY > 560);
       const triggerY = window.scrollY + window.innerHeight * 0.32;
       let current = sections[0]?.id || 'home-works';
       for (const section of sections) {
@@ -56,7 +58,8 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
   };
 
   return (
-    /* 仅电脑端保留：无色块、建筑感极细游标刻度尺，手机端不加顶部悬浮条 */
+    <>
+    {/* 电脑端：无色块、建筑感极细游标刻度尺 */}
     <aside
       aria-label="首页目录"
       onMouseEnter={() => setRulerExpanded(true)}
@@ -150,5 +153,21 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
         </button>
       </div>
     </aside>
+
+    {/* 手机端首页回顶纸质浮钮（与详情页一致，不设顶部悬浮条） */}
+    <button
+      type="button"
+      onClick={scrollToTop}
+      aria-label="返回页面顶部"
+      className={`fixed right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40 flex h-9 items-center gap-1 rounded-full border border-stone-300/80 bg-paper/92 px-3 font-mono text-[10px] tracking-[0.14em] text-ink/80 shadow-sm backdrop-blur-md transition-all duration-300 active:scale-95 md:hidden ${
+        showMobileTop
+          ? 'translate-y-0 opacity-100'
+          : 'pointer-events-none translate-y-3 opacity-0'
+      }`}
+    >
+      <ArrowUp size={11} />
+      <span>TOP</span>
+    </button>
+    </>
   );
 };

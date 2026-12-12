@@ -79,6 +79,11 @@ export function ArticleComments({ articleId }: { articleId: string }) {
     </form>
     <p role="status" className={feedback ? 'mt-3 text-sm text-stone-700' : ''}>{feedback}</p>
     {busy && !page.cursor && <p role="status" className="mt-3 text-xs text-stone-500">正在读取留言…</p>}
+    {!busy && !loadError && notes.length === 0 && !open && !feedback && (
+      <p className="mt-4 border-t border-stone-200/70 pt-4 font-serif text-[13px] leading-relaxed text-stone-500">
+        还没人留便签，来做第一位盖章的读者。
+      </p>
+    )}
     {notes.map(note => <article key={note.id} className="mt-4 pt-3 border-t border-stone-300/70">
       <div className="flex items-baseline justify-between gap-3 [font-family:system-ui,sans-serif]">
         <span className="min-w-0 break-words text-[13px] font-medium leading-5 text-stone-700">

@@ -230,19 +230,37 @@ const App: React.FC = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (location.pathname.replace(/\/$/, '') === '/uses') {
-      document.title = '在用｜先见志明';
+    const cleanPath = location.pathname.replace(/\/$/, '') || '/';
+    const staticTitles: Record<string, string> = {
+      '/uses': '在用｜先见志明',
+      '/works': '作品｜先见志明',
+      '/blog': '先见档案｜先见志明',
+      '/thoughts': '灵感商店｜先见志明',
+      '/gallery': '纪实摄影｜先见志明',
+      '/aboutme': '我的说明书｜先见志明',
+    };
+    if (staticTitles[cleanPath]) {
+      document.title = staticTitles[cleanPath];
       return;
     }
-    if (/^\/works\/?$/.test(location.pathname)) {
-      document.title = '作品｜先见志明';
+    const blogKey = cleanPath.match(/^\/blog\/([^/]+)$/)?.[1];
+    if (blogKey) {
+      if (isLoading && !posts.length) return;
+      const decoded = decodeURIComponent(blogKey);
+      const post = posts.find(item => item.slug === decoded || item.id === decoded);
+      document.title = post ? `${post.title}｜先见志明` : '先见档案｜先见志明';
       return;
     }
-    const routeKey = location.pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1];
-    if (routeKey && isLoading && !posts.length) return;
-    const post = routeKey && posts.find(item => item.slug === routeKey || item.id === routeKey);
-    document.title = post ? post.title + '｜先见志明' : '先见志明｜一个营销人的 AI Studio';
-  }, [location.pathname, posts, isLoading]);
+    const galleryKey = cleanPath.match(/^\/gallery\/([^/]+)$/)?.[1];
+    if (galleryKey) {
+      if (isLoading && !photoGroups.length) return;
+      const decoded = decodeURIComponent(galleryKey);
+      const group = photoGroups.find(item => item.slug === decoded || item.id === decoded);
+      document.title = group ? `${group.title}｜纪实摄影｜先见志明` : '纪实摄影｜先见志明';
+      return;
+    }
+    document.title = '先见志明｜一个营销人的 AI Studio';
+  }, [location.pathname, posts, photoGroups, isLoading]);
 
   const loadDemoData = () => {
       console.warn("Loading Demo Data...");
@@ -375,6 +393,7 @@ const App: React.FC = () => {
           <GalleryDiarySection groups={photoGroups} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} />
         </MainLayout>
       } />
+      <Route path="/gallery/:id/index.html" element={<Navigate to={location.pathname.replace(/\/index\.html\/?$/, '') + location.search + location.hash} replace />} />
       <Route path="/gallery/:id" element={<DetailView contentVersion={contentVersion} indexLoading={isLoading} items={photoGroups} type="gallery" logoUrl={profile.logoUrl} navLinks={profile.navLinks} />} />
       <Route path="/thoughts" element={<MainLayout isDemoMode={isDemoMode} isList navLinks={profile.navLinks} archiveLabel={thoughts.length > 0 ? `${String(thoughts.length).padStart(2, '0')} NOTES · ARCHIVE` : 'NOTES · ARCHIVE'}><ThoughtSection thoughts={thoughts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/blog" element={<MainLayout isDemoMode={isDemoMode} isList navLinks={profile.navLinks} archiveLabel={posts.length > 0 ? `${String(posts.length).padStart(2, '0')} ARTICLES · ARCHIVE` : 'ARTICLES · ARCHIVE'}><BlogSection posts={posts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />

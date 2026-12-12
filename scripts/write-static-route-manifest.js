@@ -10,33 +10,57 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]);
 
-function articleHtml(template, post) {
-  const title = escapeHtml(post.title);
-  const summary = escapeHtml(post.excerpt || post.title);
-  const url = escapeHtml(new URL('/blog/' + encodeURIComponent(post.slug || post.id), siteUrl).href);
+function resolveCoverUrl(imageUrl) {
   let cover = new URL('/og-image.jpg?v=portrait-ticket', siteUrl);
-  if (post.imageUrl && URL.canParse(post.imageUrl, siteUrl)) {
-    const candidate = new URL(post.imageUrl, siteUrl);
+  if (imageUrl && URL.canParse(imageUrl, siteUrl)) {
+    const candidate = new URL(imageUrl, siteUrl);
     if (['https:', 'http:'].includes(candidate.protocol)) cover = candidate;
   }
-  const image = escapeHtml(cover.href);
+  return cover.href;
+}
+
+function renderRouteHtml(template, { pageTitle, ogTitle, summary, route, imageUrl, ogType = 'website' }) {
+  const safePageTitle = escapeHtml(pageTitle);
+  const safeOgTitle = escapeHtml(ogTitle || pageTitle);
+  const safeSummary = escapeHtml(summary || pageTitle);
+  const cleanRoute = String(route || '').replace(/^\/+|\/+$/g, '');
+  const url = escapeHtml(new URL(cleanRoute ? '/' + cleanRoute : '/', siteUrl).href);
+  const image = escapeHtml(resolveCoverUrl(imageUrl));
   const head = [
-    `<title>${title}｜先见志明</title>`,
+    `<title>${safePageTitle}</title>`,
     `<link rel="canonical" href="${url}" />`,
-    `<meta name="description" content="${summary}" />`,
-    '<meta property="og:type" content="article" />',
+    `<meta name="description" content="${safeSummary}" />`,
+    `<meta property="og:type" content="${escapeHtml(ogType)}" />`,
     '<meta property="og:site_name" content="先见志明" />',
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:title" content="${title}" />`,
-    `<meta property="og:description" content="${summary}" />`,
+    `<meta property="og:title" content="${safeOgTitle}" />`,
+    `<meta property="og:description" content="${safeSummary}" />`,
     `<meta property="og:image" content="${image}" />`,
-    `<meta property="og:image:alt" content="${title}" />`,
+    `<meta property="og:image:alt" content="${safeOgTitle}" />`,
     '<meta name="twitter:card" content="summary_large_image" />',
-    `<meta name="twitter:title" content="${title}" />`,
-    `<meta name="twitter:description" content="${summary}" />`,
+    `<meta name="twitter:title" content="${safeOgTitle}" />`,
+    `<meta name="twitter:description" content="${safeSummary}" />`,
     `<meta name="twitter:image" content="${image}" />`
   ].join('\n    ');
   return template.replace(cardSection, () => head);
+}
+
+function articleHtml(template, post) {
+  const route = 'blog/' + encodeURIComponent(post.slug || post.id);
+  return renderRouteHtml(template, {
+    pageTitle: `${post.title}｜先见志明`,
+    ogTitle: post.title,
+    summary: post.excerpt || post.title,
+    route,
+    imageUrl: post.imageUrl,
+    ogType: 'article'
+  });
+}
+
+async function writeRouteHtml(route, html) {
+  const directory = path.join(distDir, route);
+  await fs.mkdir(directory, { recursive: true });
+  await fs.writeFile(path.join(directory, 'index.html'), html);
 }
 
 async function main() {
@@ -75,20 +99,80 @@ async function main() {
     for (const key of new Set([post.slug, post.id].filter(Boolean))) {
       if (!/^[a-zA-Z0-9_-]+$/.test(key)) throw new Error('Invalid article route: ' + key);
       const route = 'blog/' + key;
-      const directory = path.join(distDir, route);
-      await fs.mkdir(directory, { recursive: true });
-      await fs.writeFile(path.join(directory, 'index.html'), html);
+      await writeRouteHtml(route, html);
       routes.add(route);
     }
   }
   if (articleSlug) return;
 
-  for (const item of portfolio.gallery || []) {
-    for (const key of [item.id, item.slug].filter(Boolean)) routes.add('gallery/' + key);
+  const gallery = portfolio.gallery || [];
+  const staticPages = [
+    {
+      route: 'works',
+      pageTitle: '作品｜先见志明',
+      summary: '策划柿、闻案、caseboard-ppt、ThinkPPT、ZipArt、PDFit——潘志明用 AI 打造的独立产品与工具。',
+      imageUrl: '/og-image.jpg?v=portrait-ticket',
+    },
+    {
+      route: 'uses',
+      pageTitle: '在用｜先见志明',
+      summary: '写方案、做产品、拍片——潘志明日常主力硬件与软件装备清单。',
+      imageUrl: '/og-image.jpg?v=portrait-ticket',
+    },
+    {
+      route: 'blog',
+      pageTitle: '先见档案｜先见志明',
+      summary: '营销寓言、AI 现场观察与个人工作方法档案。',
+      imageUrl: '/og-image.jpg?v=portrait-ticket',
+    },
+    {
+      route: 'thoughts',
+      pageTitle: '灵感商店｜先见志明',
+      summary: '随机印一张今日灵感——关于营销、AI 与日常观察的短笔记小票。',
+      imageUrl: '/og-image.jpg?v=portrait-ticket',
+    },
+    {
+      route: 'gallery',
+      pageTitle: '纪实摄影｜先见志明',
+      summary: '100 个高速收费站、到此一游、有人放烟花与生活瞬间。',
+      imageUrl: gallery[0]?.coverUrl || '/og-image.jpg?v=portrait-ticket',
+    },
+    {
+      route: 'aboutme',
+      pageTitle: '我的说明书｜先见志明',
+      summary: '潘志明的个人说明书：营销手艺人 × AI Builder，校园营销、AI 工具、Notion 系统与纪实摄影。',
+      imageUrl: portfolio.about?.imageUrl || '/aboutme-cover-cloud-dancer.webp',
+    },
+  ];
+
+  for (const page of staticPages) {
+    const html = renderRouteHtml(template, page);
+    await writeRouteHtml(page.route, html);
+    routes.add(page.route);
   }
+
+  let galleryCardCount = 0;
+  for (const item of gallery) {
+    const html = renderRouteHtml(template, {
+      pageTitle: `${item.title}｜纪实摄影｜先见志明`,
+      ogTitle: `${item.title}｜纪实摄影`,
+      summary: item.description || item.homeCaption || `${item.title}（${item.count || 0} 张影像记录）`,
+      route: 'gallery/' + encodeURIComponent(item.slug || item.id),
+      imageUrl: item.coverUrl,
+      ogType: 'article',
+    });
+    for (const key of new Set([item.slug, item.id].filter(Boolean))) {
+      if (!/^[a-zA-Z0-9_-]+$/.test(key)) continue;
+      const route = 'gallery/' + key;
+      await writeRouteHtml(route, html);
+      routes.add(route);
+    }
+    galleryCardCount += 1;
+  }
+
   await fs.mkdir(path.join(distDir, 'data'), { recursive: true });
   await fs.writeFile(path.join(distDir, 'data/static-routes.json'), JSON.stringify({ routes: [...routes].sort() }, null, 2) + '\n');
-  console.log(`[static-routes] Generated share cards for ${selected.length} articles, ${routes.size} static routes.`);
+  console.log(`[static-routes] Generated share cards for ${selected.length} articles, ${galleryCardCount} galleries, ${staticPages.length} sections (${routes.size} static routes).`);
 }
 
 main().catch((error) => {

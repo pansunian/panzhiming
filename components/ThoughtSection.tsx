@@ -108,7 +108,11 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
       )}
       <div className="flex items-end justify-between px-2 py-6 w-full border-b border-dashed border-stone-200 relative">
          <div className="flex items-end gap-3">
-            <h2 className="font-serif text-[1.35rem] font-medium leading-tight text-ink">灵感商店</h2>
+            {showPageNav ? (
+              <h1 className="font-serif text-[1.35rem] font-medium leading-tight text-ink">灵感商店</h1>
+            ) : (
+              <h2 className="font-serif text-[1.35rem] font-medium leading-tight text-ink">灵感商店</h2>
+            )}
             <span className="font-mono text-xs text-stone-500 mb-1">/ THOUGHTS</span>
          </div>
          {showViewAll && (
@@ -216,7 +220,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                           </button>
                         </div>
                       </div>
-                      <p className="font-serif text-[14.5px] leading-7 text-ink text-justify">{printedSlip.thought.content}</p>
+                      <p className="font-serif text-[14.5px] leading-7 text-ink text-left break-words">{printedSlip.thought.content}</p>
                       <div className="mt-2.5 flex items-center justify-between text-[9px] font-mono text-stone-500">
                         <span>{printedSlip.thought.date}</span>
                         <div className="flex gap-1.5">
@@ -242,7 +246,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                               <span className="text-[10px] text-stone-300 font-[system-ui,sans-serif] tracking-widest">{String(index + 1).padStart(3, '0')}</span>
                               <span className="text-[9px] font-mono text-stone-400">{thought.date} {thought.time}</span>
                           </div>
-                          <p className="font-serif text-ink text-[15px] leading-7 text-justify mb-2">{thought.content}</p>
+                          <p className="font-serif text-ink text-[15px] leading-7 text-left break-words mb-2">{thought.content}</p>
                           <div className="flex justify-start gap-2 opacity-60">
                                {thought.tags.map(tag => <span key={tag} className="text-[9px] text-stone-500 border border-stone-200 px-1 rounded-sm font-[system-ui,sans-serif]">#{tag}</span>)}
                           </div>
