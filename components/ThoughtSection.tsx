@@ -151,7 +151,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
             type="button"
             aria-pressed={selectedTag === 'ALL'}
             onClick={() => setSelectedTag('ALL')}
-            className={`rounded-full border px-3 py-1 font-serif text-xs transition-colors ${
+            className={`rounded-full border px-3 py-1 font-serif text-xs transition-all duration-150 active:scale-[0.97] ${
               selectedTag === 'ALL'
                 ? 'border-ink bg-ink text-paper'
                 : 'border-stone-300/80 bg-paper/70 text-stone-600 hover:border-brand-accent hover:text-ink'
@@ -167,7 +167,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedTag(tag)}
-                className={`rounded-full border px-3 py-1 font-serif text-xs transition-colors ${
+                className={`rounded-full border px-3 py-1 font-serif text-xs transition-all duration-150 active:scale-[0.97] ${
                   active
                     ? 'border-ink bg-ink text-paper'
                     : 'border-stone-300/80 bg-paper/70 text-stone-600 hover:border-brand-accent hover:text-ink'
@@ -257,7 +257,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                     </div>
                   )}
               </div>
-              <div className="space-y-8">
+              <div key={showPageNav ? selectedTag : 'home'} className={`space-y-8 ${showPageNav ? 'filter-fade-enter' : ''}`}>
                   {filteredThoughts.map((thought, index) => (
                       <div
                           key={thought.id}

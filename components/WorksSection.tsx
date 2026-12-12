@@ -101,7 +101,7 @@ function WorkTicket({ work, first, expanded, index }: { work: Work; first: boole
       className="motion-card work-focus-card work-tear-card scroll-mt-3 grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 text-ink sm:grid-cols-[76px_minmax(0,1fr)]"
     >
       <div aria-hidden="true" className="work-stub-holes work-ticket-stub relative flex justify-center border-r border-dashed border-stone-300/85 bg-paper px-2 pt-5">
-        <img src={`/works/${work.image}.webp`} alt="" width={38} height={38} className={work.type.endsWith('App') ? 'h-fit w-full max-w-10 rounded-[20%]' : 'h-10 w-full object-contain'} />
+        <img src={`/works/${work.image}.webp`} alt="" width={38} height={38} className={work.type.endsWith('App') ? 'h-fit w-full max-w-10 rounded-[20%]' : `h-10 w-full object-contain ${work.image === 'thinkppt' ? 'night-work-wordmark' : ''}`} />
       </div>
       <div className="min-w-0 bg-paper px-3 pt-3 sm:px-4 sm:pt-4">
         {work.url
@@ -118,7 +118,7 @@ function WorkTicket({ work, first, expanded, index }: { work: Work; first: boole
             {work.storeUrl && <a href={work.storeUrl} target="_blank" rel="noopener noreferrer" className={actionStyle}>App Store<ArrowUpRight size={12} /></a>}
             {work.example && <Link to={work.example} className={actionStyle}>看案例 →</Link>}
             {work.detail && <details open={expanded || undefined} className="group basis-full">
-              <summary className={`${actionStyle} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>看它怎么用<ChevronDown size={13} className="group-open:rotate-180" /></summary>
+              <summary className={`${actionStyle} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>看它怎么用<ChevronDown size={13} className="transition-transform duration-200 ease-out group-open:rotate-180" /></summary>
               <p className="pb-3 font-serif text-[13px] leading-relaxed">{work.detail}</p>
             </details>}
           </div>

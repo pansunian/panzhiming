@@ -198,7 +198,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
                                             type="button"
                                             aria-pressed={isSelected}
                                             onClick={() => handlePickTopic(topic.label, topic.preset)}
-                                            className={`rounded-full border px-2.5 py-0.5 font-serif text-[11px] leading-5 transition-colors ${
+                                            className={`rounded-full border px-2.5 py-0.5 font-serif text-[11px] leading-5 transition-all duration-150 active:scale-[0.97] ${
                                                 isSelected
                                                     ? 'border-ink bg-ink text-paper'
                                                     : 'border-stone-300/80 bg-stone-50/60 text-stone-500 hover:border-brand-accent hover:text-ink'

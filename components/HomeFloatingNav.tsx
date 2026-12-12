@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
 import { NavLink } from '../types';
@@ -18,6 +18,9 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
   const [rulerExpanded, setRulerExpanded] = useState(false);
   const [activeId, setActiveId] = useState<string>('home-works');
   const [showMobileTop, setShowMobileTop] = useState(false);
+  const [scrollPeekId, setScrollPeekId] = useState<string | null>(null);
+  const prevActiveRef = useRef<string | null>(null);
+  const peekTimerRef = useRef<number | null>(null);
 
   const sections: HomeSectionAnchor[] = [
     { id: 'home-works', no: '01', label: '作品' },
@@ -39,11 +42,20 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
         }
       }
       setActiveId(current);
+      if (prevActiveRef.current && prevActiveRef.current !== current && window.scrollY > 240) {
+        setScrollPeekId(current);
+        if (peekTimerRef.current) window.clearTimeout(peekTimerRef.current);
+        peekTimerRef.current = window.setTimeout(() => setScrollPeekId(null), 900);
+      }
+      prevActiveRef.current = current;
     };
 
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (peekTimerRef.current) window.clearTimeout(peekTimerRef.current);
+    };
   }, [hasGallery]);
 
   const scrollToTop = () => {
@@ -85,7 +97,7 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
                 <span
                   style={{ transitionDelay: rulerExpanded ? `${idx * 25}ms` : '0ms' }}
                   className={`font-serif text-[12px] tracking-wide transition-all duration-300 ${
-                    rulerExpanded
+                    rulerExpanded || scrollPeekId === section.id
                       ? 'translate-x-0 opacity-100'
                       : 'pointer-events-none translate-x-2 opacity-0'
                   } ${

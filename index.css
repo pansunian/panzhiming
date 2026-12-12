@@ -25,8 +25,8 @@
   --c-stone-800: 44 47 48;
   --c-stone-900: 17 18 18;
   --c-stone-950: 11 12 12;
-  --link-color: #206da0;
-  --link-mark-color: #cfdfeb;
+  --link-color: #36687e;
+  --link-mark-color: #d6e2e8;
   --bg-color: rgb(var(--c-bg));
   --lamp-glow: 0;
   --noise-url: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
@@ -387,20 +387,20 @@ a.content-link {
 @media (hover: hover) {
   a.content-link:hover {
     color: inherit;
-    --link-mark-color: #111212;
-    --link-icon-color: #fff;
+    --link-mark-color: rgb(var(--c-ink));
+    --link-icon-color: rgb(var(--c-paper));
   }
 }
 a.content-link:active {
   background-color: var(--link-mark-color);
   color: inherit;
-  --link-mark-color: #111212;
-  --link-icon-color: #fff;
+  --link-mark-color: rgb(var(--c-ink));
+  --link-icon-color: rgb(var(--c-paper));
 }
 a.content-link:focus-visible {
   color: inherit;
-  --link-mark-color: #111212;
-  --link-icon-color: #fff;
+  --link-mark-color: rgb(var(--c-ink));
+  --link-icon-color: rgb(var(--c-paper));
   outline: 2px solid currentColor;
   outline-offset: 2px;
   border-radius: 2px;
@@ -469,10 +469,10 @@ a.content-link:focus-visible {
 /* 卡片随滚动轻柔摊开 */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(8px);
   transition:
-    opacity 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-    transform 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 
@@ -620,6 +620,8 @@ html[data-theme="night"] .hero-night-portrait {
 
 @media (prefers-reduced-motion: reduce) {
   .page-enter-soft,
+  .filter-fade-enter,
+  .lightbox-image-fade,
   .motion-card,
   .motion-card-media,
   .profile-nav-track::after,
@@ -792,6 +794,39 @@ html[data-theme="night"] .notion-callout-red { background-color: #332425; }
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 6 3 2;
+}
+
+/* 列表筛选切换与灯箱切图轻淡入 */
+@keyframes softFadeIn {
+  from {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.filter-fade-enter {
+  animation: softFadeIn 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lightboxImageFade {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.lightbox-image-fade {
+  animation: lightboxImageFade 170ms ease-out both;
+}
+
+/* 作品页透明底深色文字图标（如 ThinkPPT）深夜模式适配 */
+html[data-theme="night"] .night-work-wordmark {
+  filter: invert(0.92) hue-rotate(180deg) brightness(1.08);
+  transition: filter 320ms ease;
 }
 
 /* 针对 iOS Safari 的 100vh 修复 */

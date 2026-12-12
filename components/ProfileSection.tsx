@@ -253,10 +253,10 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
 
           {/* 公众号二维码弹出层 */}
           {isWechat && (
-           <div className={`absolute bottom-12 left-1/2 -translate-x-1/2 z-50 w-36 ${wechatOpen ? 'block' : 'hidden group-hover:block'}`}>
-          <div className="bg-white rounded-xl shadow-lg p-3 flex flex-col items-center">
+           <div className={`absolute bottom-12 left-1/2 -translate-x-1/2 z-50 w-36 origin-bottom transition-all duration-200 ease-out ${wechatOpen ? 'pointer-events-auto translate-y-0 scale-100 opacity-100' : 'pointer-events-none translate-y-1.5 scale-[0.97] opacity-0 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100'}`}>
+          <div className="bg-white rounded-xl shadow-lg ring-1 ring-black/5 p-3 flex flex-col items-center">
                 <img src="/wechat-qr.jpg" alt="公众号二维码" className="w-28 object-contain" />
-                <p className="text-[10px] text-ink/50 mt-1 font-mono">扫码关注公众号</p>
+                <p className="text-[10px] text-[#5a5d5b] mt-1 font-mono">扫码关注公众号</p>
               </div>
               <div className="w-3 h-3 bg-white rotate-45 mx-auto -mt-1.5" />
             </div>

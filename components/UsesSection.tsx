@@ -97,7 +97,7 @@ export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?
               <span className="uses-kicker font-mono">{id}</span>
               <span className="uses-count font-mono">{items.length} {unit}</span>
             </header>
-            <ul className={'uses-grid ticket-notch-t-sm uses-' + id}>
+            <ul key={`${id}-${activeScene}`} className={'uses-grid filter-fade-enter ticket-notch-t-sm uses-' + id}>
               {items.map(({ name, image, note, to, linkLabel }, index) => {
                 const body = (
                   <>

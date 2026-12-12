@@ -117,7 +117,7 @@ export const BlogSection: React.FC<Props> = ({ posts, showViewAll, title = "æ–‡ç
             type="button"
             aria-pressed={selectedCategory === 'ALL'}
             onClick={() => setSelectedCategory('ALL')}
-            className={`rounded-full border px-3 py-1 font-serif text-xs transition-colors ${
+            className={`rounded-full border px-3 py-1 font-serif text-xs transition-all duration-150 active:scale-[0.97] ${
               selectedCategory === 'ALL'
                 ? 'border-ink bg-ink text-paper'
                 : 'border-stone-300/80 bg-paper/70 text-stone-600 hover:border-brand-accent hover:text-ink'
@@ -133,7 +133,7 @@ export const BlogSection: React.FC<Props> = ({ posts, showViewAll, title = "æ–‡ç
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedCategory(category)}
-                className={`rounded-full border px-3 py-1 font-serif text-xs transition-colors ${
+                className={`rounded-full border px-3 py-1 font-serif text-xs transition-all duration-150 active:scale-[0.97] ${
                   active
                     ? 'border-ink bg-ink text-paper'
                     : 'border-stone-300/80 bg-paper/70 text-stone-600 hover:border-brand-accent hover:text-ink'
@@ -146,7 +146,7 @@ export const BlogSection: React.FC<Props> = ({ posts, showViewAll, title = "æ–‡ç
         </div>
       )}
 
-      <div className="flex flex-col gap-6 w-full">
+      <div key={isHome ? 'home' : selectedCategory} className={`flex flex-col gap-6 w-full ${!isHome ? 'filter-fade-enter' : ''}`}>
         {filteredPosts.map((post, index) => <BlogCard key={post.id} post={post} index={index} isHome={isHome} />)}
       </div>
     </section>

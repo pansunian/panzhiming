@@ -209,7 +209,7 @@ const App: React.FC = () => {
           }
         }
       },
-      { rootMargin: '0px 0px -4% 0px', threshold: 0.02 }
+      { rootMargin: '0px 0px 48px 0px', threshold: 0.01 }
     );
 
     const observePending = () => {

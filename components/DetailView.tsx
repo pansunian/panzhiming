@@ -280,6 +280,21 @@ const GalleryLightbox: React.FC<{
         };
     }, [activeIndex, images.length, onChange, onClose]);
 
+    useEffect(() => {
+        if (images.length <= 1) return;
+        const neighborIndices = [
+            (activeIndex - 1 + images.length) % images.length,
+            (activeIndex + 1) % images.length,
+        ];
+        neighborIndices.forEach((idx) => {
+            const url = images[idx]?.url;
+            if (!url) return;
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = optimizeImage(url, 1800);
+        });
+    }, [activeIndex, images]);
+
     if (!current) return null;
 
     const downProgress = Math.min(1, Math.max(0, dragOffset.y) / 260);
@@ -389,9 +404,10 @@ const GalleryLightbox: React.FC<{
             >
                 <div className="inline-flex w-fit max-w-full flex-col overflow-hidden bg-white shadow-2xl">
                     <img
+                        key={activeIndex}
                         src={fullSrc}
                         alt={parsed.locationMain || '摄影作品'}
-                        className="block max-h-[72vh] w-auto max-w-full object-contain select-none"
+                        className="lightbox-image-fade block max-h-[72vh] w-auto max-w-full object-contain select-none"
                         draggable={false}
                     />
                     <figcaption className="flex items-start justify-between gap-6 bg-white px-5 pb-3.5 pt-4 text-[#111212] sm:px-7">

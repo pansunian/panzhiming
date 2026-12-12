@@ -35,7 +35,10 @@
   font-size: 12px;
   line-height: 1.3;
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 120ms ease;
+}
+.uses-filter-pill:active {
+  transform: scale(0.97);
 }
 .uses-filter-pill:hover {
   border-color: rgb(var(--c-accent));
@@ -103,12 +106,12 @@
   border-radius: 10px;
   transition: background-color 420ms ease;
 }
-/* 深夜模式下，所有硬件与软件截图统一落在柔和的浅暖灯箱托底上，保持绝对一致的视觉底色 */
+/* 深夜模式下，透明抠图硬件与软件图标落在柔和暗炭桌垫上，与深夜书桌保持统一质感 */
 html[data-theme="night"] .uses-image {
   width: calc(100% - 14px);
   margin: 0 auto;
-  background: #e8e7e2;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  background: #25282a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 .uses-image img {
   display: block;
