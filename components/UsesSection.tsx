@@ -39,7 +39,7 @@ const hardware: Product[] = [
 
 const software: Product[] = [
   { name: 'Keynote', image: 'apps/keynote', note: '做方案，排案例。', scenes: ['plan'], to: '/works', linkLabel: '看相关作品' },
-  { name: 'Notion', image: 'apps/notion', note: '本站的文章都在这儿写。', scenes: ['plan'], to: '/blog', linkLabel: '读先见档案' },
+  { name: 'Notion', image: 'apps/notion-v3', note: '本站的文章都在这儿写。', scenes: ['plan'], to: '/blog', linkLabel: '读先见档案' },
   { name: 'ChatGPT', image: 'apps/chatgpt', note: '我的主力AIAgent。', scenes: ['plan', 'build'] },
   { name: 'Antigravity', image: 'apps/antigravity', note: '把想法直接写成代码。', scenes: ['build'] },
   { name: 'Claude', image: 'apps/claude', note: '稿子写完，让它读读。', scenes: ['plan', 'build'] },
