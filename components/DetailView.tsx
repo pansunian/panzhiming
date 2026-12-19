@@ -771,6 +771,25 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
             );
         case 'divider':
             return <DashedLine className="my-4 border-stone-400/70 first:mt-0" />;
+        case 'video':
+            return (
+                <figure className="my-7 first:mt-0">
+                    <div className="overflow-hidden rounded-lg border border-stone-200/80 bg-[#141416] shadow-sm">
+                        <video
+                            src={block.src}
+                            controls
+                            playsInline
+                            preload="metadata"
+                            className="block aspect-video w-full bg-black"
+                        />
+                    </div>
+                    {block.caption && block.caption.length > 0 && (
+                        <figcaption className="mt-2.5 text-center font-sans text-xs text-stone-500">
+                            <RichText content={block.caption} />
+                        </figcaption>
+                    )}
+                </figure>
+            );
         case 'image': {
             // 博客内嵌图片优化
             const optimizedContentImg = optimizeImage(block.src, 960);

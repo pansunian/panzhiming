@@ -593,6 +593,17 @@ const transformBlock = async (block) => {
       caption: parseRichText(block.image.caption)
     };
   }
+  if (block.type === 'video') {
+    const src = block.video.type === 'external' ? block.video.external.url : block.video.file.url;
+    const resolvedSrc = /^https?:\/\/(?:www\.)?panzhiming\.com\//i.test(src)
+      ? new URL(src).pathname
+      : await downloadAsset(src, `block-${block.id}`);
+    return {
+      type: 'video',
+      src: resolvedSrc,
+      caption: parseRichText(block.video.caption)
+    };
+  }
   if (block.type === 'bookmark') return { type: 'bookmark', url: block.bookmark.url, caption: parseRichText(block.bookmark.caption) };
   if (block.type === 'embed') return { type: 'embed', url: block.embed.url, caption: parseRichText(block.embed.caption) };
   if (block.type === 'link_preview') return { type: 'link_preview', url: block.link_preview.url };

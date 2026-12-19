@@ -91,6 +91,10 @@ module.exports = async function handler(req, res) {
         const src = getStaticImageUrl(pageId, originalSrc);
         return { type: 'image', src, caption: parseRichText(block.image.caption) };
       }
+      else if (block.type === 'video') {
+        const src = block.video.type === 'external' ? block.video.external.url : block.video.file.url;
+        return { type: 'video', src, caption: parseRichText(block.video.caption) };
+      }
       else if (block.type === 'bookmark') return { type: 'bookmark', url: block.bookmark.url, caption: parseRichText(block.bookmark.caption) };
       else if (block.type === 'embed') return { type: 'embed', url: block.embed.url, caption: parseRichText(block.embed.caption) };
       else if (block.type === 'link_preview') return { type: 'link_preview', url: block.link_preview.url };
