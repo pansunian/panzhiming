@@ -823,12 +823,6 @@ html[data-theme="night"] .notion-callout-red { background-color: #332425; }
   animation: lightboxImageFade 170ms ease-out both;
 }
 
-/* 作品页透明底深色文字图标（如 ThinkPPT）深夜模式适配 */
-html[data-theme="night"] .night-work-wordmark {
-  filter: invert(0.92) hue-rotate(180deg) brightness(1.08);
-  transition: filter 320ms ease;
-}
-
 /* 针对 iOS Safari 的 100vh 修复 */
 .min-h-screen {
   min-height: 100vh;

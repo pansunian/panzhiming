@@ -10,6 +10,7 @@ type Work = {
   description: string;
   image: string;
   cover: string;
+  artworkVersion?: string;
   coverAlt: string;
   action: string;
   url?: string;
@@ -42,7 +43,8 @@ const works: Work[] = [
   },
   {
     name: 'ThinkPPT', type: '网站', image: 'thinkppt', cover: 'thinkppt',
-    coverAlt: '天猫校园、山山而川等营销方案排成一列书脊',
+    artworkVersion: '20261225-carousel4',
+    coverAlt: 'ThinkPPT 幻灯片美术馆，红黑网点印刷的幻灯片沿两侧环形展开',
     description: '写方案前找找参考，按品牌或 IP 翻看我收集的营销方案。',
     action: '逛方案库', url: 'https://www.thinkppt.com',
   },
@@ -64,7 +66,7 @@ const actionStyle = 'inline-flex min-h-10 items-center gap-1 text-xs text-brand-
 
 function WorkCover({ work, first = false, className = '' }: { work: Work; first?: boolean; className?: string }) {
   return (
-    <img src={`/works/covers/${work.cover}.webp?v=41a6e77f`} alt={work.coverAlt}
+    <img src={`/works/covers/${work.cover}.webp?v=${work.artworkVersion ?? '41a6e77f'}`} alt={work.coverAlt}
       width={1440} height={810} loading={first ? 'eager' : 'lazy'} decoding="async"
       className={`night-paper-illustration block aspect-video h-auto w-full object-cover ${className}`} />
   );
@@ -101,7 +103,9 @@ function WorkTicket({ work, first, expanded, index }: { work: Work; first: boole
       className="motion-card work-focus-card work-tear-card scroll-mt-3 grid grid-cols-[clamp(52px,16vw,70px)_minmax(0,1fr)] border border-stone-200/50 text-ink sm:grid-cols-[76px_minmax(0,1fr)]"
     >
       <div aria-hidden="true" className="work-stub-holes work-ticket-stub relative flex justify-center border-r border-dashed border-stone-300/85 bg-paper px-2 pt-5">
-        <img src={`/works/${work.image}.webp`} alt="" width={38} height={38} className={work.type.endsWith('App') ? 'h-fit w-full max-w-10 rounded-[20%]' : `h-10 w-full object-contain ${work.image === 'thinkppt' ? 'night-work-wordmark' : ''}`} />
+        <img src={`/works/${work.image}.webp${work.artworkVersion ? '?v=' + work.artworkVersion : ''}`}
+          alt="" width={38} height={38}
+          className={work.type.endsWith('App') ? 'h-fit w-full max-w-10 rounded-[20%]' : 'h-10 w-full object-contain'} />
       </div>
       <div className="min-w-0 bg-paper px-3 pt-3 sm:px-4 sm:pt-4">
         {work.url
