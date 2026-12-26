@@ -32,5 +32,5 @@ export const optimizeImage = (url: string, width: number = 800, quality: number 
 // Only the archive cards use the illustrated icon. The article and share image stay in Notion.
 export const blogThumbnail = (post: BlogPost, width: number): string =>
   post.slug === 'thinkppt-museum'
-    ? '/blog-covers/thinkppt-museum.svg'
+    ? '/blog-covers/thinkppt-museum.svg?v=2'
     : optimizeImage(post.imageUrl || '', width);

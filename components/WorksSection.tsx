@@ -64,11 +64,19 @@ const works: Work[] = [
 
 const actionStyle = 'inline-flex min-h-10 items-center gap-1 text-xs text-brand-accent hover:underline focus-visible:underline';
 
-function WorkCover({ work, first = false, className = '' }: { work: Work; first?: boolean; className?: string }) {
+function WorkCover({ work, first = false, home = false }: { work: Work; first?: boolean; home?: boolean }) {
+  const src = `/works/covers/${work.cover}.webp?v=${work.artworkVersion ?? '41a6e77f'}`;
+  const media = 'night-paper-illustration motion-card-media';
+  const image = (
+    <img src={src} alt={work.coverAlt} width={1440} height={810}
+      loading={first ? 'eager' : 'lazy'} decoding="async"
+      className={`block aspect-video h-auto w-full object-cover ${home ? '' : media}`} />
+  );
+  if (!home) return image;
   return (
-    <img src={`/works/covers/${work.cover}.webp?v=${work.artworkVersion ?? '41a6e77f'}`} alt={work.coverAlt}
-      width={1440} height={810} loading={first ? 'eager' : 'lazy'} decoding="async"
-      className={`night-paper-illustration block aspect-video h-auto w-full object-cover ${className}`} />
+    <div className={`home-work-cover ${media}`} style={{ backgroundImage: `url("${src}")` }}>
+      {image}
+    </div>
   );
 }
 
@@ -94,7 +102,7 @@ function useWorkFocusInView(ref: React.RefObject<HTMLElement | null>) {
 }
 
 function WorkTicket({ work, first, expanded, index }: { work: Work; first: boolean; expanded: boolean; index: number }) {
-  const cover = <WorkCover work={work} first={first} className="motion-card-media" />;
+  const cover = <WorkCover work={work} first={first} />;
   return (
     <article
       id={work.cover}
@@ -160,10 +168,10 @@ export function HomeWorksSection() {
           const revealStyle = { '--reveal-delay': `${index * 45}ms` } as React.CSSProperties;
           const content = <>
             <div className="ticket-notch-b-xs overflow-hidden bg-paper-dark">
-              <WorkCover work={work} className="motion-card-media" />
+              <WorkCover work={work} home />
             </div>
             <div className="ticket-notch-t-xs relative flex min-h-[148px] flex-1 flex-col bg-paper px-3 pb-4 pt-3.5">
-              <div aria-hidden="true" className="ticket-perf-x pointer-events-none absolute top-0 left-2.5 right-2.5 z-10 -translate-y-1/2 lg:hidden" />
+              <div aria-hidden="true" className="ticket-perf-x pointer-events-none absolute top-0 left-2.5 right-2.5 z-10 -translate-y-1/2" />
               <p className="font-mono text-[9px] uppercase tracking-wider text-stone-500">{work.type}</p>
               <h3 className="mt-1.5 font-serif text-[17px] font-medium leading-tight group-hover:text-brand-accent">{work.name}</h3>
               <p className="mt-2.5 font-serif text-[13px] leading-relaxed text-stone-600">{work.description}</p>

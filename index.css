@@ -752,6 +752,19 @@ html[data-theme="night"] .notion-callout-purple { background-color: #2b2632; }
 html[data-theme="night"] .notion-callout-pink { background-color: #31252c; }
 html[data-theme="night"] .notion-callout-red { background-color: #332425; }
 
+/* The four homepage covers have a printed rule at y=712/810. Show blank
+   paper from just above it through the mask, keeping the small labels intact. */
+.home-work-cover {
+  background-size: 100% 105%;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+.home-work-cover > img {
+  --cover-mask: linear-gradient(#000 85%, transparent 86.6% 89.2%, #000 90.5%);
+  -webkit-mask-image: var(--cover-mask);
+  mask-image: var(--cover-mask);
+}
+
 .ticket-perf-x,
 .home-work-perforation {
   --perf-radius: 1.1px;
