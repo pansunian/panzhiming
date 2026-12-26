@@ -64,18 +64,13 @@ const works: Work[] = [
 
 const actionStyle = 'inline-flex min-h-10 items-center gap-1 text-xs text-brand-accent hover:underline focus-visible:underline';
 
-function WorkCover({ work, first = false, home = false }: { work: Work; first?: boolean; home?: boolean }) {
+function WorkCover({ work, first = false }: { work: Work; first?: boolean }) {
   const src = `/works/covers/${work.cover}.webp?v=${work.artworkVersion ?? '41a6e77f'}`;
-  const media = 'night-paper-illustration motion-card-media';
-  const image = (
-    <img src={src} alt={work.coverAlt} width={1440} height={810}
-      loading={first ? 'eager' : 'lazy'} decoding="async"
-      className={`block aspect-video h-auto w-full object-cover ${home ? '' : media}`} />
-  );
-  if (!home) return image;
   return (
-    <div className={`home-work-cover ${media}`} style={{ backgroundImage: `url("${src}")` }}>
-      {image}
+    <div className="work-cover night-paper-illustration motion-card-media" style={{ backgroundImage: `url("${src}")` }}>
+      <img src={src} alt={work.coverAlt} width={1440} height={810}
+        loading={first ? 'eager' : 'lazy'} decoding="async"
+        className="block aspect-video h-auto w-full object-cover" />
     </div>
   );
 }
@@ -168,7 +163,7 @@ export function HomeWorksSection() {
           const revealStyle = { '--reveal-delay': `${index * 45}ms` } as React.CSSProperties;
           const content = <>
             <div className="ticket-notch-b-xs overflow-hidden bg-paper-dark">
-              <WorkCover work={work} home />
+              <WorkCover work={work} />
             </div>
             <div className="ticket-notch-t-xs relative flex min-h-[148px] flex-1 flex-col bg-paper px-3 pb-4 pt-3.5">
               <div aria-hidden="true" className="ticket-perf-x pointer-events-none absolute top-0 left-2.5 right-2.5 z-10 -translate-y-1/2" />
