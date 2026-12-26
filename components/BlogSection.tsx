@@ -41,7 +41,7 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
                         loading="lazy"
                         decoding="async"
                         onLoad={() => setIsLoaded(true)}
-                        className={`motion-card-media w-full h-full object-cover ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+                        className={`motion-card-media w-full h-full object-cover ${isHome ? '' : 'blog-list-cover'} ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
                     />
                 </div>
                 
