@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { BlogPost, NavLink } from '../types';
 import { DashedLine, Notch } from './TicketUI';
 import { ArrowRight, Clock } from 'lucide-react';
-import { optimizeImage } from '../utils/imageOptimizer';
+import { blogThumbnail } from '../utils/imageOptimizer';
 import { InlineTicketNav } from './NavBar';
 import { getBlogPath } from '../utils/routes';
 
@@ -21,9 +21,7 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
     const [isLoaded, setIsLoaded] = useState(false);
     
     // 博客列表图较小，使用 640px 足够（适配 Retina 屏）
-    const coverSrc = post.imageUrl 
-        ? optimizeImage(post.imageUrl, 640)
-        : `https://picsum.photos/seed/${post.id}/500/300`;
+    const coverSrc = blogThumbnail(post, 640) || `https://picsum.photos/seed/${post.id}/500/300`;
     const readTime = post.readTime || '5 MIN';
     const coverWidth = isHome ? 'w-[clamp(88px,32%,120px)] sm:w-1/3' : 'w-36 sm:w-[38%]';
     const titleSize = isHome ? 'text-base sm:text-[15px]' : 'text-base sm:text-sm';

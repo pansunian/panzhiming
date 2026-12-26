@@ -163,13 +163,13 @@ export function HomeWorksSection() {
               <WorkCover work={work} className="motion-card-media" />
             </div>
             <div className="ticket-notch-t-xs relative flex min-h-[148px] flex-1 flex-col bg-paper px-3 pb-4 pt-3.5">
-              <div aria-hidden="true" className="ticket-perf-x pointer-events-none absolute top-0 left-2.5 right-2.5 z-10 -translate-y-1/2" />
+              <div aria-hidden="true" className="ticket-perf-x pointer-events-none absolute top-0 left-2.5 right-2.5 z-10 -translate-y-1/2 lg:hidden" />
               <p className="font-mono text-[9px] uppercase tracking-wider text-stone-500">{work.type}</p>
               <h3 className="mt-1.5 font-serif text-[17px] font-medium leading-tight group-hover:text-brand-accent">{work.name}</h3>
               <p className="mt-2.5 font-serif text-[13px] leading-relaxed text-stone-600">{work.description}</p>
             </div>
             <div aria-hidden="true" className="home-work-perforation" />
-            <div className="work-ticket-stub-bottom bg-paper px-3 py-2.5 transition-colors duration-200 group-hover:bg-white">
+            <div className="work-ticket-stub-bottom bg-paper px-3 py-2.5">
               <span className="flex items-center justify-between text-xs text-brand-accent transition-colors group-hover:text-ink">
                 <span>{label}</span>
                 {externalUrl ? (

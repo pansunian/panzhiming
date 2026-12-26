@@ -8,7 +8,7 @@ import { ArrowUp, Clock, Camera, Loader2, Bookmark as BookmarkIcon, ChevronLeft,
 import { ArticleLink, describeLink, WebLinkMark } from './ArticleLinks';
 import { ArticleComments } from './ArticleComments';
 import { ManualContact, readManualContact } from './ManualContact';
-import { optimizeImage } from '../utils/imageOptimizer';
+import { blogThumbnail, optimizeImage } from '../utils/imageOptimizer';
 import { getBlogPath } from '../utils/routes';
 import { mockNotionBlocks, mockPageImages } from '../data/mockData';
 
@@ -221,7 +221,7 @@ const RelatedPosts: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
             </div>
             <div className="flex flex-col gap-3">
                 {posts.map((post, index) => {
-                    const coverSrc = post.imageUrl ? optimizeImage(post.imageUrl, 360) : '';
+                    const coverSrc = blogThumbnail(post, 360);
                     return (
                         <Link key={post.id} to={getBlogPath(post)} className="motion-card group flex min-h-[86px] overflow-hidden border border-stone-200/80 bg-paper-dark hover:bg-stone-100">
                             <div className="w-[88px] shrink-0 bg-stone-100">

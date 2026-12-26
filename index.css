@@ -4,7 +4,7 @@
 
 @layer components {
   .ticket-page-width {
-    @apply mx-auto w-full sm:max-w-[420px] sm:px-4;
+    @apply mx-auto w-full sm:max-w-[420px] sm:px-4 lg:max-w-[460px];
   }
 }
 
@@ -606,7 +606,7 @@ html[data-theme="night"] .hero-night-portrait {
 /* 作品票根点击：沿虚线撕票微错位反馈 */
 .work-ticket-stub,
 .work-ticket-stub-bottom {
-  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
   transform-origin: center;
 }
 
@@ -672,9 +672,6 @@ html[data-theme="night"] .night-article-photo {
 html[data-theme="night"] .profile-nav-track::after {
   background: rgba(236, 234, 228, 0.55);
   box-shadow: 0 0 0 1px rgba(29, 31, 32, 0.4);
-}
-html[data-theme="night"] .group:hover > .group-hover\:bg-white {
-  background-color: rgb(var(--c-paper-dark)) !important;
 }
 html[data-theme="night"] .bg-\[\#fcfcfa\] {
   background-color: #26292a !important;
@@ -773,12 +770,26 @@ html[data-theme="night"] .notion-callout-red { background-color: #332425; }
 .home-work-perforation {
   height: 12px;
   flex: none;
-  /* Remove paper at each end and punch through the strip to the page texture. */
-  background:
-    radial-gradient(circle at 0 50%, transparent 5.5px, rgb(var(--c-paper)) 6px) left / 51% 100% no-repeat,
-    radial-gradient(circle at 100% 50%, transparent 5.5px, rgb(var(--c-paper)) 6px) right / 51% 100% no-repeat;
-  -webkit-mask: radial-gradient(circle, transparent var(--perf-radius), #000 var(--perf-edge)) center / var(--perf-pitch) 100% repeat-x;
-  mask: radial-gradient(circle, transparent var(--perf-radius), #000 var(--perf-edge)) center / var(--perf-pitch) 100% repeat-x;
+  /* The upper half belongs to the body. The stub starts at the holes' centre. */
+  background: linear-gradient(rgb(var(--c-paper)) 50%, transparent 50%) rgb(var(--c-paper));
+  --punches:
+    radial-gradient(circle at left, transparent 5.5px, #000 6px),
+    radial-gradient(circle at right, transparent 5.5px, #000 6px),
+    radial-gradient(circle, transparent var(--perf-radius), #000 var(--perf-edge)) center / var(--perf-pitch) 100% repeat-x;
+  -webkit-mask: var(--punches);
+  -webkit-mask-composite: source-in;
+  mask: var(--punches);
+  mask-composite: intersect;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-work-perforation { transition: background-color 180ms ease; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-tear-card:hover > :is(.home-work-perforation, .work-ticket-stub-bottom) {
+    background-color: rgb(var(--c-paper-dark));
+  }
 }
 
 /* 灵感商店中英混排：英文长词按音节连字符断行 + 两端齐平，兼顾右侧齐整与自然字距 */
