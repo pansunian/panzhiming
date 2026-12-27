@@ -863,3 +863,14 @@ html[data-theme="night"] .notion-callout-red { background-color: #332425; }
   min-height: 100vh;
   min-height: 100dvh;
 }
+
+/* The pre-rendered ticket is readable before React mounts and without JavaScript. */
+[data-static-page] [data-reveal],
+[data-static-page] figure img,
+[data-static-page] .motion-card-media,
+[data-static-page] .page-enter-soft {
+  opacity: 1;
+  clip-path: none;
+  transform: none;
+  animation: none;
+}

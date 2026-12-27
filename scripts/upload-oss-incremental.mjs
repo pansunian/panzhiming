@@ -28,8 +28,14 @@ if (!fs.existsSync(ossutilPath)) {
 
 const remoteUrl = (key) => `oss://${bucket}/${key}`;
 
+const discoveryFiles = new Map([
+  ['sitemap.xml', 'application/xml'],
+  ['robots.txt', 'text/plain'],
+  ['llms.txt', 'text/plain; charset=utf-8'],
+]);
+
 const cacheControlForKey = (key, kind) => {
-  if (kind === 'route' || key.endsWith('.html')) {
+  if (discoveryFiles.has(key) || kind === 'route' || key.endsWith('.html')) {
     return 'public, max-age=0, must-revalidate';
   }
   if (key === 'data/build.json' || key === 'data/static-routes.json') {
@@ -127,6 +133,7 @@ for (const absolutePath of walkFiles(distDir).sort()) {
   const file = {
     ...fingerprint(absolutePath),
     kind: 'file',
+    contentType: discoveryFiles.get(relativePath),
     cacheControl: cacheControlForKey(relativePath, 'file'),
   };
   entries[relativePath] = file;
@@ -190,7 +197,10 @@ const sortedKeys = Object.keys(entries).sort();
 const pageKeys = sortedKeys.filter(key => entries[key].kind === 'route' || key.endsWith('.html'));
 const pages = new Set(pageKeys);
 const indexKeys = singleArticle ? ['data/portfolio.json', 'data/build.json'] : [];
-const uploadOrder = [...sortedKeys.filter(key => !pages.has(key) && !indexKeys.includes(key)), ...pageKeys, ...indexKeys];
+const uploadOrder = [
+  ...sortedKeys.filter(key => !pages.has(key) && !indexKeys.includes(key) && !discoveryFiles.has(key)),
+  ...pageKeys, ...indexKeys, ...sortedKeys.filter(key => discoveryFiles.has(key)),
+];
 if (singleArticle) {
   uploadOrder.sort((a, b) => Number(!a.startsWith('notion-assets/')) - Number(!b.startsWith('notion-assets/')));
 }
@@ -218,18 +228,17 @@ for (const key of uploadOrder) {
   const sameContentOnRemote = remote
     && remote.etag === current.md5
     && remote.size === current.size;
-  const needsHtmlMetadata = current.contentType === 'text/html'
-    && remote?.contentType !== 'text/html';
+  const needsTypeMetadata = current.contentType && remote?.contentType !== current.contentType;
   const needsCacheMetadata = Boolean(current.cacheControl)
     && remote?.cacheControl !== current.cacheControl;
 
-  if (sameContentOnRemote && !needsHtmlMetadata && !needsCacheMetadata) {
+  if (sameContentOnRemote && !needsTypeMetadata && !needsCacheMetadata) {
     skipped += 1;
     continue;
   }
 
   const metaParts = [];
-  if (current.contentType === 'text/html') metaParts.push('Content-Type:text/html');
+  if (current.contentType) metaParts.push('Content-Type:' + current.contentType);
   if (current.cacheControl) metaParts.push(`Cache-Control:${current.cacheControl}`);
   const metaHeader = metaParts.join('#');
 

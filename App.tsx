@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { updatePageHead } from './utils/searchMetadata';
 import { ListTicketFooter } from './components/TicketUI';
 import { ProfileSection } from './components/ProfileSection';
 import { GalleryDiarySection } from './components/GallerySection';
@@ -11,8 +12,8 @@ import { ContactSection } from './components/ContactSection';
 import { HomeFloatingNav } from './components/HomeFloatingNav';
 import { DeskLampPullCord } from './components/DeskLampPullCord';
 
-const UsesSection = lazy(() => import('./components/UsesSection').then((m) => ({ default: m.UsesSection })));
-const DetailView = lazy(() => import('./components/DetailView').then((m) => ({ default: m.DetailView })));
+const LazyUsesSection = lazy(() => import('./components/UsesSection').then((m) => ({ default: m.UsesSection })));
+const LazyDetailView = lazy(() => import('./components/DetailView').then((m) => ({ default: m.DetailView })));
 import { Profile, PhotoGroup, Thought, BlogPost, NavLink } from './types';
 import { Info, AlertCircle } from 'lucide-react';
 import { mockProfile, mockGallery, mockThoughts, mockPosts, mockAbout } from './data/mockData';
@@ -134,23 +135,38 @@ const MainLayout: React.FC<{
   </div>
 );
 
-const App: React.FC = () => {
+interface BuildSnapshot {
+  profile: Profile;
+  gallery: PhotoGroup[];
+  posts: BlogPost[];
+  thoughts: Thought[];
+  about?: BlogPost;
+  detail?: { content: any[]; images?: { url: string; caption: string }[] };
+}
+
+interface AppProps {
+  snapshot?: BuildSnapshot;
+  DetailView?: React.ComponentType<React.ComponentProps<typeof LazyDetailView>>;
+  UsesSection?: React.ComponentType<React.ComponentProps<typeof LazyUsesSection>>;
+}
+
+const App: React.FC<AppProps> = ({ snapshot, DetailView = LazyDetailView, UsesSection = LazyUsesSection }) => {
   const location = useLocation();
   const queryForceRefresh = new URLSearchParams(location.search).get('fresh') === '1' || new URLSearchParams(location.search).get('refresh') === '1';
   const forcePortfolioRefresh = queryForceRefresh;
   const [publishedHome, setPublishedHome] = useState(() =>
-    location.pathname === '/' && !forcePortfolioRefresh ? readPublishedHome() : null
+    !snapshot && location.pathname === '/' && !forcePortfolioRefresh ? readPublishedHome() : null
   );
   const [isDemoMode, setIsDemoMode] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!snapshot);
   const [hasCache, setHasCache] = useState(false);
   const [contentVersion, setContentVersion] = useState<string | null>(null);
 
-  const [profile, setProfile] = useState<Profile>(defaultProfile);
-  const [photoGroups, setPhotoGroups] = useState<PhotoGroup[]>([]);
-  const [thoughts, setThoughts] = useState<Thought[]>([]);
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [aboutPage, setAboutPage] = useState<BlogPost | null>(null);
+  const [profile, setProfile] = useState<Profile>(snapshot?.profile ?? defaultProfile);
+  const [photoGroups, setPhotoGroups] = useState<PhotoGroup[]>(snapshot?.gallery ?? []);
+  const [thoughts, setThoughts] = useState<Thought[]>(snapshot?.thoughts ?? []);
+  const [posts, setPosts] = useState<BlogPost[]>(snapshot?.posts ?? []);
+  const [aboutPage, setAboutPage] = useState<BlogPost | null>(snapshot?.about ?? null);
   const hasUsableDataRef = useRef(false);
   const homeGallery = photoGroups.filter(group => group.featured)
     .concat(photoGroups.filter(group => !group.featured))
@@ -230,37 +246,9 @@ const App: React.FC = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    const cleanPath = location.pathname.replace(/\/$/, '') || '/';
-    const staticTitles: Record<string, string> = {
-      '/uses': '在用｜先见志明',
-      '/works': '作品｜先见志明',
-      '/blog': '先见档案｜先见志明',
-      '/thoughts': '灵感商店｜先见志明',
-      '/gallery': '纪实摄影｜先见志明',
-      '/aboutme': '我的说明书｜先见志明',
-    };
-    if (staticTitles[cleanPath]) {
-      document.title = staticTitles[cleanPath];
-      return;
-    }
-    const blogKey = cleanPath.match(/^\/blog\/([^/]+)$/)?.[1];
-    if (blogKey) {
-      if (isLoading && !posts.length) return;
-      const decoded = decodeURIComponent(blogKey);
-      const post = posts.find(item => item.slug === decoded || item.id === decoded);
-      document.title = post ? `${post.title}｜先见志明` : '先见档案｜先见志明';
-      return;
-    }
-    const galleryKey = cleanPath.match(/^\/gallery\/([^/]+)$/)?.[1];
-    if (galleryKey) {
-      if (isLoading && !photoGroups.length) return;
-      const decoded = decodeURIComponent(galleryKey);
-      const group = photoGroups.find(item => item.slug === decoded || item.id === decoded);
-      document.title = group ? `${group.title}｜纪实摄影｜先见志明` : '纪实摄影｜先见志明';
-      return;
-    }
-    document.title = '先见志明｜一个营销人的 AI Studio';
-  }, [location.pathname, posts, photoGroups, isLoading]);
+    if (isLoading || isDemoMode) return;
+    updatePageHead(location.pathname, { profile, posts, gallery: photoGroups, about: aboutPage });
+  }, [location.pathname, profile, posts, photoGroups, aboutPage, isLoading, isDemoMode]);
 
   const loadDemoData = () => {
       console.warn("Loading Demo Data...");
@@ -394,16 +382,16 @@ const App: React.FC = () => {
         </MainLayout>
       } />
       <Route path="/gallery/:id/index.html" element={<Navigate to={location.pathname.replace(/\/index\.html\/?$/, '') + location.search + location.hash} replace />} />
-      <Route path="/gallery/:id" element={<DetailView contentVersion={contentVersion} indexLoading={isLoading} items={photoGroups} type="gallery" logoUrl={profile.logoUrl} navLinks={profile.navLinks} />} />
+      <Route path="/gallery/:id" element={<DetailView initialContent={snapshot?.detail} contentVersion={contentVersion} indexLoading={isLoading} items={photoGroups} type="gallery" logoUrl={profile.logoUrl} navLinks={profile.navLinks} />} />
       <Route path="/thoughts" element={<MainLayout isDemoMode={isDemoMode} isList navLinks={profile.navLinks} archiveLabel={thoughts.length > 0 ? `${String(thoughts.length).padStart(2, '0')} NOTES · ARCHIVE` : 'NOTES · ARCHIVE'}><ThoughtSection thoughts={thoughts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/blog" element={<MainLayout isDemoMode={isDemoMode} isList navLinks={profile.navLinks} archiveLabel={posts.length > 0 ? `${String(posts.length).padStart(2, '0')} ARTICLES · ARCHIVE` : 'ARTICLES · ARCHIVE'}><BlogSection posts={posts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/blog/:id/index.html" element={<Navigate to={location.pathname.replace(/\/index\.html\/?$/, '') + location.search + location.hash} replace />} />
-      <Route path="/blog/:id" element={<DetailView contentVersion={contentVersion} indexLoading={isLoading} items={posts} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />} />
+      <Route path="/blog/:id" element={<DetailView initialContent={snapshot?.detail} contentVersion={contentVersion} indexLoading={isLoading} items={posts} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />} />
       <Route path="/aboutme" element={
         isLoading && !hasCache ? (
           <MainLayout isDemoMode={isDemoMode}><div className="py-20 text-center font-mono text-[10px] opacity-20 tracking-widest">RETRIEVING MANUAL...</div></MainLayout>
         ) : aboutPage ? (
-          <DetailView contentVersion={contentVersion} items={[aboutPage]} forceId={aboutPage.id} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />
+          <DetailView initialContent={snapshot?.detail} contentVersion={contentVersion} items={[aboutPage]} forceId={aboutPage.id} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />
         ) : (
           <div className="py-20 flex flex-col items-center gap-4 text-stone-400">
               <AlertCircle size={24} className="opacity-20" />

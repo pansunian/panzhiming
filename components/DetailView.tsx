@@ -2,17 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useParams, Navigate, useLocation } from 'react-router-dom';
 import { BlogPost, NavLink, PhotoGroup } from '../types';
-import { TicketBase, DashedLine, Notch, TicketFooter } from './TicketUI';
+import { DashedLine, Notch, TicketFooter } from './TicketUI';
 import { InlineTicketNav } from './NavBar';
 import { ArrowUp, Clock, Camera, Loader2, Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, ExternalLink, FileText, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { ArticleLink, describeLink, WebLinkMark } from './ArticleLinks';
 import { ArticleComments } from './ArticleComments';
 import { ManualContact, readManualContact } from './ManualContact';
-import { blogThumbnail, optimizeImage } from '../utils/imageOptimizer';
+import { blogCover, optimizeImage } from '../utils/imageOptimizer';
 import { getBlogPath } from '../utils/routes';
 import { mockNotionBlocks, mockPageImages } from '../data/mockData';
 
 interface DetailViewProps {
+  initialContent?: { content: any[]; images?: GalleryImage[] };
   items: (BlogPost | PhotoGroup)[];
   type: 'blog' | 'gallery';
   logoUrl?: string;
@@ -221,7 +222,7 @@ const RelatedPosts: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
             </div>
             <div className="flex flex-col gap-3">
                 {posts.map((post, index) => {
-                    const coverSrc = blogThumbnail(post, 360);
+                    const coverSrc = blogCover(post, 360);
                     return (
                         <Link key={post.id} to={getBlogPath(post)} className="motion-card group flex min-h-[86px] overflow-hidden border border-stone-200/80 bg-paper-dark hover:bg-stone-100">
                             <div className="w-[88px] shrink-0 bg-stone-100">
@@ -656,7 +657,7 @@ const GalleryItem: React.FC<{ img: GalleryImage; onOpen: () => void }> = ({ img,
                 aria-label={`放大查看 ${parsed.locationMain || '摄影作品'}`}
                 className={`group relative block w-full cursor-zoom-in overflow-hidden bg-paper-dark ${aspectClass}`}
              >
-                <img src={optimizedSrc} alt={parsed.locationMain || '摄影作品'} className={`h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.015] ${isLoaded ? 'opacity-100' : 'opacity-0'}`} onLoad={handleImageLoad} />
+                <img src={optimizedSrc} loading="lazy" decoding="async" alt={parsed.locationMain || '摄影作品'} className={`h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.015] ${isLoaded ? 'opacity-100' : 'opacity-0'}`} onLoad={handleImageLoad} />
              </button>
 
              {/* 影像元数据与页面文字对齐，图片则通栏展示 */}
@@ -802,7 +803,7 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
                 <div className="my-10 first:mt-0">
                     <div className="rounded-sm overflow-hidden bg-paper">
                         <img
-                            src={optimizedContentImg}
+                            src={optimizedContentImg} loading="lazy" decoding="async"
                             className={`w-full h-auto ${isPaperIllustration ? 'night-paper-illustration' : 'night-article-photo'}`}
                             alt={altText || '文章配图'}
                         />
@@ -816,7 +817,7 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
     }
 };
 
-export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, forceId, forceFresh, contentVersion, indexLoading, navLinks, allPosts }) => {
+export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, type, logoUrl, forceId, forceFresh, contentVersion, indexLoading, navLinks, allPosts }) => {
   const { id } = useParams();
   const location = useLocation();
   const currentId = forceId || id;
@@ -825,10 +826,10 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
   const item = safeItems.find(i => i.id === routeKey || i.slug === routeKey);
   const waitingForIndex = indexLoading && !item;
   const pageId = item?.id || (waitingForIndex ? undefined : routeKey);
-  const [contentImages, setContentImages] = useState<GalleryImage[]>([]);
+  const [contentImages, setContentImages] = useState<GalleryImage[]>(initialContent?.images ?? []);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [readProgress, setReadProgress] = useState(0);
-  const [blogBlocks, setBlogBlocks] = useState<any[]>([]);
+  const [blogBlocks, setBlogBlocks] = useState<any[]>(initialContent?.content ?? []);
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
@@ -936,8 +937,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
   const relatedPosts = isBlog ? getRelatedPosts(blogPost, allPosts || safeItems as BlogPost[]) : [];
   
   // 详情页顶部封面图优化
-  const displayImageRaw = isBlog ? blogPost?.imageUrl : photoGroup?.coverUrl;
-  const displayImage = optimizeImage(displayImageRaw, 1200);
+  const displayImage = isBlog ? blogCover(blogPost, 1200) : optimizeImage(photoGroup?.coverUrl, 1200);
 
   return (
     <div className={`page-enter-soft min-h-screen w-full flex flex-col bg-texture overflow-x-hidden ${isArticle ? 'max-sm:[--article-copy-size:18px]' : ''}`}>
@@ -949,7 +949,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
       </div>
       <main className="ticket-page-width pb-24 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:pt-10">
                 <div className="h-4 w-full jagged-top bg-paper"></div>
-                <TicketBase color="bg-transparent" className="rounded-none min-h-[80vh]">
+                <article className="min-h-[80vh] text-ink relative bg-transparent">
                     <div className="relative z-30 px-6 sm:px-8 pt-6 pb-6">
                         <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-paper ${displayImage ? 'ticket-notch-b' : ''}`} />
                         <div className="relative z-10">
@@ -964,11 +964,12 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                                     <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-ink">{isBlog ? blogPost?.readTime : `${photoGroup?.count} SHOTS`}</span>
                                 </div>
                             </div>
-                            <h1 className={`font-serif font-medium text-ink mb-2 ${isArticle ? 'text-[22px] leading-[1.42] [line-break:strict] [overflow-wrap:break-word] sm:text-2xl sm:leading-snug sm:pr-4 md:text-xl' : 'text-2xl leading-snug pr-4 md:text-xl'}`}>
+                            <h1 className={`font-serif font-medium text-balance text-ink mb-2 ${isArticle ? 'text-[22px] leading-[1.42] [line-break:strict] [overflow-wrap:break-word] sm:text-2xl sm:leading-snug sm:pr-4 md:text-xl' : 'text-2xl leading-snug pr-4 md:text-xl'}`}>
                                 {item?.title || (loading ? 'Loading...' : 'Untitled')}
                             </h1>
                             <div className="flex items-center gap-3 mb-8 text-[9px] font-mono text-stone-400 uppercase tracking-widest">
-                                <span>{item?.date || (loading ? 'Retrieving' : 'Unknown Date')}</span>
+                                {isArticle && <Link to="/aboutme" rel="author" className="hover:text-ink">潘志明</Link>}
+                                <time dateTime={item?.date}>{item?.date || (loading ? 'Retrieving' : 'Unknown Date')}</time>
                                 {!isBlog && photoGroup?.location && (
                                     <><span className="opacity-30">/</span><span>{photoGroup.location}</span></>
                                 )}
@@ -979,7 +980,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
 
                     {displayImage && (
                         <div className="ticket-notch-tb relative w-full aspect-[16/9] bg-stone-100 overflow-hidden">
-                            <img src={displayImage} className="w-full h-full object-cover" alt="Cover" />
+                            <img src={displayImage} className="w-full h-full object-cover" alt={item?.title || "封面"} />
                         </div>
                     )}
 
@@ -988,6 +989,19 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                             <div className="flex flex-col items-center py-20 text-stone-300 font-mono text-[10px] tracking-widest"><Loader2 className="animate-spin mb-3" size={16} />LOADING CONTENT...</div>
                         ) : (
                             <div className="[&>*:first-child]:mt-0">
+                                {isBlog && blogPost?.excerpt && (
+                                    <details className="mb-6 text-sm leading-relaxed text-stone-600">
+                                        <summary className="cursor-pointer text-xs text-brand-accent">{isArticle ? '文章提要' : '潘志明是谁？'}</summary>
+                                        <p className="mt-2">{!isArticle && '我是潘志明，现居西安。'}{blogPost.excerpt}</p>
+                                        {!isArticle && (
+                                            <p className="mt-2">
+                                                想找营销方案参考，可以看<Link className="text-brand-accent" to="/works#thinkppt"> ThinkPPT </Link>。
+                                                想读文案拆解，可以看<Link className="text-brand-accent" to="/works#wenan">闻案</Link>。
+                                                <Link className="text-brand-accent" to="/works">查看全部作品 →</Link>
+                                            </p>
+                                        )}
+                                    </details>
+                                )}
                                 {blogBlocks.map((block, idx) => <NotionBlock key={idx} block={block} isGallery={!isBlog} isManual={location.pathname.replace(/\/$/, '') === '/aboutme'} />)}
                                 {!isBlog && contentImages.map((img, idx) => <GalleryItem key={idx} img={img} onOpen={() => setLightboxIndex(idx)} />)}
                                 {!isBlog && lightboxIndex !== null && (
@@ -1006,7 +1020,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ items, type, logoUrl, fo
                     </div>
 
                     <TicketFooter />
-                </TicketBase>
+                </article>
                 <div className="h-4 w-full jagged-bottom bg-paper-dark"></div>
       </main>
 

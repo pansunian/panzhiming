@@ -142,7 +142,7 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
             </div>
             <MobileLampButton variant="hero" className="absolute top-[calc(env(safe-area-inset-top,0px)+0.95rem)] sm:top-4 right-4 z-20" />
             <div className="absolute bottom-8 left-7 right-7 text-white drop-shadow-[0_1px_8px_rgba(17,18,18,0.2)]">
-                 <h2 className="mb-0.5 font-serif text-[10px] tracking-[0.18em] opacity-75">一个营销人的 AI Studio</h2>
+                 <p className="mb-0.5 font-serif text-[10px] tracking-[0.18em] opacity-75">一个营销人的 AI Studio</p>
                  <img
                     src="/logo-xianjian-white.webp"
                     alt="先见志明"
@@ -171,7 +171,7 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                  <div className="flex justify-between items-end mb-4">
                      <div>
                          <p className="text-[9px] opacity-70 tracking-widest mb-1 uppercase">Name</p>
-                         <p className="text-[1.35rem] font-serif font-medium leading-tight">{displayName}</p>
+                         <h1 className="text-[1.35rem] font-serif font-medium leading-tight">{displayName}</h1>
                      </div>
                     <div className="text-right self-center">
                          <p className="text-[9px] opacity-55 tracking-widest mb-1 uppercase">City</p>

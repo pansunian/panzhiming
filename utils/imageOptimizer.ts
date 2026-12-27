@@ -17,7 +17,7 @@ export const optimizeImage = (url: string, width: number = 800, quality: number 
   // 开发环境下直接返回原图（因为 localhost 无法被 Vercel 优化代理访问）
   // 只有在部署到 Vercel 后，window.location.hostname 才会包含 vercel.app 或你的自定义域名
   const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-  if (isLocal) return url;
+  if (typeof window === 'undefined' || isLocal) return url;
 
   try {
     // 构建 Vercel 图片优化 URL
@@ -29,8 +29,10 @@ export const optimizeImage = (url: string, width: number = 800, quality: number 
   }
 };
 
-// Only the archive cards use the illustrated icon. The article and share image stay in Notion.
-export const blogThumbnail = (post: BlogPost, width: number): string =>
-  post.slug === 'thinkppt-museum'
-    ? '/blog-covers/thinkppt-museum.svg?v=2'
-    : optimizeImage(post.imageUrl || '', width);
+// The same illustration is used for cards, detail pages and social previews.
+// With no display width, preserve the original URL for metadata.
+export function blogCover(post?: BlogPost, width?: number): string {
+  if (post?.slug === 'thinkppt-museum') return '/blog-covers/thinkppt-museum-v2.png';
+  const source = post?.imageUrl || '';
+  return width ? optimizeImage(source, width) : source;
+}

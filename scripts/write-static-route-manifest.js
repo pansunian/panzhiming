@@ -1,181 +1,150 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const compileRenderer = require('./compile-renderer');
 
 const articleSlug = process.env.ARTICLE_SLUG;
-const distDir = articleSlug ? process.env.ARTICLE_OUTPUT_DIR : path.resolve(__dirname, '../dist');
-const siteUrl = new URL(process.env.STATIC_BASE_URL || 'https://panzhiming.com');
-const cardSection = /<!-- share-card:start -->[\s\S]*?<!-- share-card:end -->/;
-const homeDataTag = /<script id="home-data" type="application\/json">[\s\S]*?<\/script>\n?/;
-const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+const distDir = articleSlug ? process.env.ARTICLE_OUTPUT_DIR : process.env.SITE_OUTPUT_DIR || path.resolve(__dirname, '../dist');
+const origin = new URL(process.env.STATIC_BASE_URL || 'https://panzhiming.com').origin;
+const escape = value => String(value).replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-})[char]);
+})[c]);
+const safeJson = data => JSON.stringify(data).replace(/</g, '\\u003c');
+const cardSection = /<!-- share-card:start -->[\s\S]*?<!-- share-card:end -->/;
+const root = '<div id="root"></div>';
+const sections = ['', 'works', 'blog', 'aboutme', 'gallery', 'thoughts', 'uses'];
 
-function resolveCoverUrl(imageUrl) {
-  let cover = new URL('/og-image.jpg?v=portrait-ticket', siteUrl);
-  if (imageUrl && URL.canParse(imageUrl, siteUrl)) {
-    const candidate = new URL(imageUrl, siteUrl);
-    if (['https:', 'http:'].includes(candidate.protocol)) cover = candidate;
+function routeKeys(item) {
+  const keys = [...new Set([item.slug, item.id].filter(Boolean))];
+  if (!item.id || keys.some(key => !/^[a-zA-Z0-9_-]+$/.test(key))) throw new Error('Invalid page key');
+  return keys;
+}
+
+async function readDetail(folder, item, field) {
+  const file = path.join(folder, item.id + '.json');
+  let json;
+  try {
+    json = await fs.readFile(path.join(distDir, 'data', file), 'utf8');
+  } catch (error) {
+    // Smart sync only writes changed pages. Reuse the published copy for the rest.
+    if (error.code !== 'ENOENT' || !process.env.PUBLISHED_DATA_DIR) throw error;
+    json = await fs.readFile(path.join(process.env.PUBLISHED_DATA_DIR, file), 'utf8');
   }
-  return cover.href;
+  const list = JSON.parse(json)[field];
+  if (!Array.isArray(list)) throw new Error('Invalid public snapshot: ' + file);
+  return list;
 }
 
-function renderRouteHtml(template, { pageTitle, ogTitle, summary, route, imageUrl, ogType = 'website' }) {
-  const safePageTitle = escapeHtml(pageTitle);
-  const safeOgTitle = escapeHtml(ogTitle || pageTitle);
-  const safeSummary = escapeHtml(summary || pageTitle);
-  const cleanRoute = String(route || '').replace(/^\/+|\/+$/g, '');
-  const url = escapeHtml(new URL(cleanRoute ? '/' + cleanRoute : '/', siteUrl).href);
-  const image = escapeHtml(resolveCoverUrl(imageUrl));
+function renderDocument(template, page, markup, homeData) {
   const head = [
-    `<title>${safePageTitle}</title>`,
-    `<link rel="canonical" href="${url}" />`,
-    `<meta name="description" content="${safeSummary}" />`,
-    `<meta property="og:type" content="${escapeHtml(ogType)}" />`,
-    '<meta property="og:site_name" content="先见志明" />',
-    `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:title" content="${safeOgTitle}" />`,
-    `<meta property="og:description" content="${safeSummary}" />`,
-    `<meta property="og:image" content="${image}" />`,
-    `<meta property="og:image:alt" content="${safeOgTitle}" />`,
-    '<meta name="twitter:card" content="summary_large_image" />',
-    `<meta name="twitter:title" content="${safeOgTitle}" />`,
-    `<meta name="twitter:description" content="${safeSummary}" />`,
-    `<meta name="twitter:image" content="${image}" />`
+    '<!-- share-card:start -->',
+    '<title>' + escape(page.pageTitle) + '</title>',
+    '<link rel="canonical" href="' + escape(page.url) + '" />',
+    ...Object.entries(page.meta).map(([name, value]) =>
+      `<meta ${name.startsWith('og:') ? 'property' : 'name'}="${name}" content="${escape(value)}" />`),
+    '<script type="application/ld+json">' + safeJson(page.graph) + '</script>',
+    '<!-- share-card:end -->'
   ].join('\n    ');
-  return template.replace(cardSection, () => head);
+  const body = '<div id="root"><div data-static-page>' + markup + '</div></div>' +
+    (homeData ? '\n<script id="home-data" type="application/json">' + safeJson(homeData) + '</script>' : '');
+  return template.replace(cardSection, () => head).replace(root, () => body);
 }
 
-function articleHtml(template, post) {
-  const route = 'blog/' + encodeURIComponent(post.slug || post.id);
-  return renderRouteHtml(template, {
-    pageTitle: `${post.title}｜先见志明`,
-    ogTitle: post.title,
-    summary: post.excerpt || post.title,
-    route,
-    imageUrl: post.imageUrl,
-    ogType: 'article'
+async function writeDiscovery(portfolio, works, pages) {
+  const entries = [...pages].map(([url, modified]) => {
+    const date = modified ? '<lastmod>' + escape(modified) + '</lastmod>' : '';
+    return '  <url><loc>' + escape(url) + '</loc>' + date + '</url>';
   });
-}
-
-async function writeRouteHtml(route, html) {
-  const directory = path.join(distDir, route);
-  await fs.mkdir(directory, { recursive: true });
-  await fs.writeFile(path.join(directory, 'index.html'), html);
+  const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...entries, '</urlset>', ''];
+  const robots = ['User-agent: *', 'Allow: /', '', 'Sitemap: ' + origin + '/sitemap.xml', ''];
+  const label = text => String(text || '').replace(/[\r\n]+/g, ' ').replace(/([\\[\]])/g, '\\$1');
+  const link = (text, route, info) => `- [${label(text)}](${origin}/${route})${info ? ' ' + label(info) : ''}`;
+  const { about, posts, gallery } = portfolio;
+  const guide = [
+    '# 先见志明｜潘志明', '', '> ' + label(about?.excerpt || portfolio.profile.bio),
+    '', '## 站内导航', '',
+    ...['个人主页', '作品', '先见档案', '个人说明书', '纪实摄影', '灵感商店', '在用'].map((name, i) => link(name, sections[i])),
+    '', '## 潘志明的作品', '',
+    ...works.map(w => link(w.name, 'works#' + w.cover, [w.type, !w.url && w.action, w.description].filter(Boolean).join(' · '))),
+    '', '## 文章', '',
+    ...posts.filter(p => p.id !== about?.id).map(p => link(p.title, 'blog/' + (p.slug || p.id), p.excerpt)),
+    '', '## 纪实摄影', '',
+    ...gallery.map(g => link(g.title, 'gallery/' + (g.slug || g.id), g.description)), ''
+  ];
+  for (const [file, lines] of [['robots.txt', robots], ['sitemap.xml', sitemap], ['llms.txt', guide]]) {
+    await fs.writeFile(path.join(distDir, file), lines.join('\n'));
+  }
 }
 
 async function main() {
-  const routes = new Set(['uses', 'works', 'aboutme', 'gallery', 'thoughts', 'blog']);
-  let portfolio;
+  const index = path.join(distDir, 'index.html');
+  let data;
   try {
-    portfolio = JSON.parse(await fs.readFile(path.join(distDir, 'data/portfolio.json'), 'utf8'));
+    data = JSON.parse(await fs.readFile(path.join(distDir, 'data/portfolio.json'), 'utf8'));
   } catch (error) {
-    if (error.code !== 'ENOENT' || articleSlug) throw error;
-    console.warn('[static-routes] No local Notion snapshot; writing base routes only.');
-    portfolio = {};
+    if (error.code !== 'ENOENT' || process.env.CI || articleSlug) throw error;
+    console.warn('[static-routes] No published snapshot in this local build. Skipping prerender.');
+    return;
   }
-
-  const indexPath = path.join(distDir, 'index.html');
-  // A single-article publish starts with the previous live homepage.
-  const template = (await fs.readFile(process.argv[2] || indexPath, 'utf8')).replace(homeDataTag, '');
-  if (!cardSection.test(template)) throw new Error('Missing share card section in the HTML template.');
-
-  const posts = portfolio.posts || [];
-  const selected = articleSlug ? posts.filter(post => post.slug === articleSlug) : posts;
+  const { profile, posts, gallery, thoughts, about } = data;
+  if (!profile?.name || ![posts, gallery, thoughts].every(Array.isArray)) throw new Error('Incomplete public index');
+  const selected = posts.filter(p => p.slug === articleSlug);
   if (articleSlug && selected.length !== 1) throw new Error('Expected one published article for ' + articleSlug);
-  if (portfolio.profile) {
-    const { latestHomeItems } = await import('../utils/homeFeed.mjs');
-    const homeData = JSON.stringify({
-      profile: portfolio.profile,
-      posts: latestHomeItems(posts),
-      thoughts: latestHomeItems(portfolio.thoughts),
-      hasPosts: posts.length > 0,
-      updatedAt: portfolio.updatedAt
-    }).replace(/</g, '\\u003c');
-    const homeHtml = template.replace('</body>', () => `<script id="home-data" type="application/json">${homeData}</script>\n</body>`);
-    await fs.writeFile(indexPath, homeHtml);
+
+  // Single-article publishing reuses the current live asset links. Strip all old page data.
+  const original = await fs.readFile(process.argv[2] || index, 'utf8');
+  const template = original.replace(/<body>[\s\S]*<\/body>/, '<body>\n    ' + root + '\n  </body>')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
+  if (!template.includes(root) || !cardSection.test(template) || !template.includes('type="module"')) {
+    throw new Error('Invalid Vite page template');
   }
-  for (const post of selected) {
-    const html = articleHtml(template, post);
-    for (const key of new Set([post.slug, post.id].filter(Boolean))) {
-      if (!/^[a-zA-Z0-9_-]+$/.test(key)) throw new Error('Invalid article route: ' + key);
-      const route = 'blog/' + key;
-      await writeRouteHtml(route, html);
-      routes.add(route);
+  const { renderPage, searchMetadata, works } = compileRenderer();
+  const { latestHomeItems } = await import('../utils/homeFeed.mjs');
+  const homeData = { profile, posts: latestHomeItems(posts), thoughts: latestHomeItems(thoughts),
+    hasPosts: posts.length > 0, updatedAt: data.updatedAt };
+  const routes = new Set();
+  const pages = new Map();
+  const targets = new Map(sections.map(route => [route, { keys: [route] }]));
+  for (const [group, items] of [['blog', posts], ['gallery', gallery]]) {
+    for (const item of items) {
+      const keys = routeKeys(item).map(key => group + '/' + key);
+      for (const key of keys) {
+        if (routes.has(key)) throw new Error('Duplicate route: ' + key);
+        routes.add(key);
+      }
+      targets.set(keys[0], { keys, item, group });
     }
   }
-  if (articleSlug) return;
-
-  const gallery = portfolio.gallery || [];
-  const staticPages = [
-    {
-      route: 'works',
-      pageTitle: '作品｜先见志明',
-      summary: '策划柿、闻案、caseboard-ppt、ThinkPPT、ZipArt、PDFit——潘志明用 AI 打造的独立产品与工具。',
-      imageUrl: '/og-image.jpg?v=portrait-ticket',
-    },
-    {
-      route: 'uses',
-      pageTitle: '在用｜先见志明',
-      summary: '写方案、做产品、拍片——潘志明日常主力硬件与软件装备清单。',
-      imageUrl: '/og-image.jpg?v=portrait-ticket',
-    },
-    {
-      route: 'blog',
-      pageTitle: '先见档案｜先见志明',
-      summary: '营销寓言、AI 现场观察与个人工作方法档案。',
-      imageUrl: '/og-image.jpg?v=portrait-ticket',
-    },
-    {
-      route: 'thoughts',
-      pageTitle: '灵感商店｜先见志明',
-      summary: '随机印一张今日灵感——关于营销、AI 与日常观察的短笔记小票。',
-      imageUrl: '/og-image.jpg?v=portrait-ticket',
-    },
-    {
-      route: 'gallery',
-      pageTitle: '纪实摄影｜先见志明',
-      summary: '100 个高速收费站、到此一游、有人放烟花与生活瞬间。',
-      imageUrl: gallery[0]?.coverUrl || '/og-image.jpg?v=portrait-ticket',
-    },
-    {
-      route: 'aboutme',
-      pageTitle: '我的说明书｜先见志明',
-      summary: '潘志明的个人说明书：营销手艺人 × AI Builder，校园营销、AI 工具、Notion 系统与纪实摄影。',
-      imageUrl: portfolio.about?.imageUrl || '/aboutme-cover-cloud-dancer.webp',
-    },
-  ];
-
-  for (const page of staticPages) {
-    const html = renderRouteHtml(template, page);
-    await writeRouteHtml(page.route, html);
-    routes.add(page.route);
-  }
-
-  let galleryCardCount = 0;
-  for (const item of gallery) {
-    const html = renderRouteHtml(template, {
-      pageTitle: `${item.title}｜纪实摄影｜先见志明`,
-      ogTitle: `${item.title}｜纪实摄影`,
-      summary: item.description || item.homeCaption || `${item.title}（${item.count || 0} 张影像记录）`,
-      route: 'gallery/' + encodeURIComponent(item.slug || item.id),
-      imageUrl: item.coverUrl,
-      ogType: 'article',
-    });
-    for (const key of new Set([item.slug, item.id].filter(Boolean))) {
-      if (!/^[a-zA-Z0-9_-]+$/.test(key)) continue;
-      const route = 'gallery/' + key;
-      await writeRouteHtml(route, html);
-      routes.add(route);
+  for (const [route, target] of targets) {
+    const { keys, group } = target;
+    const item = route === 'aboutme' ? about : target.item;
+    const page = searchMetadata('/' + route, data, origin);
+    if (!page) throw new Error('Missing metadata for ' + route);
+    pages.set(page.url, item?.lastEditedTime || item?.date);
+    if (articleSlug && route !== '' && route !== 'blog' && item?.id !== selected[0].id) continue;
+    if (item) routeKeys(item);
+    const detail = item && {
+      content: await readDetail('pages', item, 'content'),
+      images: group === 'gallery' ? await readDetail('page-images', item, 'images') : []
+    };
+    const markup = await renderPage('/' + route, { ...data, detail });
+    if (!markup.includes('<main') || !markup.includes('<h1')) throw new Error('Empty prerender for ' + route);
+    const html = renderDocument(template, page, markup, route === '' && homeData);
+    for (const key of keys) {
+      const directory = path.join(distDir, key);
+      await fs.mkdir(directory, { recursive: true });
+      await fs.writeFile(path.join(directory, 'index.html'), html);
+      if (key) routes.add(key);
     }
-    galleryCardCount += 1;
   }
-
-  await fs.mkdir(path.join(distDir, 'data'), { recursive: true });
-  await fs.writeFile(path.join(distDir, 'data/static-routes.json'), JSON.stringify({ routes: [...routes].sort() }, null, 2) + '\n');
-  console.log(`[static-routes] Generated share cards for ${selected.length} articles, ${galleryCardCount} galleries, ${staticPages.length} sections (${routes.size} static routes).`);
+  await writeDiscovery(data, works, pages);
+  if (!articleSlug) {
+    await fs.writeFile(path.join(distDir, 'data/static-routes.json'), JSON.stringify({ routes: [...routes].sort() }, null, 2) + '\n');
+  }
+  console.log('[static-routes] ' + pages.size + ' canonical pages, ' + posts.length + ' posts, ' + gallery.length + ' galleries.');
 }
 
-main().catch((error) => {
+main().catch(error => {
   console.error('[static-routes] Failed:', error);
   process.exit(1);
 });

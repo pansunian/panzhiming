@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { NavLink } from '../types';
 import { InlineTicketNav } from './NavBar';
 import { Notch } from './TicketUI';
-import './UsesSection.css';
 
 type SceneKey = 'all' | 'plan' | 'build' | 'shoot';
 

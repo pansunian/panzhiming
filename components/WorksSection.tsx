@@ -16,10 +16,11 @@ type Work = {
   url?: string;
   detail?: string;
   example?: string;
+  story?: string;
   storeUrl?: string;
 };
 
-const works: Work[] = [
+export const works: Work[] = [
   {
     name: '策划柿', type: 'Mac App', image: 'cehuashi', cover: 'cehuashi',
     coverAlt: '旧方案经橙色柿子印记整理，成为一份新方案',
@@ -32,7 +33,7 @@ const works: Work[] = [
     coverAlt: '打字机送出一张带朱红色划线的文案小票',
     url: 'https://wenan.ink/', storeUrl: 'https://apps.apple.com/cn/app/id6788441191',
     description: '每天印一张文案小票。读到喜欢的句子，还能看看它好在哪儿。',
-    action: '闻案官网',
+    action: '闻案官网', story: '/blog/wenan-typewriter',
     detail: '点一下打印键，领到今天的精选文案。可以翻文案库读写法拆解，也可以写下自己的句子，存成一张小票。',
   },
   {
@@ -46,7 +47,7 @@ const works: Work[] = [
     artworkVersion: '20261225-carousel4',
     coverAlt: 'ThinkPPT 幻灯片美术馆，红黑网点印刷的幻灯片沿两侧环形展开',
     description: '写方案前找找参考，按品牌或 IP 翻看我收集的营销方案。',
-    action: '逛方案库', url: 'https://www.thinkppt.com',
+    action: '逛方案库', story: '/blog/thinkppt-museum', url: 'https://www.thinkppt.com',
   },
   {
     name: 'ZipArt', type: 'Mac App', image: 'zipart', cover: 'zipart',
@@ -123,6 +124,7 @@ function WorkTicket({ work, first, expanded, index }: { work: Work; first: boole
           <div className="flex flex-wrap items-start gap-x-4 border-t border-stone-300/55">
             {work.url && <a href={work.url} target="_blank" rel="noopener noreferrer" className={actionStyle}>{work.action}<ArrowUpRight size={12} /></a>}
             {work.storeUrl && <a href={work.storeUrl} target="_blank" rel="noopener noreferrer" className={actionStyle}>App Store<ArrowUpRight size={12} /></a>}
+            {work.story && <Link to={work.story} className={actionStyle}>制作手记 →</Link>}
             {work.example && <Link to={work.example} className={actionStyle}>看案例 →</Link>}
             {work.detail && <details open={expanded || undefined} className="group basis-full">
               <summary className={`${actionStyle} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>看它怎么用<ChevronDown size={13} className="transition-transform duration-200 ease-out group-open:rotate-180" /></summary>

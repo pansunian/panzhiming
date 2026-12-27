@@ -2,6 +2,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, HashRouter } from 'react-router-dom';
 import './index.css';
+// Include styling for lazy routes in the pre-rendered HTML.
+import './components/UsesSection.css';
+import './components/ManualContact.css';
 import App from './App';
 
 class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
