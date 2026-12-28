@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { PagePosition } from './utils/pageHistory';
 import { updatePageHead } from './utils/searchMetadata';
 import { ListTicketFooter } from './components/TicketUI';
 import { ProfileSection } from './components/ProfileSection';
@@ -8,7 +9,7 @@ import { ThoughtSection } from './components/ThoughtSection';
 import { latestHomeItems } from './utils/homeFeed.mjs';
 import { HomeWorksSection, WorksSection } from './components/WorksSection';
 import { BlogSection } from './components/BlogSection';
-import { ContactSection } from './components/ContactSection';
+import { ContactSection, emptyDraft } from './components/ContactSection';
 import { HomeFloatingNav } from './components/HomeFloatingNav';
 import { DeskLampPullCord } from './components/DeskLampPullCord';
 
@@ -73,6 +74,7 @@ const normalizeProfile = (value: any): Profile => ({
 });
 
 interface HomeData {
+  gallery?: PhotoGroup[];
   profile: Profile;
   posts: BlogPost[];
   thoughts?: Thought[];
@@ -152,6 +154,8 @@ interface AppProps {
 
 const App: React.FC<AppProps> = ({ snapshot, DetailView = LazyDetailView, UsesSection = LazyUsesSection }) => {
   const location = useLocation();
+  // Retain unsent text across site navigation only, never in persistent storage.
+  const [draft, setDraft] = useState(emptyDraft);
   const queryForceRefresh = new URLSearchParams(location.search).get('fresh') === '1' || new URLSearchParams(location.search).get('refresh') === '1';
   const forcePortfolioRefresh = queryForceRefresh;
   const [publishedHome, setPublishedHome] = useState(() =>
@@ -163,7 +167,7 @@ const App: React.FC<AppProps> = ({ snapshot, DetailView = LazyDetailView, UsesSe
   const [contentVersion, setContentVersion] = useState<string | null>(null);
 
   const [profile, setProfile] = useState<Profile>(snapshot?.profile ?? defaultProfile);
-  const [photoGroups, setPhotoGroups] = useState<PhotoGroup[]>(snapshot?.gallery ?? []);
+  const [photoGroups, setPhotoGroups] = useState<PhotoGroup[]>(snapshot?.gallery ?? publishedHome?.gallery ?? []);
   const [thoughts, setThoughts] = useState<Thought[]>(snapshot?.thoughts ?? []);
   const [posts, setPosts] = useState<BlogPost[]>(snapshot?.posts ?? []);
   const [aboutPage, setAboutPage] = useState<BlogPost | null>(snapshot?.about ?? null);
@@ -193,12 +197,6 @@ const App: React.FC<AppProps> = ({ snapshot, DetailView = LazyDetailView, UsesSe
     setHasCache(false);
     setIsLoading(true);
   }, [forcePortfolioRefresh]);
-
-  useEffect(() => {
-    const workTicket = location.pathname.replace(/\/$/, '') === '/works' && document.getElementById(location.hash.slice(1));
-    if (workTicket) workTicket.scrollIntoView({ block: 'start' });
-    else window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [location.pathname, location.hash]);
 
   // 卡片随滚动轻柔摊开：使用独立 data-revealed 属性避免 React 重渲染时覆盖状态
   useEffect(() => {
@@ -338,7 +336,7 @@ const App: React.FC<AppProps> = ({ snapshot, DetailView = LazyDetailView, UsesSe
   return (
     <>
     <DeskLampPullCord />
-    <Suspense fallback={<div className="min-h-screen bg-texture" aria-hidden="true" />}>
+    <Suspense fallback={<div role="status" className="min-h-screen bg-texture pt-24 text-center font-serif text-sm text-stone-500">正在加载…</div>}>
     <Routes>
       <Route path="/" element={
         <MainLayout isDemoMode={isDemoMode && !publishedHome} isHome>
@@ -364,7 +362,7 @@ const App: React.FC<AppProps> = ({ snapshot, DetailView = LazyDetailView, UsesSe
               </div>
             )}
             <div className="mt-4 scroll-mt-16">
-              <ContactSection logoUrl={profile.logoUrl} />
+              <ContactSection draft={draft} setDraft={setDraft} logoUrl={profile.logoUrl} />
             </div>
           </div>
         </MainLayout>
@@ -402,6 +400,7 @@ const App: React.FC<AppProps> = ({ snapshot, DetailView = LazyDetailView, UsesSe
       } />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    <PagePosition />
     </Suspense>
     </>
   );

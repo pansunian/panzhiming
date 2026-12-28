@@ -2,7 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { TicketBase, DashedLine, Notch, BarcodeHorizontal } from './TicketUI';
 import { Send, Check, Loader2, AlertCircle } from 'lucide-react';
 
+export const emptyDraft = { name: '', email: '', message: '', topic: null as string | null };
+type Draft = typeof emptyDraft;
 interface ContactSectionProps {
+    draft: Draft;
+    setDraft: React.Dispatch<React.SetStateAction<Draft>>;
     logoUrl?: string;
 }
 
@@ -115,23 +119,21 @@ const QUICK_TOPICS = [
   { label: '交个朋友', preset: '很喜欢你的主页和内容，来打个招呼交个朋友：' },
 ];
 
-export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
+export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl, draft, setDraft }) => {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
-  const [messageText, setMessageText] = useState<string>('');
-  const [activeTopic, setActiveTopic] = useState<string | null>(null);
+  const { message: messageText, topic: activeTopic } = draft;
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const handlePickTopic = (label: string, preset: string) => {
-    setActiveTopic(label);
-    setMessageText(preset);
-    requestAnimationFrame(() => {
-      const el = messageRef.current;
-      if (el) {
-        el.focus();
-        el.setSelectionRange(preset.length, preset.length);
-      }
-    });
+    const field = messageRef.current;
+    if (!field) return;
+    const canPrefill = !messageText || QUICK_TOPICS.some(t => t.label === activeTopic && t.preset === messageText);
+    const start = canPrefill ? preset.length : field.selectionStart;
+    const end = canPrefill ? preset.length : field.selectionEnd;
+    setDraft({ ...draft, topic: label, message: canPrefill ? preset : messageText });
+    field.focus();
+    requestAnimationFrame(() => field.setSelectionRange(start, end));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -156,6 +158,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
         const result = await res.json();
 
         if (res.ok) {
+            setDraft(current => current === draft ? emptyDraft : current);
             setStatus('success');
         } else {
             console.error('Contact Form Error:', result);
@@ -196,6 +199,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
                                         <button
                                             key={topic.label}
                                             type="button"
+                                            disabled={status === 'submitting'}
                                             aria-pressed={isSelected}
                                             onClick={() => handlePickTopic(topic.label, topic.preset)}
                                             className={`rounded-full border px-2.5 py-0.5 font-serif text-[11px] leading-5 transition-all duration-150 active:scale-[0.97] ${
@@ -225,8 +229,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
                             type="button"
                             onClick={() => {
                                 setStatus('idle');
-                                setMessageText('');
-                                setActiveTopic(null);
                             }}
                             className="mt-2 border-b border-dashed border-stone-400 pb-0.5 font-serif text-xs text-stone-500 transition-colors hover:border-ink hover:text-ink"
                         >
@@ -237,9 +239,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
                     <form className="space-y-8" onSubmit={handleSubmit}>
 
                         <div className="space-y-2">
-                            <label className="text-[9px] font-mono uppercase tracking-widest text-stone-400 block">Name / 姓名</label>
+                            <label id="contact-name" className="text-[9px] font-mono uppercase tracking-widest text-stone-400 block">Name / 姓名 <span aria-hidden="true">*</span></label>
                             <input 
                                 name="name"
+                                aria-labelledby="contact-name"
+                                readOnly={status === 'submitting'}
+                                value={draft.name}
+                                onChange={e => setDraft({ ...draft, name: e.target.value })}
                                 type="text" 
                                 required
                                 className="w-full bg-transparent border-b border-stone-200 focus:border-ink outline-none py-1 font-serif text-lg text-ink placeholder-stone-200 transition-colors"
@@ -248,9 +254,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
                         </div>
                         
                         <div className="space-y-2">
-                            <label className="text-[9px] font-mono uppercase tracking-widest text-stone-400 block">Email / 邮箱</label>
+                            <label id="contact-email" className="text-[9px] font-mono uppercase tracking-widest text-stone-400 block">Email / 邮箱 <span aria-hidden="true">*</span></label>
                             <input 
                                 name="email"
+                                aria-labelledby="contact-email"
+                                readOnly={status === 'submitting'}
+                                value={draft.email}
+                                onChange={e => setDraft({ ...draft, email: e.target.value })}
                                 type="email" 
                                 required
                                 className="w-full bg-transparent border-b border-stone-200 focus:border-ink outline-none py-1 font-serif text-lg text-ink placeholder-stone-200 transition-colors"
@@ -259,14 +269,16 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl }) => {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[9px] font-mono uppercase tracking-widest text-stone-400 block">Message / 留言</label>
+                            <label id="contact-message" className="text-[9px] font-mono uppercase tracking-widest text-stone-400 block">Message / 留言 <span aria-hidden="true">*</span></label>
                             <textarea 
                                 ref={messageRef}
                                 name="message"
+                                aria-labelledby="contact-message"
+                                readOnly={status === 'submitting'}
                                 required
                                 rows={4}
                                 value={messageText}
-                                onChange={(e) => setMessageText(e.target.value)}
+                                onChange={e => setDraft({ ...draft, message: e.target.value })}
                                 className="w-full bg-stone-50/50 border border-stone-200 focus:border-ink outline-none p-4 font-serif text-base text-ink placeholder-stone-300 resize-none rounded-sm transition-colors mt-2"
                                 placeholder="写下你的想法..."
                             />

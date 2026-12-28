@@ -37,6 +37,11 @@ for (const route of ['', ...routes]) {
   assert.ok(graph.some(n => n['@id'] === url + '#page' && n.url === url), 'Page identity: ' + route);
   assert.ok(graph.some(n => n['@type'] === 'Person' && n.name === '潘志明'));
   if (route.startsWith('blog/') && url !== origin + '/aboutme') {
+    const article = data.posts.find(item => [item.id, item.slug].includes(route.slice(5)));
+    if (article?.excerpt) {
+      assert.match(body, /<aside aria-label="文章提要"[^>]*>\s*<p class="italic">/);
+      assert.doesNotMatch(body, /<summary[^>]*>文章提要/);
+    }
     const post = graph.find(n => n['@type'] === 'BlogPosting');
     assert.ok(post?.headline && post.author['@id'] === origin + '/#person' && post.url === url);
     if (url === origin + '/blog/thinkppt-museum') {

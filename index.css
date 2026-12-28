@@ -874,3 +874,12 @@ html[data-theme="night"] .notion-callout-red { background-color: #332425; }
   transform: none;
   animation: none;
 }
+
+/* A return trip should show the previous ticket in place, without replaying its entrance. */
+[data-restoring] .page-enter-soft,
+[data-restoring] .filter-fade-enter {
+  animation: none;
+}
+[data-restoring] [data-reveal] {
+  transition-delay: 0ms;
+}

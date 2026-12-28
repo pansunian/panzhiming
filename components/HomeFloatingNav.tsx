@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
 import { NavLink } from '../types';
@@ -14,13 +14,22 @@ interface HomeFloatingNavProps {
   hasGallery?: boolean;
 }
 
+let previewShown = false;
+
 export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = true }) => {
   const [rulerExpanded, setRulerExpanded] = useState(false);
   const [activeId, setActiveId] = useState<string>('home-works');
   const [showMobileTop, setShowMobileTop] = useState(false);
-  const [scrollPeekId, setScrollPeekId] = useState<string | null>(null);
-  const prevActiveRef = useRef<string | null>(null);
-  const peekTimerRef = useRef<number | null>(null);
+  const [preview, setPreview] = useState(false);
+  useEffect(() => {
+    if (previewShown || !window.matchMedia('(min-width: 768px)').matches) return;
+    setPreview(true);
+    const timer = window.setTimeout(() => {
+      previewShown = true;
+      setPreview(false);
+    }, 1600);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const sections: HomeSectionAnchor[] = [
     { id: 'home-works', no: '01', label: '作品' },
@@ -42,19 +51,12 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
         }
       }
       setActiveId(current);
-      if (prevActiveRef.current && prevActiveRef.current !== current && window.scrollY > 240) {
-        setScrollPeekId(current);
-        if (peekTimerRef.current) window.clearTimeout(peekTimerRef.current);
-        peekTimerRef.current = window.setTimeout(() => setScrollPeekId(null), 900);
-      }
-      prevActiveRef.current = current;
     };
 
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
-      if (peekTimerRef.current) window.clearTimeout(peekTimerRef.current);
     };
   }, [hasGallery]);
 
@@ -97,7 +99,7 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
                 <span
                   style={{ transitionDelay: rulerExpanded ? `${idx * 25}ms` : '0ms' }}
                   className={`font-serif text-[12px] tracking-wide transition-all duration-300 ${
-                    rulerExpanded || scrollPeekId === section.id
+                    rulerExpanded || preview || isActive
                       ? 'translate-x-0 opacity-100'
                       : 'pointer-events-none translate-x-2 opacity-0'
                   } ${
@@ -113,7 +115,7 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
                   className={`font-mono text-[9px] tracking-[0.14em] transition-all duration-300 ${
                     isActive
                       ? 'font-bold text-brand-accent opacity-100'
-                      : rulerExpanded
+                      : rulerExpanded || preview
                         ? 'text-stone-400 opacity-85 group-hover/tick:text-ink'
                         : 'opacity-0'
                   }`}

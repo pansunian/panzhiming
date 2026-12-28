@@ -39,6 +39,7 @@ if (!rootElement) {
   throw new Error("Could not find root element to mount to");
 }
 
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const root = ReactDOM.createRoot(rootElement);
 const Router = window.location.protocol === 'file:' ? HashRouter : BrowserRouter;
 

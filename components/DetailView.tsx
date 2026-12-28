@@ -308,10 +308,28 @@ const GalleryLightbox: React.FC<{
         resetZoom();
     }, [activeIndex]);
 
+    const dialogRef = useRef<HTMLDivElement>(null);
+    const closeRef = useRef<HTMLButtonElement>(null);
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
+        closeRef.current?.focus({ preventScroll: true });
+        return () => { document.body.style.overflow = previousOverflow; };
+    }, []);
+
+    useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Tab' && dialogRef.current) {
+                const controls = Array.from(dialogRef.current.querySelectorAll('button:not(:disabled)'))
+                    .filter((el): el is HTMLButtonElement => el instanceof HTMLButtonElement && el.getClientRects().length > 0);
+                const first = controls[0];
+                const last = controls[controls.length - 1];
+                if (!dialogRef.current.contains(document.activeElement) ||
+                    document.activeElement === (event.shiftKey ? first : last)) {
+                    event.preventDefault();
+                    (event.shiftKey ? last : first)?.focus({ preventScroll: true });
+                }
+            }
             if (event.key === 'Escape') {
                 if (zoomScale > 1.05) resetZoom();
                 else onClose();
@@ -325,7 +343,6 @@ const GalleryLightbox: React.FC<{
         };
         document.addEventListener('keydown', onKeyDown);
         return () => {
-            document.body.style.overflow = previousOverflow;
             document.removeEventListener('keydown', onKeyDown);
         };
     }, [activeIndex, images.length, onChange, onClose, zoomScale]);
@@ -354,6 +371,7 @@ const GalleryLightbox: React.FC<{
 
     return createPortal(
         <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="全屏查看摄影作品"
@@ -501,6 +519,7 @@ const GalleryLightbox: React.FC<{
                     <button
                         type="button"
                         onClick={onClose}
+                        ref={closeRef}
                         aria-label="关闭大图"
                         className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/30 text-[#f1f0ec] transition-colors hover:bg-white/15"
                     >
@@ -635,7 +654,7 @@ const GalleryLightbox: React.FC<{
     );
 };
 
-const GalleryItem: React.FC<{ img: GalleryImage; onOpen: () => void }> = ({ img, onOpen }) => {
+const GalleryItem: React.FC<{ img: GalleryImage; index: number; onOpen: () => void }> = ({ img, index, onOpen }) => {
     const [aspectClass, setAspectClass] = useState("aspect-[3/2]");
     const [isLoaded, setIsLoaded] = useState(false);
     const parsed = parseCaptionData(img.caption);
@@ -653,6 +672,7 @@ const GalleryItem: React.FC<{ img: GalleryImage; onOpen: () => void }> = ({ img,
         <figure className="-mx-6 mb-10 w-[calc(100%+3rem)] bg-paper last:mb-0 sm:-mx-8 sm:w-[calc(100%+4rem)]">
              <button
                 type="button"
+                data-photo-index={index}
                 onClick={onOpen}
                 aria-label={`放大查看 ${parsed.locationMain || '摄影作品'}`}
                 className={`group relative block w-full cursor-zoom-in overflow-hidden bg-paper-dark ${aspectClass}`}
@@ -828,6 +848,18 @@ export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, t
   const pageId = item?.id || (waitingForIndex ? undefined : routeKey);
   const [contentImages, setContentImages] = useState<GalleryImage[]>(initialContent?.images ?? []);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const closeLightbox = () => {
+    setLightboxIndex(null);
+    requestAnimationFrame(() => {
+      const photo = document.querySelector<HTMLButtonElement>(`button[data-photo-index="${lightboxIndex}"]`);
+      if (!photo) return;
+      photo.focus({ preventScroll: true });
+      const rect = photo.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) {
+        photo.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+    });
+  };
   const [readProgress, setReadProgress] = useState(0);
   const [blogBlocks, setBlogBlocks] = useState<any[]>(initialContent?.content ?? []);
   const [loading, setLoading] = useState(false);
@@ -836,7 +868,6 @@ export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, t
   const [isDataFetched, setIsDataFetched] = useState(false);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     setLightboxIndex(null);
     setReadProgress(0);
   }, [currentId, type]);
@@ -990,9 +1021,8 @@ export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, t
                         ) : (
                             <div className="[&>*:first-child]:mt-0">
                                 {isBlog && blogPost?.excerpt && (
-                                    <details className="mb-6 text-sm leading-relaxed text-stone-600">
-                                        <summary className="cursor-pointer text-xs text-brand-accent">{isArticle ? '文章提要' : '潘志明是谁？'}</summary>
-                                        <p className="mt-2">{!isArticle && '我是潘志明，现居西安。'}{blogPost.excerpt}</p>
+                                    <aside aria-label={isArticle ? '文章提要' : '潘志明是谁？'} className="mb-6 font-serif text-sm leading-relaxed text-stone-600">
+                                        <p className="italic">{!isArticle && '我是潘志明，现居西安。'}{blogPost.excerpt}</p>
                                         {!isArticle && (
                                             <p className="mt-2">
                                                 想找营销方案参考，可以看<Link className="text-brand-accent" to="/works#thinkppt"> ThinkPPT </Link>。
@@ -1000,15 +1030,15 @@ export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, t
                                                 <Link className="text-brand-accent" to="/works">查看全部作品 →</Link>
                                             </p>
                                         )}
-                                    </details>
+                                    </aside>
                                 )}
                                 {blogBlocks.map((block, idx) => <NotionBlock key={idx} block={block} isGallery={!isBlog} isManual={location.pathname.replace(/\/$/, '') === '/aboutme'} />)}
-                                {!isBlog && contentImages.map((img, idx) => <GalleryItem key={idx} img={img} onOpen={() => setLightboxIndex(idx)} />)}
+                                {!isBlog && contentImages.map((img, idx) => <GalleryItem key={idx} index={idx} img={img} onOpen={() => setLightboxIndex(idx)} />)}
                                 {!isBlog && lightboxIndex !== null && (
                                     <GalleryLightbox
                                         images={contentImages}
                                         activeIndex={lightboxIndex}
-                                        onClose={() => setLightboxIndex(null)}
+                                        onClose={closeLightbox}
                                         onChange={setLightboxIndex}
                                     />
                                 )}

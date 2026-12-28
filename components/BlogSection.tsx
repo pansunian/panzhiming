@@ -1,3 +1,4 @@
+import { useHistoryValue } from '../utils/pageHistory';
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BlogPost, NavLink } from '../types';
@@ -59,7 +60,7 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
                             <Clock size={10} className="shrink-0 text-stone-300" strokeWidth={1.8} />
                             <span className="truncate font-bold text-stone-500">{readTime}</span>
                         </div>
-                        <span className="font-mono text-[8px] text-stone-300">NO.00{index + 1}</span>
+                        <span className="font-mono text-[8px] text-stone-300">NO.{String(index + 1).padStart(3, '0')}</span>
                     </div>
                 </div>
             </div>
@@ -68,7 +69,7 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
 };
 
 export const BlogSection: React.FC<Props> = ({ posts, showViewAll, title = "文章", logoUrl, showPageNav, navLinks, isHome = false }) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [selectedCategory, setSelectedCategory] = useHistoryValue<string>('category', 'ALL');
 
   const categories = useMemo(() => {
     const list = Array.from(new Set(posts.map((post) => post.category?.trim()).filter(Boolean) as string[]));
@@ -145,7 +146,7 @@ export const BlogSection: React.FC<Props> = ({ posts, showViewAll, title = "文�
       )}
 
       <div key={isHome ? 'home' : selectedCategory} className={`flex flex-col gap-6 w-full ${!isHome ? 'filter-fade-enter' : ''}`}>
-        {filteredPosts.map((post, index) => <BlogCard key={post.id} post={post} index={index} isHome={isHome} />)}
+        {filteredPosts.map((post) => <BlogCard key={post.id} post={post} index={posts.indexOf(post)} isHome={isHome} />)}
       </div>
     </section>
   );

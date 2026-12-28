@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useHistoryValue } from '../utils/pageHistory';
+import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { NavLink } from '../types';
@@ -48,7 +49,7 @@ const software: Product[] = [
 ];
 
 export function UsesSection({ logoUrl, navLinks }: { logoUrl?: string; navLinks?: NavLink[] }) {
-  const [activeScene, setActiveScene] = useState<SceneKey>('all');
+  const [activeScene, setActiveScene] = useHistoryValue<SceneKey>('scene', 'all');
 
   const filterItems = (items: Product[]) =>
     activeScene === 'all' ? items : items.filter((item) => item.scenes.includes(activeScene));

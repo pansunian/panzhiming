@@ -1,3 +1,4 @@
+import { useHistoryValue } from '../utils/pageHistory';
 import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { NavLink, Thought } from '../types';
@@ -60,8 +61,13 @@ function shuffleIndices(length: number): number[] {
 }
 
 export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showViewAll, logoUrl, showPageNav, navLinks }) => {
-  const [selectedTag, setSelectedTag] = useState<string>('ALL');
-  const [printedSlip, setPrintedSlip] = useState<{ thought: Thought; index: number } | null>(null);
+  const [selectedTag, setSelectedTag] = useHistoryValue<string>('tag', 'ALL');
+  const [printedSlip, setPrintedSlip] = useHistoryValue<{ thought: Thought; index: number } | null>('slip', null);
+  const chooseTag = (tag: string) => {
+    if (tag === selectedTag) return;
+    setPrintedSlip(null);
+    setSelectedTag(tag);
+  };
   const [printSeq, setPrintSeq] = useState(0);
   const deckRef = useRef<{ signature: string; queue: number[]; lastKey: string | null }>({
     signature: '',
@@ -80,14 +86,14 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
   }, [showPageNav, thoughts, selectedTag]);
 
   const randomPool = showPageNav
-    ? (filteredThoughts.length > 0 ? filteredThoughts : thoughts)
+    ? filteredThoughts
     : (allThoughts && allThoughts.length > 0 ? allThoughts : thoughts);
 
   const handlePrintRandom = () => {
     const pool = randomPool;
     if (!pool.length) return;
     if (pool.length === 1) {
-      setPrintedSlip({ thought: pool[0], index: 0 });
+      setPrintedSlip({ thought: pool[0], index: showPageNav ? thoughts.indexOf(pool[0]) : 0 });
       setPrintSeq((c) => c + 1);
       return;
     }
@@ -112,7 +118,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
     }
 
     state.lastKey = keys[pickedIndex];
-    setPrintedSlip({ thought: pool[pickedIndex], index: pickedIndex });
+    setPrintedSlip({ thought: pool[pickedIndex], index: showPageNav ? thoughts.indexOf(pool[pickedIndex]) : pickedIndex });
     setPrintSeq((c) => c + 1);
   };
 
@@ -150,7 +156,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
           <button
             type="button"
             aria-pressed={selectedTag === 'ALL'}
-            onClick={() => setSelectedTag('ALL')}
+            onClick={() => chooseTag('ALL')}
             className={`rounded-full border px-3 py-1 font-serif text-xs transition-all duration-150 active:scale-[0.97] ${
               selectedTag === 'ALL'
                 ? 'border-ink bg-ink text-paper'
@@ -166,7 +172,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                 key={tag}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setSelectedTag(tag)}
+                onClick={() => chooseTag(tag)}
                 className={`rounded-full border px-3 py-1 font-serif text-xs transition-all duration-150 active:scale-[0.97] ${
                   active
                     ? 'border-ink bg-ink text-paper'
@@ -209,7 +215,9 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                         className="inline-flex items-center gap-1.5 border-y border-dashed border-stone-300 px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-stone-500 transition-colors hover:border-ink/40 hover:text-ink"
                       >
                         <Printer size={11} aria-hidden="true" />
-                        <span>{printedSlip ? '再印一张今日灵感' : '随机印一张今日灵感'}</span>
+                        <span className="max-w-[10.4em] truncate">{selectedTag === 'ALL'
+                          ? (printedSlip ? '再印一张今日灵感' : '随机印一张今日灵感')
+                          : `${printedSlip ? '再印' : '随机印'}一张 #${selectedTag}`}</span>
                       </button>
                     </div>
                   )}
@@ -266,7 +274,7 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                           className="motion-card receipt-reveal-item group"
                       >
                           <div className="flex justify-between items-baseline mb-2">
-                              <span className="text-[10px] text-stone-300 font-[system-ui,sans-serif] tracking-widest">{String(index + 1).padStart(3, '0')}</span>
+                              <span className="text-[10px] text-stone-300 font-[system-ui,sans-serif] tracking-widest">{String(thoughts.indexOf(thought) + 1).padStart(3, '0')}</span>
                               <span className="text-[9px] font-mono text-stone-400">{thought.date} {thought.time}</span>
                           </div>
                           <p className="thought-copy font-serif text-ink text-[15px] leading-7 mb-2">{renderThoughtText(thought.content)}</p>

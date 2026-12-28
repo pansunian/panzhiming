@@ -110,7 +110,7 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
   const nightAvatarSrc = optimizeImage(HERO_AVATAR_NIGHT_URL, 640, 70);
 
   return (
-    <div className="page-enter-soft flex justify-center w-full mb-6 sm:mb-12">
+    <div className="flex justify-center w-full mb-6 sm:mb-12">
       <TicketBase color="bg-transparent" className="w-full rounded-2xl flex flex-col">
         {/* 顶部海报区 */}
         <div
@@ -118,6 +118,7 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
         >
             <img
                 src={defaultAvatarSrc}
+                {...{ fetchpriority: 'high' }}
                 alt="Profile" 
                 loading="eager"
                 decoding="async"

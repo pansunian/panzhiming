@@ -100,7 +100,7 @@ async function main() {
   }
   const { renderPage, searchMetadata, works } = compileRenderer();
   const { latestHomeItems } = await import('../utils/homeFeed.mjs');
-  const homeData = { profile, posts: latestHomeItems(posts), thoughts: latestHomeItems(thoughts),
+  const homeData = { profile, gallery, posts: latestHomeItems(posts), thoughts: latestHomeItems(thoughts),
     hasPosts: posts.length > 0, updatedAt: data.updatedAt };
   const routes = new Set();
   const pages = new Map();
