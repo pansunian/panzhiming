@@ -30,6 +30,24 @@ interface GalleryImage {
     caption: string;
 }
 
+// 手机优先按短句换行。保留原文，让浏览器随可用宽度和字体重新排版。
+function articleHeading(title: string) {
+    let parts: string[] | null = title.match(/[^，：；！？。｜]+[，：；！？。｜]*[”’」』》】）]*/gu);
+    if (!parts || parts.join('') !== title) return title;
+
+    // 无标点的混排标题，可在 PPT、Notion+AI 等词之后断开。
+    if (parts.length === 1) {
+        const mixed = title.match(/^(.{2,}[a-zA-Z]{2,})([\u3400-\u9fff]{4,})$/u);
+        if (!mixed) return title;
+        parts = [mixed[1], mixed[2]];
+    }
+    // 避免把过短的引子或结尾单独留成一行。
+    if (parts.some(part => part.trim().length < 4)) return title;
+    return parts.map((part, i) => (
+        <span key={i} className="max-sm:inline-block max-sm:max-w-full">{part}</span>
+    ));
+}
+
 // Notion 颜色映射（语义类名，配合 index.css 自动适配日夜模式）
 const COLOR_MAP: Record<string, string> = {
     'gray': 'text-stone-400',
@@ -1042,6 +1060,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, t
 
   const isBlog = type === 'blog';
   const isArticle = isBlog && !forceId;
+  const title = item?.title || (loading ? 'Loading...' : 'Untitled');
   const blogPost = item as BlogPost;
   const photoGroup = item as PhotoGroup;
   const relatedPosts = isBlog ? getRelatedPosts(blogPost, allPosts || safeItems as BlogPost[]) : [];
@@ -1076,7 +1095,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, t
                                 </div>
                             </div>
                             <h1 className={`font-serif font-medium text-balance text-ink mb-2 ${isArticle ? 'text-[22px] leading-[1.42] [line-break:strict] [overflow-wrap:break-word] sm:text-2xl sm:leading-snug sm:pr-4 md:text-xl' : 'text-2xl leading-snug pr-4 md:text-xl'}`}>
-                                {item?.title || (loading ? 'Loading...' : 'Untitled')}
+                                {isArticle ? articleHeading(title) : title}
                             </h1>
                             <div className="flex items-center gap-3 mb-8 text-[9px] font-mono text-stone-400 uppercase tracking-widest">
                                 {isArticle && <Link to="/aboutme" rel="author" className="hover:text-ink">潘志明</Link>}
