@@ -154,17 +154,25 @@ function SlipActions({ src, file, discard }: {
   file: File;
   discard: () => void;
 }) {
-  const [fallback, setFallback] = useState<'copy' | 'copied' | 'save' | null>(null);
-  const share = async () => {
+  const [fallback, setFallback] = useState<'copy' | 'copied' | 'save' | 'hold' | null>(null);
+  // iPad can request desktop pages. A download goes to Files on iOS, so pass
+  // the PNG itself to the system sheet while the tap still has user activation.
+  const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const share = async (saving = false) => {
     const payload = { files: [file] };
+    setFallback(null);
     try {
-      if (navigator.share && navigator.canShare?.(payload)) {
+      if (navigator.share && (!navigator.canShare || navigator.canShare(payload))) {
         await navigator.share(payload);
-        setFallback(null);
         return;
       }
     } catch (error) {
       if ((error as Error).name === 'AbortError') return;
+    }
+    if (saving) {
+      setFallback('hold');
+      return;
     }
     setFallback(navigator.clipboard?.write && typeof ClipboardItem !== 'undefined' ? 'copy' : 'save');
   };
@@ -181,14 +189,22 @@ function SlipActions({ src, file, discard }: {
       <button className="slip-action slip-discard" type="button" onClick={discard} title="删除这张小票">
         <Trash2 size={14} aria-hidden="true" />删除
       </button>
-      <a className="slip-action slip-save" href={src} download={file.name} title="保存小票图片">
-        <Download size={14} aria-hidden="true" />保存
-      </a>
-      <button className="slip-action" type="button" onClick={share}>
+      {appleMobile ? (
+        <button type="button" className="slip-action slip-save" onClick={() => share(true)} title="保存图像到照片">
+          <Download size={14} aria-hidden="true" />保存
+        </button>
+      ) : (
+        <a className="slip-action slip-save" href={src} download={file.name} title="保存小票图片">
+          <Download size={14} aria-hidden="true" />保存
+        </a>
+      )}
+      <button className="slip-action" type="button" onClick={() => share()}>
         <Share size={14} aria-hidden="true" />分享
       </button>
-      {fallback && (
+      {(appleMobile || fallback) && (
         <div className="slip-share-hint" role="status">
+          {!fallback && '点「保存」后选「保存图像」，也可长按小票'}
+          {fallback === 'hold' && <>请长按小票保存到照片，或<a href={src} download={file.name}>下载图片</a></>}
           {fallback === 'copy' && <button type="button" onClick={copy}>复制图片到剪贴板</button>}
           {fallback === 'copied' && '图片已复制，可直接粘贴分享'}
           {fallback === 'save' && '当前浏览器无法直接分享，请先保存图片'}

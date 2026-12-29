@@ -95,7 +95,7 @@ html[data-standalone="true"] .reading-controls { display: flex; }
   color: #363d3e;
 }
 .slip-preview .slip-share-hint { color: #faf9f4; }
-.slip-share-hint button { text-decoration: underline; text-underline-offset: 3px; }
+.slip-share-hint :is(button, a) { text-decoration: underline; text-underline-offset: 3px; }
 .slip-actions {
   display: flex;
   flex-wrap: wrap;
