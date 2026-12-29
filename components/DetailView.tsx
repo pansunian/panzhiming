@@ -980,8 +980,8 @@ export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, t
       </div>
       <main className="ticket-page-width pb-24 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:pt-10">
                 <div className="h-4 w-full jagged-top bg-paper"></div>
-                <article className="min-h-[80vh] text-ink relative bg-transparent">
-                    <div className="relative z-30 px-6 sm:px-8 pt-6 pb-6">
+                <article data-article={isArticle || undefined} className="min-h-[80vh] text-ink relative bg-transparent">
+                    <div className="ticket-copy relative z-30 px-6 sm:px-8 pt-6 pb-6">
                         <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-paper ${displayImage ? 'ticket-notch-b' : ''}`} />
                         <div className="relative z-10">
                             <InlineTicketNav logoUrl={logoUrl} navLinks={navLinks} className="mb-8 border-b border-dashed border-stone-300/70 pb-4" />
@@ -1010,28 +1010,28 @@ export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, t
                     </div>
 
                     {displayImage && (
-                        <div className="ticket-notch-tb relative w-full aspect-[16/9] bg-stone-100 overflow-hidden">
+                        <div className="ticket-cover ticket-notch-tb relative w-full aspect-[16/9] bg-stone-100 overflow-hidden">
                             <img src={displayImage} className="w-full h-full object-cover" alt={item?.title || "封面"} />
                         </div>
                     )}
 
                     <div className={`bg-paper px-6 sm:px-8 pb-8 pt-10 sm:pt-12 ${displayImage ? 'ticket-notch-tb' : 'ticket-notch-b'}`}>
+                        {isBlog && blogPost?.excerpt && (
+                            <aside aria-label={isArticle ? '文章提要' : '潘志明是谁？'} className="mb-6 font-serif text-sm leading-relaxed text-stone-600">
+                                <p className="italic">{!isArticle && '我是潘志明，现居西安。'}{blogPost.excerpt}</p>
+                                {!isArticle && (
+                                    <p className="mt-2">
+                                        想找营销方案参考，可以看<Link className="text-brand-accent" to="/works#thinkppt"> ThinkPPT </Link>。
+                                        想读文案拆解，可以看<Link className="text-brand-accent" to="/works#wenan">闻案</Link>。
+                                        <Link className="text-brand-accent" to="/works">查看全部作品 →</Link>
+                                    </p>
+                                )}
+                            </aside>
+                        )}
                         {loading ? (
                             <div className="flex flex-col items-center py-20 text-stone-300 font-mono text-[10px] tracking-widest"><Loader2 className="animate-spin mb-3" size={16} />LOADING CONTENT...</div>
                         ) : (
-                            <div className="[&>*:first-child]:mt-0">
-                                {isBlog && blogPost?.excerpt && (
-                                    <aside aria-label={isArticle ? '文章提要' : '潘志明是谁？'} className="mb-6 font-serif text-sm leading-relaxed text-stone-600">
-                                        <p className="italic">{!isArticle && '我是潘志明，现居西安。'}{blogPost.excerpt}</p>
-                                        {!isArticle && (
-                                            <p className="mt-2">
-                                                想找营销方案参考，可以看<Link className="text-brand-accent" to="/works#thinkppt"> ThinkPPT </Link>。
-                                                想读文案拆解，可以看<Link className="text-brand-accent" to="/works#wenan">闻案</Link>。
-                                                <Link className="text-brand-accent" to="/works">查看全部作品 →</Link>
-                                            </p>
-                                        )}
-                                    </aside>
-                                )}
+                            <div className={isBlog && blogPost?.excerpt ? undefined : '[&>*:first-child]:mt-0'}>
                                 {blogBlocks.map((block, idx) => <NotionBlock key={idx} block={block} isGallery={!isBlog} isManual={location.pathname.replace(/\/$/, '') === '/aboutme'} />)}
                                 {!isBlog && contentImages.map((img, idx) => <GalleryItem key={idx} index={idx} img={img} onOpen={() => setLightboxIndex(idx)} />)}
                                 {!isBlog && lightboxIndex !== null && (

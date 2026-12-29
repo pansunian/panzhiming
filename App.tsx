@@ -11,10 +11,10 @@ import { HomeWorksSection, WorksSection } from './components/WorksSection';
 import { BlogSection } from './components/BlogSection';
 import { ContactSection, emptyDraft } from './components/ContactSection';
 import { HomeFloatingNav } from './components/HomeFloatingNav';
+import { DetailView } from './components/DetailView';
 import { DeskLampPullCord } from './components/DeskLampPullCord';
 
 const LazyUsesSection = lazy(() => import('./components/UsesSection').then((m) => ({ default: m.UsesSection })));
-const LazyDetailView = lazy(() => import('./components/DetailView').then((m) => ({ default: m.DetailView })));
 import { Profile, PhotoGroup, Thought, BlogPost, NavLink } from './types';
 import { Info, AlertCircle } from 'lucide-react';
 import { mockProfile, mockGallery, mockThoughts, mockPosts, mockAbout } from './data/mockData';
@@ -148,11 +148,10 @@ interface BuildSnapshot {
 
 interface AppProps {
   snapshot?: BuildSnapshot;
-  DetailView?: React.ComponentType<React.ComponentProps<typeof LazyDetailView>>;
   UsesSection?: React.ComponentType<React.ComponentProps<typeof LazyUsesSection>>;
 }
 
-const App: React.FC<AppProps> = ({ snapshot, DetailView = LazyDetailView, UsesSection = LazyUsesSection }) => {
+const App: React.FC<AppProps> = ({ snapshot, UsesSection = LazyUsesSection }) => {
   const location = useLocation();
   // Retain unsent text across site navigation only, never in persistent storage.
   const [draft, setDraft] = useState(emptyDraft);
@@ -384,7 +383,7 @@ const App: React.FC<AppProps> = ({ snapshot, DetailView = LazyDetailView, UsesSe
       <Route path="/thoughts" element={<MainLayout isDemoMode={isDemoMode} isList navLinks={profile.navLinks} archiveLabel={thoughts.length > 0 ? `${String(thoughts.length).padStart(2, '0')} NOTES · ARCHIVE` : 'NOTES · ARCHIVE'}><ThoughtSection thoughts={thoughts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/blog" element={<MainLayout isDemoMode={isDemoMode} isList navLinks={profile.navLinks} archiveLabel={posts.length > 0 ? `${String(posts.length).padStart(2, '0')} ARTICLES · ARCHIVE` : 'ARTICLES · ARCHIVE'}><BlogSection posts={posts} logoUrl={profile.logoUrl} showPageNav navLinks={profile.navLinks} /></MainLayout>} />
       <Route path="/blog/:id/index.html" element={<Navigate to={location.pathname.replace(/\/index\.html\/?$/, '') + location.search + location.hash} replace />} />
-      <Route path="/blog/:id" element={<DetailView initialContent={snapshot?.detail} contentVersion={contentVersion} indexLoading={isLoading} items={posts} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />} />
+      <Route path="/blog/:id" element={<DetailView initialContent={snapshot?.detail} contentVersion={contentVersion} indexLoading={isLoading} items={posts.length ? posts : (publishedHome?.posts ?? [])} type="blog" logoUrl={profile.logoUrl} navLinks={profile.navLinks} allPosts={posts} />} />
       <Route path="/aboutme" element={
         isLoading && !hasCache ? (
           <MainLayout isDemoMode={isDemoMode}><div className="py-20 text-center font-mono text-[10px] opacity-20 tracking-widest">RETRIEVING MANUAL...</div></MainLayout>

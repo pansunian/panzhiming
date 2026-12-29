@@ -1,11 +1,13 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, HashRouter } from 'react-router-dom';
+import { createBrowserRouter, createHashRouter, RouterProvider } from 'react-router-dom';
+import { TicketMotion } from './components/TicketMotion';
 import './index.css';
 // Include styling for lazy routes in the pre-rendered HTML.
 import './components/UsesSection.css';
 import './components/ManualContact.css';
 import App from './App';
+import './components/TicketMotion.css';
 
 class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
@@ -41,14 +43,17 @@ if (!rootElement) {
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const root = ReactDOM.createRoot(rootElement);
-const Router = window.location.protocol === 'file:' ? HashRouter : BrowserRouter;
+// Both ends of a shared transition must be ready for the browser's first snapshot.
+const createRouter = window.location.protocol === 'file:' ? createHashRouter : createBrowserRouter;
+const router = createRouter([{
+  path: '*',
+  element: <TicketMotion><App /></TicketMotion>,
+}]);
 
 root.render(
   <React.StrictMode>
-    <Router>
-      <AppErrorBoundary>
-        <App />
-      </AppErrorBoundary>
-    </Router>
+    <AppErrorBoundary>
+      <RouterProvider router={router} />
+    </AppErrorBoundary>
   </React.StrictMode>
 );

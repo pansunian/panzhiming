@@ -1,0 +1,165 @@
+/* Keep the entrance reveal separate from pointer feedback. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.motion-card, .film-ticket)[data-revealed="true"], .motion-card:not([data-reveal]) {
+    transition: transform 280ms cubic-bezier(.18,.8,.24,1), filter 250ms ease,
+      opacity 340ms ease var(--reveal-delay, 0ms), background-color 220ms ease;
+  }
+
+  :is(a.motion-card, .film-card):active,
+  [data-revealed="true"]:is(a.motion-card, .film-card):active,
+  article.work-tear-card[data-revealed="true"]:has(:is(a, summary):active) {
+    transform: translateY(1px) scale(.985);
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / .06));
+    transition: transform 90ms ease-out, filter 90ms ease-out;
+  }
+
+  .uses-item-link:active {
+    scale: .965;
+    transition-duration: 90ms;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .motion-card:hover:not(:active),
+  [data-revealed="true"]:is(.motion-card, .film-ticket):hover:not(:active) {
+    transform: perspective(950px) translateY(-4px)
+      rotateX(calc(var(--paper-y, 0) * -.9deg)) rotateY(calc(var(--paper-x, 0) * .85deg));
+    filter: drop-shadow(calc(var(--paper-x, 0) * -2px) 6px 6px rgb(16 20 18 / .105));
+    transition: transform 165ms cubic-bezier(.18,.74,.26,1), filter 220ms ease;
+  }
+
+  /* A narrow reflection follows the edge without filling in the perforations. */
+  .article-ticket .ticket-copy::after, .article-ticket .ticket-cover::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(ellipse at var(--light-x) calc(50% + var(--paper-y, 0) * 50%),
+      rgb(255 255 255 / .12), transparent 67%);
+    transition: opacity 200ms ease;
+  }
+  .article-ticket .ticket-cover::after { --light-x: 0%; }
+  .article-ticket .ticket-copy::after { --light-x: 100%; }
+  .article-ticket:hover:not(:active) .ticket-cover::after { opacity: max(0, calc(-1 * var(--paper-x, 0))); }
+  .article-ticket:hover:not(:active) .ticket-copy::after { opacity: max(0, var(--paper-x, 0)); }
+}
+
+/* These names exist only during article navigation. The lamp has its own transition. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ticket-motion] {
+    --flight: 460ms;
+    --travel: cubic-bezier(.23,.74,.22,1);
+  }
+  html[data-ticket-motion="close"] { --flight: 390ms; }
+  html[data-ticket-motion="resume"] { --flight: 230ms; }
+
+  html[data-ticket-motion]:not([data-ticket-motion="resume"]) :is(.article-ticket.transitioning, [data-article]) .ticket-cover {
+    view-transition-name: ticket-cover;
+  }
+  html[data-ticket-motion]:not([data-ticket-motion="resume"]) :is(.article-ticket.transitioning, [data-article]) .ticket-copy {
+    view-transition-name: ticket-copy;
+  }
+  html[data-ticket-motion]:not([data-ticket-motion="resume"]) :is(.article-ticket.transitioning h3, [data-article] h1) {
+    view-transition-name: ticket-title;
+  }
+  html[data-ticket-motion] .article-ticket.transitioning,
+  html[data-ticket-motion] .article-ticket.transitioning img {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+  html[data-ticket-motion] .article-ticket.transitioning { filter: none; }
+  html[data-ticket-motion="close"] .article-ticket.transitioning,
+  html[data-ticket-motion="resume"] .article-ticket.transitioning { transform: none; }
+  html[data-ticket-motion] .article-ticket.transitioning .ticket-cover::after,
+  html[data-ticket-motion] .article-ticket.transitioning .ticket-copy::after { opacity: 0; }
+  html[data-ticket-motion]:not([data-ticket-motion="open"]) .article-ticket.transitioning img { transform: none; }
+  html[data-ticket-motion]:not([data-ticket-motion="open"]) [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .page-enter-soft[data-shared-entry] { animation: none; }
+
+  html[data-ticket-motion]::view-transition-group(*) {
+    animation-duration: var(--flight);
+    animation-timing-function: var(--travel);
+  }
+  html[data-ticket-motion]::view-transition-old(root) {
+    animation: ticket-out calc(var(--flight) * .34) ease-out both;
+  }
+  html[data-ticket-motion]::view-transition-new(root) {
+    animation: ticket-in calc(var(--flight) * .62) calc(var(--flight) * .34) ease-out both;
+  }
+  html[data-ticket-motion="open"]::view-transition-new(root) {
+    object-fit: none;
+    object-position: center top;
+    animation-name: ticket-body;
+  }
+  html[data-ticket-motion]::view-transition-group(ticket-copy) { z-index: 1; }
+  html[data-ticket-motion]::view-transition-group(ticket-title) { z-index: 2; }
+  html[data-ticket-motion]::view-transition-group(ticket-cover) { z-index: 3; }
+  html[data-ticket-motion]::view-transition-image-pair(ticket-title) {
+    animation: ticket-clear-seam var(--flight) ease-in-out both;
+  }
+  html[data-ticket-motion]::view-transition-image-pair(ticket-copy) {
+    overflow: hidden;
+    animation: ticket-fill var(--flight) linear both;
+  }
+  html[data-ticket-motion]::view-transition-old(ticket-copy),
+  html[data-ticket-motion]::view-transition-new(ticket-copy) {
+    height: 100%;
+    object-fit: contain;
+    object-position: left top;
+    mix-blend-mode: normal;
+  }
+  html[data-ticket-motion]::view-transition-old(ticket-copy) { animation: ticket-out 88ms ease-out both; }
+  html[data-ticket-motion]::view-transition-new(ticket-copy) {
+    animation: ticket-in 175ms calc(var(--flight) * .45) ease-out both;
+  }
+  html[data-ticket-motion]::view-transition-old(ticket-title),
+  html[data-ticket-motion]::view-transition-new(ticket-title) {
+    height: 100%;
+    object-fit: contain;
+    object-position: left center;
+  }
+  html[data-ticket-motion]::view-transition-old(ticket-title) {
+    animation: ticket-out 100ms ease-in both;
+  }
+  html[data-ticket-motion]::view-transition-new(ticket-title) {
+    animation: ticket-in 140ms 96ms ease-out both;
+  }
+  html[data-ticket-motion="open"]::view-transition-group(ticket-cover) {
+    animation-timing-function: cubic-bezier(.32,.55,.2,1);
+  }
+  html[data-ticket-motion="close"]::view-transition-group(ticket-cover) {
+    animation-timing-function: cubic-bezier(.15,.86,.26,1);
+  }
+  /* Always crop the wide illustration, never stretch its icon to match the stub. */
+  html[data-ticket-motion]::view-transition-image-pair(ticket-cover) { overflow: hidden; }
+  html[data-ticket-motion]::view-transition-old(ticket-cover),
+  html[data-ticket-motion]::view-transition-new(ticket-cover) {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html[data-ticket-motion="open"]::view-transition-old(ticket-cover),
+  html[data-ticket-motion="close"]::view-transition-new(ticket-cover) { opacity: 0; }
+  html[data-ticket-motion="open"]::view-transition-new(ticket-cover) {
+    animation: ticket-focus 230ms var(--travel) both;
+  }
+}
+@keyframes ticket-clear-seam {
+  0%, 100% { translate: 0; }
+  34% { translate: 4% -22%; }
+}
+@keyframes ticket-focus { from { scale: var(--cover-zoom, 1); } }
+@keyframes ticket-fill {
+  0%,100% { background-color: transparent; }
+  9%,80% { background-color: rgb(var(--c-paper)); }
+}
+@keyframes ticket-out { to { opacity: 0; } }
+@keyframes ticket-in { from { opacity: 0; } }
+@keyframes ticket-body { from { opacity: 0; transform: translateY(12px); } }

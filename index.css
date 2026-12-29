@@ -566,13 +566,6 @@ html[data-theme="night"] .hero-night-portrait {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .motion-card:hover,
-  [data-reveal][data-revealed="true"].motion-card:hover {
-    transform: translateY(-4px);
-    transition-duration: 260ms;
-    transition-delay: 0ms;
-  }
-
   .motion-card:hover .motion-card-media {
     transform: scale(1.024);
   }
@@ -594,11 +587,6 @@ html[data-theme="night"] .hero-night-portrait {
 }
 
 @media (hover: none), (pointer: coarse) {
-  .motion-card:active {
-    transform: scale(0.986);
-    transition-duration: 110ms;
-  }
-
   .profile-nav-link:active {
     transform: scale(0.96);
     background-color: rgb(var(--c-paper) / 0.32);

@@ -1,6 +1,7 @@
+import { useArticleClick } from './TicketMotion';
 import { useHistoryValue } from '../utils/pageHistory';
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink as ArticleLink } from 'react-router-dom';
 import { BlogPost, NavLink } from '../types';
 import { DashedLine, Notch } from './TicketUI';
 import { ArrowRight, Clock } from 'lucide-react';
@@ -19,6 +20,7 @@ interface Props {
 }
 
 const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = ({ post, index, isHome }) => {
+    const onRead = useArticleClick(getBlogPath(post));
     const [isLoaded, setIsLoaded] = useState(false);
     
     // 博客列表图较小，使用 640px 足够（适配 Retina 屏）
@@ -28,14 +30,16 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
     const titleSize = isHome ? 'text-base sm:text-[15px]' : 'text-base sm:text-sm';
 
     return (
-        <Link 
+        <ArticleLink
+            viewTransition
+            onClick={onRead}
             to={getBlogPath(post)}
             data-reveal=""
             style={{ '--reveal-delay': `${Math.min(index % 4, 3) * 45}ms` } as React.CSSProperties}
-            className="motion-card relative w-full h-32 group cursor-pointer block"
+            className="article-ticket motion-card relative w-full h-32 group cursor-pointer block"
         >
             <div className="w-full h-full flex items-stretch">
-                <div className={`ticket-notch-r-sm h-full relative overflow-hidden rounded-l-sm bg-stone-200 shrink-0 ${coverWidth}`}>
+                <div className={`ticket-cover ticket-notch-r-sm h-full relative overflow-hidden rounded-l-sm bg-stone-200 shrink-0 ${coverWidth}`}>
                     <img
                         src={coverSrc}
                         alt={post.title}
@@ -46,7 +50,7 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
                     />
                 </div>
                 
-                <div className="ticket-notch-l-jagged-r min-w-0 flex-grow h-full bg-paper p-3 sm:p-4 flex flex-col relative rounded-r-none border-r border-stone-200/50">
+                <div className="ticket-copy ticket-notch-l-jagged-r min-w-0 flex-grow h-full bg-paper p-3 sm:p-4 flex flex-col relative rounded-r-none border-r border-stone-200/50">
                     <div className="flex justify-between items-center mb-1">
                             <span className="font-mono text-[9px] text-stone-400 uppercase tracking-widest">#{post.category}</span>
                             <span className="font-mono text-[9px] text-stone-500 font-bold">{post.date}</span>
@@ -64,7 +68,7 @@ const BlogCard: React.FC<{ post: BlogPost; index: number; isHome: boolean }> = (
                     </div>
                 </div>
             </div>
-        </Link>
+        </ArticleLink>
     );
 };
 
