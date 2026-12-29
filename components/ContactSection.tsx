@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { TicketBase, DashedLine, Notch, BarcodeHorizontal } from './TicketUI';
-import { Send, Check, Loader2, AlertCircle } from 'lucide-react';
+import { Send, Loader2, AlertCircle } from 'lucide-react';
 
 export const emptyDraft = { name: '', email: '', message: '', topic: null as string | null };
 type Draft = typeof emptyDraft;
@@ -41,6 +41,14 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
   }, [delivered]);
 
   const isStamped = delivered || stampCount > 0;
+  const strike = (event: React.AnimationEvent<SVGSVGElement>) => {
+    if (event.animationName !== 'ink-strike') return;
+    event.currentTarget.closest('.contact-paper')?.animate(
+      [{ transform: 'none' }, { transform: 'translateY(2px) scale(.997)' },
+       { transform: 'translateY(-1px)' }, { transform: 'none' }],
+      { delay: 225, duration: 165, easing: 'ease-out' }
+    );
+  };
 
   return (
     <button
@@ -48,10 +56,12 @@ function ContactPostmark({ delivered }: { delivered: boolean }) {
       onClick={() => setStampCount((c) => c + 1)}
       title="轻点盖一枚西宁东邮戳"
       aria-label={`先见志明留言邮戳，西宁东收费站，${date}，点击重新盖印`}
-      className="group shrink-0 cursor-pointer border-0 bg-transparent p-0 transition-transform duration-150 active:scale-95 focus-visible:outline-none"
+      className="postmark-button relative group shrink-0 cursor-pointer border-0 bg-transparent p-0 transition-transform duration-150 active:scale-95 focus-visible:outline-none"
     >
+    {isStamped && <span key={`handle-${stampCount}`} aria-hidden="true" className="stamp-handle" />}
     <svg
       key={stampCount}
+      onAnimationStart={strike}
       viewBox="0 0 162 126"
       aria-hidden="true"
       className={`block w-24 -rotate-3 sm:w-[104px] transition-colors ${isStamped ? 'postmark-stamp' : ''} ${delivered || stampCount % 2 === 1 ? 'text-brand-accent' : 'text-[#596b6e]'}`}>
@@ -123,6 +133,15 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl, draft, 
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
   const { message: messageText, topic: activeTopic } = draft;
+  const receipt = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status !== 'success' || !receipt.current) return;
+    receipt.current.focus({ preventScroll: true });
+    const rect = receipt.current.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+      receipt.current.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }, [status]);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const handlePickTopic = (label: string, preset: string) => {
@@ -138,6 +157,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl, draft, 
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (status === 'submitting') return;
     setStatus('submitting');
     setErrorMessage('');
     
@@ -157,7 +177,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl, draft, 
 
         const result = await res.json();
 
-        if (res.ok) {
+        if (res.ok && result.success === true) {
             setDraft(current => current === draft ? emptyDraft : current);
             setStatus('success');
         } else {
@@ -185,13 +205,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl, draft, 
         
         <TicketBase color="bg-transparent" className="rounded-none">
             {/* Form Section */}
-            <div className="ticket-notch-b bg-paper p-8 pb-12 relative max-[359px]:px-4">
-                <div className="-mt-5 -mr-3 mb-5 flex items-center justify-between gap-3 max-[359px]:mr-0 max-[359px]:gap-1.5">
-                    <div className="min-w-0 flex-1">
-                        <p className="font-serif text-[15px] leading-6 text-stone-600 max-[359px]:text-sm">
-                            想说什么就写个<span className="font-medium text-ink">留言便签</span>吧
-                        </p>
-                        {status !== 'success' && (
+            <div className="contact-paper ticket-notch-b bg-paper p-8 pb-12 relative max-[359px]:px-4">
+                {status !== 'success' && (
+                    <div className="-mt-5 -mr-3 mb-5 flex items-center justify-between gap-3 max-[359px]:mr-0 max-[359px]:gap-1.5">
+                        <div className="min-w-0 flex-1">
+                            <p className="font-serif text-[15px] leading-6 text-stone-600 max-[359px]:text-sm">
+                                想说什么就写个<span className="font-medium text-ink">留言便签</span>吧
+                            </p>
                             <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="快捷留言话题">
                                 {QUICK_TOPICS.map((topic) => {
                                     const isSelected = activeTopic === topic.label;
@@ -213,30 +233,30 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl, draft, 
                                     );
                                 })}
                             </div>
-                        )}
+                        </div>
+                        <ContactPostmark delivered={false} />
                     </div>
-                    <ContactPostmark delivered={status === 'success'} />
-                </div>
+                )}
 
                 {status === 'success' ? (
-                    <div className="page-enter-soft flex flex-col items-center justify-center py-12 space-y-4">
-                        <div className="w-12 h-12 rounded-full bg-brand-accent text-white flex items-center justify-center">
-                            <Check size={24} />
-                        </div>
-                        <h3 className="font-serif text-xl font-medium">投递成功</h3>
-                        <p className="font-mono text-xs text-stone-400">THANK YOU FOR YOUR MESSAGE</p>
+                    <div ref={receipt} role="status" tabIndex={-1} className="delivery-receipt flex flex-col items-center py-10 text-center outline-none">
+                        <span className="font-mono text-[10px] tracking-[.18em] text-stone-500">PANZHIMING.COM · RECEIPT</span>
+                        <div aria-hidden="true" className="my-5 w-full border-t border-dashed border-stone-300" />
+                        <ContactPostmark delivered />
+                        <h3 className="mt-4 font-serif text-xl font-medium">投递成功</h3>
+                        <p className="mt-2 font-mono text-[10px] tracking-[.12em] text-stone-500">THANK YOU FOR YOUR MESSAGE</p>
                         <button
                             type="button"
                             onClick={() => {
                                 setStatus('idle');
                             }}
-                            className="mt-2 border-b border-dashed border-stone-400 pb-0.5 font-serif text-xs text-stone-500 transition-colors hover:border-ink hover:text-ink"
+                            className="mt-6 border-b border-dashed border-stone-400 pb-0.5 font-serif text-xs text-stone-500 transition-colors hover:border-ink hover:text-ink"
                         >
                             再写一张便签
                         </button>
                     </div>
                 ) : (
-                    <form className="space-y-8" onSubmit={handleSubmit}>
+                    <form className="contact-form space-y-8" aria-busy={status === 'submitting'} onSubmit={handleSubmit}>
 
                         <div className="space-y-2">
                             <label id="contact-name" className="text-[9px] font-mono uppercase tracking-widest text-stone-400 block">Name / 姓名 <span aria-hidden="true">*</span></label>
@@ -301,7 +321,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ logoUrl, draft, 
                         >
                             {status === 'submitting' ? (
                                 <>
-                                    <span>SENDING...</span>
+                                    <span>投递中…</span>
                                     <Loader2 size={12} className="animate-spin" />
                                 </>
                             ) : (

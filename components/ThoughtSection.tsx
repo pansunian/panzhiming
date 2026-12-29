@@ -2,8 +2,9 @@ import { useHistoryValue } from '../utils/pageHistory';
 import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { NavLink, Thought } from '../types';
+import { PrintedSlip } from './PrintedSlip';
 import { BarcodeHorizontal } from './TicketUI';
-import { ArrowRight, Printer, RefreshCw, X } from 'lucide-react';
+import { ArrowRight, Printer } from 'lucide-react';
 import { InlineTicketNav } from './NavBar';
 
 interface Props {
@@ -207,15 +208,15 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                       <span>{new Date().toDateString()}</span>
                   </div>
 
-                  {randomPool.length > 1 && (
+                  {randomPool.length > 0 && (
                     <div className="mt-4 flex justify-center">
                       <button
                         type="button"
                         onClick={handlePrintRandom}
-                        className="inline-flex items-center gap-1.5 border-y border-dashed border-stone-300 px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-stone-500 transition-colors hover:border-ink/40 hover:text-ink"
+                        className="print-trigger inline-flex items-center gap-1.5 border-y border-dashed border-stone-300 px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-stone-500 transition-colors hover:border-ink/40 hover:text-ink"
                       >
                         <Printer size={11} aria-hidden="true" />
-                        <span className="max-w-[10.4em] truncate">{selectedTag === 'ALL'
+                        <span className="max-w-[17em] truncate">{selectedTag === 'ALL'
                           ? (printedSlip ? '再印一张今日灵感' : '随机印一张今日灵感')
                           : `${printedSlip ? '再印' : '随机印'}一张 #${selectedTag}`}</span>
                       </button>
@@ -223,46 +224,10 @@ export const ThoughtSection: React.FC<Props> = ({ thoughts, allThoughts, showVie
                   )}
 
                   {printedSlip && (
-                    <div
-                      key={`${printedSlip.thought.id}-${printSeq}`}
-                      className="receipt-print-enter ticket-notch-tb-sm relative -mx-6 mt-5 bg-[#fcfcfa] px-6 py-4 text-left"
-                    >
-                      <div aria-hidden="true" className="ticket-perf-x absolute top-0 left-3 right-3 -translate-y-1/2" />
-                      <div aria-hidden="true" className="ticket-perf-x absolute bottom-0 left-3 right-3 translate-y-1/2" />
-                      <div className="mb-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-stone-500">
-                        <span>DAILY SLIP · NO.{String(printedSlip.index + 1).padStart(3, '0')}</span>
-                        <div className="flex items-center gap-2.5">
-                          <button
-                            type="button"
-                            onClick={handlePrintRandom}
-                            aria-label="随机换一张灵感"
-                            title="随机换一张灵感"
-                            className="inline-flex items-center gap-1 text-stone-500 transition-transform duration-200 hover:text-brand-accent active:rotate-180"
-                          >
-                            <RefreshCw size={10} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setPrintedSlip(null)}
-                            aria-label="收起小票"
-                            className="text-stone-500 hover:text-ink"
-                          >
-                            <X size={11} />
-                          </button>
-                        </div>
-                      </div>
-                      <p className="thought-copy font-serif text-[14.5px] leading-7 text-ink">{renderThoughtText(printedSlip.thought.content)}</p>
-                      <div className="mt-2.5 flex items-center justify-between text-[9px] font-mono text-stone-500">
-                        <span>{printedSlip.thought.date}</span>
-                        <div className="flex gap-1.5">
-                          {printedSlip.thought.tags.map((tag) => (
-                            <span key={tag} className="border border-stone-300/80 px-1 rounded-sm text-stone-500">
-                              #{tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
+                    <PrintedSlip key={`${printedSlip.thought.id}-${printSeq}`} {...printedSlip}
+                      print={printSeq > 0} onRefresh={handlePrintRandom} onClose={() => setPrintedSlip(null)}>
+                      {renderThoughtText(printedSlip.thought.content)}
+                    </PrintedSlip>
                   )}
               </div>
               <div key={showPageNav ? selectedTag : 'home'} className={`space-y-8 ${showPageNav ? 'filter-fade-enter' : ''}`}>

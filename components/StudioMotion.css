@@ -1,0 +1,209 @@
+.reading-controls {
+  display: none;
+  position: fixed;
+  z-index: 40;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  left: calc(1rem + env(safe-area-inset-left, 0px));
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+  justify-content: space-between;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(7px);
+}
+@media (display-mode: standalone) {
+  .reading-controls { display: flex; }
+}
+html[data-standalone="true"] .reading-controls { display: flex; }
+.reading-controls[data-visible="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+.reading-controls button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--c-stone-300) / .8);
+  background: rgb(var(--c-paper) / .95);
+  color: rgb(var(--c-ink) / .82);
+  box-shadow: 0 1px 4px #0001;
+}
+.reading-controls[data-visible="true"] button { pointer-events: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .reading-controls { transition: opacity 150ms, transform 170ms ease-out, visibility 170ms; }
+  .reading-controls button:active { transform: scale(.96); }
+}
+
+.lamp-cord [data-thread] { transform-origin: top; transform: scaleY(var(--cord-length, 1)); }
+.lamp-cord [data-weight] { transform: translateY(var(--pull, 0px)); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="night"] .hero-night-portrait { transition-delay: 220ms; }
+  .desk-lamp-halo { transition-delay: 70ms; }
+}
+
+/* The paper feeds in three steps. Its natural line count controls the travel. */
+.slip-feed { display: grid; grid-template-rows: 1fr; }
+.slip-sheet { transform-origin: 88% 5%; }
+.slip-sheet .thought-copy {
+  text-align: left;
+}
+.slip-tear {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 10px 0 11px;
+  border-top: 1px dashed rgb(var(--c-stone-300));
+  color: rgb(var(--c-stone-500));
+  font: 12px MyCustomTitle, serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.slip-tear:is(:hover,:active) { color: rgb(var(--c-accent)); }
+.slip-tear:active { cursor: grabbing; }
+.slip-preview {
+  margin: auto;
+  padding: 0;
+  width: min(350px, 90vw);
+  max-height: 92dvh;
+  background: transparent;
+  border: 0;
+}
+.slip-preview::backdrop { background-color: rgb(17 18 18 / .68); backdrop-filter: blur(5px); }
+.slip-preview img { -webkit-touch-callout: default; }
+.slip-close {
+  display: grid;
+  place-items: center;
+  margin: 0 0 8px auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #faf9f4;
+  background: #1c20215c;
+}
+.slip-share-hint {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 12px;
+  color: #363d3e;
+}
+.slip-preview .slip-share-hint { color: #faf9f4; }
+.slip-share-hint button { text-decoration: underline; text-underline-offset: 3px; }
+.slip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.slip-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 16px;
+  min-height: 36px;
+  border: 1px solid #2531351a;
+  border-radius: 20px;
+  font: 13px/1 MyCustomTitle, "Songti SC", serif;
+  letter-spacing: .06em;
+  text-decoration: none;
+  background: #f8f7f2;
+  color: #454b4a;
+  box-shadow: 0 1px 3px #18252b12;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.slip-action svg { stroke-width: 1.65; }
+.slip-action.slip-save { background: #476977; color: #fffefa; }
+@media (hover: hover) {
+  .slip-action:hover { background: #fffefa; }
+  .slip-discard:hover { color: #904233; }
+  .slip-save:hover { background: #395865; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slip-action { transition: background-color 150ms, color 150ms, transform 150ms; }
+  .slip-action:active { transform: scale(.96); }
+}
+@media (max-width: 359px) {
+  .slip-actions { gap: 6px; }
+  .slip-action { padding-inline: 11px; }
+}
+@keyframes feed-paper {
+  0%, 6% { grid-template-rows: 0fr; }
+  28%, 34% { grid-template-rows: .32fr; }
+  59%, 64% { grid-template-rows: .69fr; }
+  94%, 100% { grid-template-rows: 1fr; }
+}
+@keyframes take-slip {
+  from { opacity: 0; transform: translateY(-22px) rotate(-3deg) scale(.96); }
+  65% { opacity: 1; transform: translateY(3px) rotate(.6deg); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .print-trigger { transition: transform 160ms ease-out; }
+  .print-trigger:active { transform: translateY(2px) scale(.97); }
+  .is-printing .slip-feed { animation: feed-paper 870ms linear; }
+  .slip-sheet {
+    transition: transform 290ms cubic-bezier(.18,.85,.3,1.5);
+    transform: translateY(calc(var(--tug, 0) * 13px)) rotate(calc(var(--tug, 0) * -1.5deg));
+  }
+  .slip-sheet[data-pulling] { transition: none; }
+  .slip-sheet[data-pulling] .slip-tear { border-color: rgb(var(--c-accent)); }
+  .slip-preview[open] { animation: take-slip 390ms ease-out; }
+}
+
+/* A stamp can be played by hand. The receipt only appears after a successful POST. */
+.postmark-button:focus-visible { outline: 1px dashed currentColor; }
+.delivery-receipt .postmark-button svg { width: 144px; }
+.delivery-receipt .postmark-button { margin-left: -28px; }
+@keyframes ink-strike {
+  0%, 33% { opacity: 0; transform: rotate(-7deg) scale(1.04); }
+  36% { opacity: 1; transform: rotate(-3deg) scale(.97); }
+  48% { transform: rotate(-3deg) scale(1); }
+  100% { opacity: .95; transform: rotate(-3deg); }
+}
+@keyframes press-seal {
+  0% { opacity: 0; transform: translateY(-22px) rotate(-11deg) scale(1.32); }
+  18% { opacity: 1; }
+  35%, 45% { opacity: 1; transform: translateY(0) rotate(-3deg) scale(.96); }
+  76%, 100% { opacity: 0; transform: translateY(-35px) rotate(5deg) scale(1.08); }
+}
+@keyframes receipt-copy {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact-form > div { transition: opacity 260ms ease, transform 280ms ease; }
+  .contact-form[aria-busy="true"] > div { opacity: .5; transform: scale(.975); }
+  .postmark-stamp { animation: ink-strike 680ms linear both; }
+  .stamp-handle {
+    position: absolute;
+    left: 26%;
+    top: 42%;
+    width: 70%;
+    height: 35%;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 7px 7px 3px 3px;
+    background: linear-gradient(#575651, #343634 65%, #161917 68% 80%, #a08f6f 81% 87%, #373836 88%);
+    box-shadow: 0 6px 7px #14110e36;
+    animation: press-seal 680ms cubic-bezier(.32,.05,.53,1) both;
+  }
+  .stamp-handle::before {
+    content: "";
+    position: absolute;
+    left: 32%; bottom: 93%; width: 36%; height: 140%;
+    border-radius: 50% 50% 25% 25% / 33% 33% 64% 64%;
+    background: radial-gradient(ellipse at 34% 20%, #988072, #61483c 42%, #39291d 78%);
+  }
+  .delivery-receipt :is(h3,p,button:last-child) { animation: receipt-copy 300ms 380ms ease-out both; }
+}

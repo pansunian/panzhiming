@@ -8,6 +8,7 @@ import './components/UsesSection.css';
 import './components/ManualContact.css';
 import App from './App';
 import './components/TicketMotion.css';
+import './components/StudioMotion.css';
 
 class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
@@ -41,6 +42,9 @@ if (!rootElement) {
   throw new Error("Could not find root element to mount to");
 }
 
+if ((navigator as Navigator & { standalone?: boolean }).standalone) {
+  document.documentElement.dataset.standalone = 'true';
+}
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const root = ReactDOM.createRoot(rootElement);
 // Both ends of a shared transition must be ready for the browser's first snapshot.

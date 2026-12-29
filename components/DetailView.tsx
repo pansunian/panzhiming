@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useParams, Navigate, useLocation } from 'react-router-dom';
+import { Link, useParams, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { BlogPost, NavLink, PhotoGroup } from '../types';
 import { DashedLine, Notch, TicketFooter } from './TicketUI';
 import { InlineTicketNav } from './NavBar';
@@ -837,6 +837,85 @@ const NotionBlock: React.FC<{ block: any, isGallery: boolean, isManual?: boolean
     }
 };
 
+function ReadingControls({ fallback }: { fallback: string }) {
+  const navigate = useNavigate();
+  const [visible, setVisible] = useState(false);
+  const [atTop, setAtTop] = useState(true);
+
+  useEffect(() => {
+    if (document.documentElement.dataset.standalone !== 'true' &&
+        !matchMedia('(display-mode: standalone)').matches) return;
+
+    // Clamp Safari overscroll so bouncing off the bottom doesn't summon the controls.
+    const position = () => Math.max(0, Math.min(window.scrollY,
+      document.documentElement.scrollHeight - window.innerHeight));
+    let anchor = position();
+    let touchY: number | undefined;
+    let timer: number | undefined;
+    const reveal = () => {
+      setAtTop(position() <= 1);
+      setVisible(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setVisible(false), 3200);
+    };
+    const onScroll = () => {
+      const y = position();
+      if (anchor - y >= 8 || (y <= 1 && anchor > 1)) {
+        reveal();
+        anchor = y;
+      } else if (y - anchor >= 6) {
+        setVisible(false);
+        anchor = y;
+      }
+    };
+    // A reader at the top (including a short article) still needs a way back.
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY < 0 && !e.ctrlKey && position() <= 1) reveal();
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches.length === 1 && position() <= 1 ? e.touches[0].clientY : undefined;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchY !== undefined && e.touches.length === 1 && e.touches[0].clientY - touchY > 12) {
+        reveal();
+        touchY = undefined;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+    };
+  }, []);
+
+  const goBack = () => {
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate(fallback, { replace: true });
+  };
+  const toTop = () => window.scrollTo({
+    top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  });
+
+  return (
+    <div className="reading-controls" data-visible={visible}>
+      <button type="button" onClick={goBack} aria-label="返回" title="返回">
+        <ChevronLeft size={18} aria-hidden="true" />
+      </button>
+      {!atTop && (
+        <button type="button" onClick={toTop} aria-label="返回页面顶部" title="返回顶部">
+          <ArrowUp size={16} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
 export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, type, logoUrl, forceId, forceFresh, contentVersion, indexLoading, navLinks, allPosts }) => {
   const { id } = useParams();
   const location = useLocation();
@@ -971,6 +1050,7 @@ export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, t
   const displayImage = isBlog ? blogCover(blogPost, 1200) : optimizeImage(photoGroup?.coverUrl, 1200);
 
   return (
+    <>
     <div className={`page-enter-soft min-h-screen w-full flex flex-col bg-texture overflow-x-hidden ${isArticle ? 'max-sm:[--article-copy-size:18px]' : ''}`}>
       <div aria-hidden="true" className="pointer-events-none fixed top-[env(safe-area-inset-top,0px)] left-0 right-0 z-[70] h-[2px] bg-transparent">
         <div
@@ -1053,21 +1133,10 @@ export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, t
                 </article>
                 <div className="h-4 w-full jagged-bottom bg-paper-dark"></div>
       </main>
-
-      {/* 移动端详情页返回顶部纸质浮钮 */}
-      <button
-        type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        aria-label="返回页面顶部"
-        className={`fixed right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40 flex h-9 items-center gap-1 rounded-full border border-stone-300/80 bg-paper/92 px-3 font-mono text-[10px] tracking-[0.14em] text-ink/80 shadow-sm backdrop-blur-md transition-all duration-300 active:scale-95 md:hidden ${
-          readProgress > 0.22
-            ? 'translate-y-0 opacity-100'
-            : 'pointer-events-none translate-y-3 opacity-0'
-        }`}
-      >
-        <ArrowUp size={11} />
-        <span>TOP</span>
-      </button>
     </div>
+    {lightboxIndex === null && (
+      <ReadingControls key={location.key} fallback={forceId ? '/' : type === 'gallery' ? '/gallery' : '/blog'} />
+    )}
+    </>
   );
 };

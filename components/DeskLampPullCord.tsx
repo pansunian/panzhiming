@@ -46,50 +46,22 @@ export function useDeskLampTheme() {
 
   const toggleTheme = (originX?: number, originY?: number) => {
     const next: 'day' | 'night' = theme === 'night' ? 'day' : 'night';
-    const commit = () => {
-      applyThemeToDom(next);
-      setTheme(next);
-      window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: next }));
-    };
+    applyThemeToDom(next);
+    setTheme(next);
+    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: next }));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        originX === undefined || originY === undefined) return;
 
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-    };
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (!reduced && typeof doc.startViewTransition === 'function' && originX !== undefined && originY !== undefined) {
-      const maxRadius = Math.hypot(
-        Math.max(originX, window.innerWidth - originX),
-        Math.max(originY, window.innerHeight - originY)
-      );
-      const transition = doc.startViewTransition(commit);
-      transition.ready.then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${originX}px ${originY}px)`,
-              `circle(${maxRadius}px at ${originX}px ${originY}px)`,
-            ],
-          },
-          {
-            duration: 520,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            pseudoElement: '::view-transition-new(root)',
-          }
-        );
-      }).catch(() => {});
-    } else {
-      commit();
-      if (!reduced && originX !== undefined && originY !== undefined) {
-        const wave = document.createElement('div');
-        wave.setAttribute('aria-hidden', 'true');
-        wave.className = `lamp-wave-fallback ${next === 'night' ? 'is-night' : 'is-day'}`;
-        wave.style.setProperty('--wave-x', `${originX}px`);
-        wave.style.setProperty('--wave-y', `${originY}px`);
-        document.body.appendChild(wave);
-        window.setTimeout(() => wave.remove(), 560);
-      }
-    }
+    // A document snapshot freezes the cord and consumes taps until the wipe ends.
+    // Keep both the lamp and the rest of the page live under a transparent light.
+    const wave = document.createElement('div');
+    wave.setAttribute('aria-hidden', 'true');
+    wave.className = 'lamp-wave';
+    wave.style.setProperty('--wave-x', `${originX}px`);
+    wave.style.setProperty('--wave-y', `${originY}px`);
+    document.querySelector('.lamp-wave')?.remove();
+    document.body.appendChild(wave);
+    window.setTimeout(() => wave.remove(), 700);
   };
 
   return { theme, isNight: theme === 'night', toggleTheme };
@@ -143,58 +115,41 @@ export const MobileLampButton: React.FC<{ variant?: 'nav' | 'hero'; className?: 
 
 export const DeskLampPullCord: React.FC = () => {
   const { isNight, toggleTheme } = useDeskLampTheme();
-  const [pullOffset, setPullOffset] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [justPulled, setJustPulled] = useState(false);
-  const dragStartY = useRef<number | null>(null);
-  const didDragToggle = useRef(false);
-
-  const triggerSpringClick = (x: number, y: number) => {
-    setJustPulled(true);
-    setPullOffset(18);
-    window.setTimeout(() => {
-      setPullOffset(0);
-      setJustPulled(false);
-    }, 170);
-    toggleTheme(x, y);
+  const cord = useRef<HTMLSpanElement>(null);
+  const drag = useRef<{ id: number; y: number; x: number } | null>(null);
+  const skipClick = useRef(false);
+  const setPull = (distance: number) => {
+    cord.current?.style.setProperty('--pull', distance + 'px');
+    cord.current?.style.setProperty('--cord-length', String(1 + distance / 26));
   };
 
+  const switchLamp = (button: HTMLButtonElement) => {
+    const rect = button.getBoundingClientRect();
+    toggleTheme(rect.left + rect.width / 2, rect.top + 27);
+  };
   const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
-    dragStartY.current = event.clientY;
-    didDragToggle.current = false;
-    setIsDragging(true);
+    if (!event.isPrimary || event.button !== 0) return;
+    drag.current = { id: event.pointerId, y: event.clientY, x: event.clientX };
+    skipClick.current = false;
     event.currentTarget.setPointerCapture(event.pointerId);
   };
-
   const handlePointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (dragStartY.current === null) return;
-    const rawDelta = Math.max(0, event.clientY - dragStartY.current);
-    const damped = Math.min(30, rawDelta * 0.65);
-    setPullOffset(damped);
+    const start = drag.current;
+    if (start?.id !== event.pointerId) return;
+    setPull(Math.min(24, Math.max(0, event.clientY - start.y)));
   };
-
   const handlePointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (dragStartY.current === null) return;
-    const rawDelta = event.clientY - dragStartY.current;
-    dragStartY.current = null;
-    setIsDragging(false);
-
-    if (rawDelta >= 12) {
-      didDragToggle.current = true;
-      setPullOffset(0);
-      toggleTheme(event.clientX, event.clientY);
-    } else {
-      setPullOffset(0);
-    }
+    const start = drag.current;
+    if (start?.id !== event.pointerId) return;
+    drag.current = null;
+    setPull(0);
+    const dy = event.clientY - start.y;
+    skipClick.current = Math.hypot(event.clientX - start.x, dy) > 5;
+    if (dy >= 12) switchLamp(event.currentTarget);
   };
-
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (didDragToggle.current) {
-      didDragToggle.current = false;
-      return;
-    }
-    const rect = event.currentTarget.getBoundingClientRect();
-    triggerSpringClick(rect.left + rect.width / 2, rect.top + 38);
+    if (event.detail && skipClick.current) return;
+    switchLamp(event.currentTarget);
   };
 
   return (
@@ -209,9 +164,8 @@ export const DeskLampPullCord: React.FC = () => {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => {
-          dragStartY.current = null;
-          setIsDragging(false);
-          setPullOffset(0);
+          drag.current = null;
+          setPull(0);
         }}
         onClick={handleClick}
         aria-pressed={isNight}
@@ -287,40 +241,31 @@ export const DeskLampPullCord: React.FC = () => {
         </svg>
 
         {/* 可拖拽下拉的细拉绳与实心小拉珠（日夜外观统一） */}
-        <span
-          className="-mt-[9px] flex flex-col items-center"
-          style={{
-            transform: `translateY(${pullOffset}px)`,
-            transition: isDragging
-              ? 'none'
-              : justPulled
-                ? 'transform 150ms ease-out'
-                : 'transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1)',
-          }}
-        >
+        <span ref={cord} className="lamp-cord -mt-[9px] flex flex-col items-center">
           <span
+            data-thread=""
             className={`block h-[26px] w-[1.2px] transition-colors ${
               isNight ? 'bg-[#f3cf95]/70' : 'bg-[#8d8576]/75 group-hover:bg-ink/80'
             }`}
           />
           <span
-            className={`block h-2.5 w-2.5 rounded-full transition-all duration-300 ${
+            data-weight=""
+            className={`block h-2.5 w-2.5 rounded-full transition-colors duration-300 ${
               isNight
                 ? 'bg-[#f6d598] shadow-[0_0_12px_rgba(246,213,152,0.8)]'
                 : 'bg-[#c9b48a] group-hover:bg-[#b59c6c]'
             }`}
           />
-        </span>
-
-        {/* 清晰直观的中文提示 */}
-        <span
-          className={`mt-1.5 font-serif text-[10px] tracking-[0.12em] transition-all duration-200 ${
-            isNight
-              ? 'text-[#f3cf95]/85 group-hover:text-[#f6d598]'
-              : 'text-stone-500 opacity-75 group-hover:text-ink group-hover:opacity-100'
-          }`}
-        >
-          {isNight ? '关灯' : '开灯'}
+          <span
+            data-weight=""
+            className={`mt-1.5 font-serif text-[10px] tracking-[0.12em] transition-colors duration-200 ${
+              isNight
+                ? 'text-[#f3cf95]/85 group-hover:text-[#f6d598]'
+                : 'text-stone-500 opacity-75 group-hover:text-ink group-hover:opacity-100'
+            }`}
+          >
+            {isNight ? '关灯' : '开灯'}
+          </span>
         </span>
       </button>
     </>
