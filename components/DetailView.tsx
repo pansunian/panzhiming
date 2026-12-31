@@ -30,22 +30,63 @@ interface GalleryImage {
     caption: string;
 }
 
-// 手机优先按短句换行。保留原文，让浏览器随可用宽度和字体重新排版。
-function articleHeading(title: string) {
-    let parts: string[] | null = title.match(/[^，：；！？。｜]+[，：；！？。｜]*[”’」』》】）]*/gu);
-    if (!parts || parts.join('') !== title) return title;
+const titleSegmenter = typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
+    : null;
 
-    // 无标点的混排标题，可在 PPT、Notion+AI 等词之后断开。
-    if (parts.length === 1) {
-        const mixed = title.match(/^(.{2,}[a-zA-Z]{2,})([\u3400-\u9fff]{4,})$/u);
-        if (!mixed) return title;
-        parts = [mixed[1], mixed[2]];
+// 手机优先保留短词，不把整句锁在同一行。分词器偶尔会把词尾单独切出。
+function titleWords(title: string) {
+    if (!titleSegmenter) return title;
+    const words = Array.from(titleSegmenter.segment(title), item => item.segment);
+    const single = /^[\u3400-\u9fff]$/;
+    const short = /^[\u3400-\u9fff]{2,3}$/;
+    const parts: React.ReactNode[] = [];
+    for (let i = 0; i < words.length; i++) {
+        let word = words[i];
+        const afterStop = single.test(word) && /^[，：；！？。｜“「《]$/.test(words[i - 1]);
+        const suffix = short.test(word) && (!words[i + 2] || short.test(words[i + 2]) ||
+            /^[，。！？、”」》]$/.test(words[i + 2]));
+        if ((afterStop || suffix) && single.test(words[i + 1])) word += words[++i];
+        parts.push(/^[\u3400-\u9fff]{2,4}$/.test(word)
+            ? <span key={i} className="max-sm:whitespace-nowrap">{word}</span>
+            : word);
     }
-    // 避免把过短的引子或结尾单独留成一行。
-    if (parts.some(part => part.trim().length < 4)) return title;
-    return parts.map((part, i) => (
-        <span key={i} className="max-sm:inline-block max-sm:max-w-full">{part}</span>
-    ));
+    return parts;
+}
+
+function ArticleTitle({ title }: { title: string }) {
+    const ref = useRef<HTMLHeadingElement>(null);
+    useEffect(() => {
+        const heading = ref.current!;
+        const fit = () => {
+            heading.style.removeProperty('letter-spacing');
+            if (!heading.clientWidth) return;
+
+            // 用实际字体测量整行。最多收紧一个全角字符的宽度，长标题保留正常字距。
+            heading.style.whiteSpace = 'nowrap';
+            const excess = heading.scrollWidth - heading.clientWidth;
+            heading.style.removeProperty('white-space');
+            const em = parseFloat(getComputedStyle(heading).fontSize);
+            const tracking = (excess + 0.5) / Math.max(1, Array.from(title).length - 1);
+            if (excess > 0 && excess <= em && tracking <= em * 0.055) {
+                heading.style.letterSpacing = `-${tracking}px`;
+            }
+        };
+        // 单行与多行切换会改变标题自身高度，只监听外部尺寸和字体变化。
+        fit();
+        window.addEventListener('resize', fit);
+        document.fonts.addEventListener('loadingdone', fit);
+        return () => {
+            window.removeEventListener('resize', fit);
+            document.fonts.removeEventListener('loadingdone', fit);
+        };
+    }, [title]);
+
+    return (
+        <h1 ref={ref} className="font-serif font-medium text-ink mb-2 text-[22px] leading-[1.42] [line-break:strict] [overflow-wrap:break-word] text-justify sm:text-2xl sm:leading-snug md:text-xl">
+            {titleWords(title)}
+        </h1>
+    );
 }
 
 // Notion 颜色映射（语义类名，配合 index.css 自动适配日夜模式）
@@ -1094,9 +1135,9 @@ export const DetailView: React.FC<DetailViewProps> = ({ initialContent, items, t
                                     <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-ink">{isBlog ? blogPost?.readTime : `${photoGroup?.count} SHOTS`}</span>
                                 </div>
                             </div>
-                            <h1 className={`font-serif font-medium text-balance text-ink mb-2 ${isArticle ? 'text-[22px] leading-[1.42] [line-break:strict] [overflow-wrap:break-word] sm:text-2xl sm:leading-snug sm:pr-4 md:text-xl' : 'text-2xl leading-snug pr-4 md:text-xl'}`}>
-                                {isArticle ? articleHeading(title) : title}
-                            </h1>
+                            {isArticle ? <ArticleTitle title={title} /> : (
+                                <h1 className="font-serif font-medium text-balance text-ink mb-2 text-2xl leading-snug pr-4 md:text-xl">{title}</h1>
+                            )}
                             <div className="flex items-center gap-3 mb-8 text-[9px] font-mono text-stone-400 uppercase tracking-widest">
                                 {isArticle && <Link to="/aboutme" rel="author" className="hover:text-ink">潘志明</Link>}
                                 <time dateTime={item?.date}>{item?.date || (loading ? 'Retrieving' : 'Unknown Date')}</time>
