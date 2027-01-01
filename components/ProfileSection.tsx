@@ -72,8 +72,8 @@ const getSocialConfig = (platform: string) => {
     return SOCIAL_MAP[platform.toUpperCase()] || { label: platform, icon: LinkIcon };
 };
 
-const HERO_AVATAR_URL = '/renwu-cloud-dancer.webp';
-const HERO_AVATAR_NIGHT_URL = '/renwu-cloud-dancer-night.jpg?v=3';
+const HERO_AVATAR_URL = '/portrait-slate-day.webp';
+const HERO_AVATAR_NIGHT_URL = '/portrait-slate-night.webp';
 
 export const ProfileSection: React.FC<Props> = ({ profile }) => {
   const navLinks = normalizeNavLinks(profile.navLinks);
@@ -123,9 +123,8 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                 loading="eager"
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover"
-                style={{ objectPosition: '60% 75%' }}
             />
-            {/* 深夜模式：无缝切换为像素对齐的夜景实拍版（含 MacBook 背面点亮的苹果 Logo 灯） */}
+            {/* 日夜两版共用裁切位置，台灯切换时只叠化光线。 */}
             <img
                 src={nightAvatarSrc}
                 alt=""
@@ -133,28 +132,25 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
                 loading="eager"
                 decoding="async"
                 className="hero-night-portrait pointer-events-none absolute inset-0 w-full h-full object-cover"
-                style={{ objectPosition: '60% 75%' }}
             />
-            {/* 浅色模式右上微压暗过渡，避免主图石灰色块与浅色页面背景融为一体 */}
-            <div aria-hidden="true" className="hero-light-top-scrim pointer-events-none absolute inset-0" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-[#6f7c7e]/80 via-[#9dacad]/32 to-transparent" />
+            <div aria-hidden="true" className="hero-table-shade pointer-events-none absolute inset-x-0 bottom-0" />
             <div className="absolute top-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:top-6 left-0 w-full text-center text-ink/65">
                 <p className="font-mono text-[9px] tracking-[0.55em] uppercase">Life Archives</p>
             </div>
             <MobileLampButton variant="hero" className="absolute top-[calc(env(safe-area-inset-top,0px)+0.95rem)] sm:top-4 right-4 z-20" />
-            <div className="absolute bottom-8 left-7 right-7 text-white drop-shadow-[0_1px_8px_rgba(17,18,18,0.2)]">
-                 <p className="mb-0.5 font-serif text-[10px] tracking-[0.18em] opacity-75">一个营销人的 AI Studio</p>
+            <div className="absolute bottom-8 max-[370px]:bottom-5 left-7 right-7 text-white drop-shadow-[0_1px_8px_rgba(17,18,18,0.2)]">
+                 <p className="mb-0.5 font-serif text-[10px] tracking-[0.18em] text-white/95">一个营销人的 AI Studio</p>
                  <img
                     src="/logo-xianjian-white.webp"
                     alt="先见志明"
                     width={876}
                     height={241}
-                    className="h-auto w-[158px] max-w-[58%] object-contain opacity-[0.88]"
+                    className="h-auto w-[158px] max-w-[58%] object-contain opacity-95"
                  />
             </div>
              <Link 
                 to="/aboutme"
-                className="absolute bottom-4 right-4 text-[9px] font-mono border px-2.5 py-1 rounded-full transition-all cursor-pointer backdrop-blur-sm text-white/75 border-white/35 hover:bg-white/10 hover:text-white"
+                className="absolute bottom-4 right-4 text-[9px] font-mono border px-2.5 py-1 rounded-full transition-all cursor-pointer backdrop-blur-sm text-white/95 border-white/50 hover:bg-white/10 hover:text-white"
             >
                 我的说明书 &rarr;
             </Link>
