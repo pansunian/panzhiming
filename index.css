@@ -462,19 +462,47 @@ a.content-link:focus-visible {
   transform: translateY(0);
 }
 
-/* 同一张票根，窄屏给手部与字标之间多留一点桌面。 */
-.hero-film-frame > img {
-  object-position: center calc(75% - 26px);
-}
+/* Both exposures use the same crop. Position the detail on the full portrait,
+   so the face stays registered even as the ticket changes aspect ratio. */
+.hero-film-frame { --portrait-top: -26px; }
+@media (max-width: 370px) { .hero-film-frame { --portrait-top: -33px; } }
+@media (min-width: 640px) { .hero-film-frame { --portrait-top: -18px; } }
 
-@media (max-width: 370px) {
-  .hero-film-frame > img { object-position: center calc(75% - 33px); }
+.hero-exposure {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1374 / 2576;
+  top: 75%;
+  transform: translateY(calc(-75% + var(--portrait-top)));
+  pointer-events: none;
 }
+.hero-exposure > img { width: 100%; height: 100%; }
 
-@media (min-width: 640px) {
-  .hero-film-frame > img { object-position: center calc(75% - 18px); }
+/* The 160px window starts at (200, 880) on the 916 x 1717 original. */
+@supports (mask-image: url("")) or (-webkit-mask-image: url("")) {
+  .hero-face {
+    position: absolute;
+    left: calc(100% * 199.5 / 916);
+    top: calc(100% * 880 / 1717);
+    width: calc(100% * 160 / 916);
+    height: calc(100% * 160 / 1717);
+    background: url('/renwu-cloud-dancer.webp') 26.455026% 56.518947% / 572.5% 1073.125% no-repeat;
+    -webkit-mask: url('/hero-face-window.svg') center / 100% 100% no-repeat;
+    mask: url('/hero-face-window.svg') center / 100% 100% no-repeat;
+  }
+  .hero-night-portrait .hero-face {
+    left: calc(100% * 197.5 / 916);
+    top: calc(100% * 879.35 / 1717);
+    background-image: linear-gradient(98deg, #7f8ba4 5%, #b1a3ac 46%, #ffe5ce 86%, #fff0d1), url('/renwu-cloud-dancer.webp');
+    background-size: 100% 100%, 572.5% 1073.125%;
+    /* Hide the lighting as well if the original image cannot load. */
+    -webkit-mask-image: url('/hero-face-window.svg'), url('/renwu-cloud-dancer.webp');
+    -webkit-mask-composite: source-in;
+    mask-image: url('/hero-face-window.svg'), url('/renwu-cloud-dancer.webp');
+    mask-composite: intersect;
+    background-blend-mode: multiply;
+  }
 }
-
 /* 仅在桌面收暗，保留电脑边缘和衣物上的侧光。 */
 .hero-table-shade {
   height: 148px;

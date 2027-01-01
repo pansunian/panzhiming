@@ -116,23 +116,14 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
         <div
             className="hero-film-frame ticket-notch-b relative aspect-[4/4.35] sm:aspect-[5/6] w-full rounded-t-2xl overflow-hidden bg-paper ring-1 ring-inset ring-ink/[0.08]"
         >
-            <img
-                src={defaultAvatarSrc}
-                {...{ fetchpriority: 'high' }}
-                alt="Profile" 
-                loading="eager"
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-cover"
-            />
-            {/* 日夜两版共用裁切位置，台灯切换时只叠化光线。 */}
-            <img
-                src={nightAvatarSrc}
-                alt=""
-                aria-hidden="true"
-                loading="eager"
-                decoding="async"
-                className="hero-night-portrait pointer-events-none absolute inset-0 w-full h-full object-cover"
-            />
+            <div className="hero-exposure">
+                <img src={defaultAvatarSrc} {...{ fetchpriority: 'high' }} alt="Profile" loading="eager" decoding="async" />
+                <span className="hero-face" aria-hidden="true" />
+            </div>
+            <div className="hero-exposure hero-night-portrait" aria-hidden="true">
+                <img src={nightAvatarSrc} alt="" loading="eager" decoding="async" />
+                <span className="hero-face" />
+            </div>
             <div aria-hidden="true" className="hero-table-shade pointer-events-none absolute inset-x-0 bottom-0" />
             <div className="absolute top-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:top-6 left-0 w-full text-center text-ink/65">
                 <p className="font-mono text-[9px] tracking-[0.55em] uppercase">Life Archives</p>
