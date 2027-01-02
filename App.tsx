@@ -247,7 +247,12 @@ const App: React.FC<AppProps> = ({ snapshot, UsesSection = LazyUsesSection }) =>
     updatePageHead(location.pathname, { profile, posts, gallery: photoGroups, about: aboutPage });
   }, [location.pathname, profile, posts, photoGroups, aboutPage, isLoading, isDemoMode]);
 
-  const loadDemoData = () => {
+  const loadFallback = () => {
+      // Keep the printed slips and the visible cards on the same published data.
+      if (publishedHome) {
+        applyPortfolioData(publishedHome);
+        return;
+      }
       console.warn("Loading Demo Data...");
       setProfile(mockProfile);
       setPhotoGroups(mockGallery);
@@ -263,7 +268,7 @@ const App: React.FC<AppProps> = ({ snapshot, UsesSection = LazyUsesSection }) =>
     let timeoutId: number;
     const initData = async () => {
       if (window.location.protocol === 'file:' && !hasUsableDataRef.current) {
-        loadDemoData();
+        loadFallback();
         setIsLoading(false);
         return;
       }
@@ -305,7 +310,7 @@ const App: React.FC<AppProps> = ({ snapshot, UsesSection = LazyUsesSection }) =>
            
            // 简单的空数据检查，如果 API 返回空对象，也视为需要 Demo
            if (!data.profile || !data.profile.name) {
-               if (!hasUsableDataRef.current) loadDemoData();
+               if (!hasUsableDataRef.current) loadFallback();
                return;
            }
 
@@ -315,10 +320,10 @@ const App: React.FC<AppProps> = ({ snapshot, UsesSection = LazyUsesSection }) =>
            setIsDemoMode(false); 
         } else {
             // 只有在没缓存且接口报错的情况下才开启 Demo
-            if (!hasUsableDataRef.current) loadDemoData();
+            if (!hasUsableDataRef.current) loadFallback();
         }
       } catch (e) {
-          if (!disposed && !hasUsableDataRef.current) loadDemoData();
+          if (!disposed && !hasUsableDataRef.current) loadFallback();
       } finally {
           window.clearTimeout(timeoutId);
           if (!disposed) setIsLoading(false);
@@ -346,11 +351,11 @@ const App: React.FC<AppProps> = ({ snapshot, UsesSection = LazyUsesSection }) =>
               <HomeWorksSection />
             </div>
             <div id="home-blog" className="scroll-mt-16">
-              <BlogSection isHome title="先见档案" posts={latestHomeItems(publishedHome?.posts ?? posts, 4)} showViewAll={publishedHome?.hasPosts ?? (posts.length > 0)} />
+              <BlogSection isHome title="先见档案" posts={latestHomeItems(publishedHome?.posts ?? posts)} showViewAll={publishedHome?.hasPosts ?? (posts.length > 0)} />
             </div>
             <div id="home-thoughts" className="scroll-mt-16">
               <ThoughtSection
-                thoughts={latestHomeItems(publishedHome?.thoughts ?? thoughts, 4)}
+                thoughts={latestHomeItems(publishedHome?.thoughts ?? thoughts)}
                 allThoughts={thoughts.length > 0 ? thoughts : (publishedHome?.thoughts ?? [])}
                 showViewAll={(publishedHome?.thoughts ?? thoughts).length > 0}
               />

@@ -26,6 +26,14 @@ for (const route of ['', ...routes]) {
   const html = read(path.join(route, 'index.html'));
   assert.ok(!html.includes('\0') && !html.includes('\ufffd'), 'Invalid text encoding: ' + route);
   const body = html.split('<body>')[1].split('</body>')[0].replace(/<script[\s\S]*?<\/script>/g, '');
+  if (route === '') {
+    const home = JSON.parse(html.match(/<script id="home-data" type="application\/json">(.*?)<\/script>/s)[1]);
+    for (const [key, card] of [['posts', /\barticle-ticket\b/g], ['thoughts', /\breceipt-reveal-item\b/g]]) {
+      const count = Math.min(5, data[key].length);
+      assert.equal(home[key].length, count, 'Homepage snapshot: ' + key);
+      assert.equal((body.match(card) || []).length, count, 'Homepage cards: ' + key);
+    }
+  }
   const [url, ...extra] = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m => m[1]);
   assert.ok(urls.includes(url) && !extra.length, 'Bad canonical: ' + route);
   if (url === origin + '/' + route) canonical.add(url);

@@ -55,8 +55,10 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
 
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, [hasGallery]);
 
@@ -94,6 +96,7 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
               <button
                 type="button"
                 onClick={() => scrollToSection(section.id)}
+                aria-current={isActive ? 'location' : undefined}
                 className="group/tick flex items-center gap-2.5 py-1.5 text-right focus-visible:outline-none"
               >
                 <span
@@ -173,6 +176,8 @@ export const HomeFloatingNav: React.FC<HomeFloatingNavProps> = ({ hasGallery = t
       type="button"
       onClick={scrollToTop}
       aria-label="返回页面顶部"
+      disabled={!showMobileTop}
+      aria-hidden={!showMobileTop}
       className={`fixed right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-40 flex h-9 items-center gap-1 rounded-full border border-stone-300/80 bg-paper/92 px-3 font-mono text-[10px] tracking-[0.14em] text-ink/80 shadow-sm backdrop-blur-md transition-all duration-300 active:scale-95 md:hidden ${
         showMobileTop
           ? 'translate-y-0 opacity-100'
