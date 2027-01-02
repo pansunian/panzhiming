@@ -72,8 +72,8 @@ const getSocialConfig = (platform: string) => {
     return SOCIAL_MAP[platform.toUpperCase()] || { label: platform, icon: LinkIcon };
 };
 
-const HERO_AVATAR_URL = '/portrait-slate-day.webp';
-const HERO_AVATAR_NIGHT_URL = '/portrait-slate-night.webp';
+const HERO_AVATAR_URL = '/portrait-twill-day.webp';
+const HERO_AVATAR_NIGHT_URL = '/portrait-twill-night.webp';
 
 export const ProfileSection: React.FC<Props> = ({ profile }) => {
   const navLinks = normalizeNavLinks(profile.navLinks);
@@ -116,14 +116,10 @@ export const ProfileSection: React.FC<Props> = ({ profile }) => {
         <div
             className="hero-film-frame ticket-notch-b relative aspect-[4/4.35] sm:aspect-[5/6] w-full rounded-t-2xl overflow-hidden bg-paper ring-1 ring-inset ring-ink/[0.08]"
         >
-            <div className="hero-exposure">
-                <img src={defaultAvatarSrc} {...{ fetchpriority: 'high' }} alt="Profile" loading="eager" decoding="async" />
-                <span className="hero-face" aria-hidden="true" />
-            </div>
-            <div className="hero-exposure hero-night-portrait" aria-hidden="true">
-                <img src={nightAvatarSrc} alt="" loading="eager" decoding="async" />
-                <span className="hero-face" />
-            </div>
+            <img className="hero-exposure" src={defaultAvatarSrc} {...{ fetchpriority: 'high' }}
+                 alt="潘志明" loading="eager" decoding="async" />
+            <img className="hero-exposure hero-night-portrait" src={nightAvatarSrc}
+                 alt="" aria-hidden="true" loading="eager" decoding="async" />
             <div aria-hidden="true" className="hero-table-shade pointer-events-none absolute inset-x-0 bottom-0" />
             <div className="absolute top-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:top-6 left-0 w-full text-center text-ink/65">
                 <p className="font-mono text-[9px] tracking-[0.55em] uppercase">Life Archives</p>
